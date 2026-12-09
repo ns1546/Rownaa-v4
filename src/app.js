@@ -347,7 +347,7 @@ const staticCacheOpts = {
         if (/\.(png|jpg|jpeg|webp|gif|svg|woff2?|ttf|ico)$/i.test(lower)) {
             res.setHeader('Cache-Control', 'public, max-age=604800');
         } else if (/\.(css|js)$/i.test(lower)) {
-            res.setHeader('Cache-Control', 'public, max-age=3600');
+            res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
         } else if (/\.html$/i.test(lower)) {
             res.setHeader('Cache-Control', 'no-cache');
         }

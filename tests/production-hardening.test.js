@@ -51,6 +51,6 @@ describe('Production Security & Static Hardening', () => {
 
         const jsRes = await request(app).get('/js/auth.js');
         expect(jsRes.status).toBe(200);
-        expect(String(jsRes.headers['cache-control'] || '')).toContain('max-age=3600');
+        expect(String(jsRes.headers['cache-control'] || '')).toContain('must-revalidate');
     });
 });
