@@ -52,9 +52,9 @@
   }
 
   const AUDIO_FILES = {
-    drive: 'assets/audio/bmw-drive.mp3',
-    ignition: 'assets/audio/bmw-ignition.mp3',
-    idle: 'assets/audio/bmw-idle.mp3'
+    drive: 'assets/audio/bmw-drive.mp3?v=2',
+    ignition: 'assets/audio/bmw-ignition.mp3?v=2',
+    idle: 'assets/audio/bmw-idle.mp3?v=2'
   };
   const decodedBuffers = {};
   const loadingBuffers = {};
