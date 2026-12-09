@@ -101,7 +101,7 @@
   <script src="js/inventory.js"></script>
   <script src="js/notifications.js"></script>
   <script src="js/reviews.js"></script>
-  <script src="js/customer-home-ui.js?v=2" defer></script>
+  <script src="js/customer-home-ui.js?v=3" defer></script>
 
   <style>
     /* ============================================================
@@ -1235,17 +1235,20 @@
     }
 
     .gb-svc-art {
-      width: 78px;
-      height: 50px;
+      width: 88px;
+      height: 58px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
 
-    .gb-svc-art svg {
-      width: 74px;
-      height: 48px;
+    .gb-svc-art svg,
+    .gb-svc-art img {
+      width: 84px;
+      height: 56px;
+      object-fit: contain;
+      background: transparent;
       display: block;
     }
 

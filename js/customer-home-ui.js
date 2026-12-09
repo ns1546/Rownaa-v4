@@ -11,9 +11,9 @@
     }[t] || t));
   }
 
-  // Ultra-premium 3D automotive studio icons (uniform 74x74 baseline across all service tiles)
+  // Studio-grade designer vector cutouts (pure transparent background, uniform 84x56 landscape framing)
   function serviceIconHtml(key, label) {
-    return `<img src="assets/service-icons/${escHtml(key)}.png?v=1" alt="${escHtml(label)}" width="74" height="74" loading="lazy" decoding="async" style="width:74px;height:74px;object-fit:contain;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.08);background:#13161b;display:block;margin:0 auto;" />`;
+    return `<img src="assets/service-icons/${escHtml(key)}.svg?v=3" alt="${escHtml(label)}" width="84" height="56" loading="lazy" decoding="async" style="width:84px;height:56px;object-fit:contain;background:transparent;border:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.48));display:block;margin:0 auto;" />`;
   }
 
   const SERVICES_CATALOG = [
