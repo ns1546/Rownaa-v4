@@ -74,18 +74,19 @@
       if (!user) {
         if (typeof window !== 'undefined' && window.location && typeof window.location.replace === 'function' && !window._IS_TEST_ENV) {
           try { window.location.replace('login-sliding.html?redirect=owner-panel.html'); } catch (e) { }
-          return;
         }
+        return false;
       } else if (user.role !== 'owner' && user.role !== 'driver' && user.role !== 'admin') {
         console.warn('[Security] Unauthorized Role. Redirecting to login.');
         if (typeof window !== 'undefined' && window.location && typeof window.location.replace === 'function' && !window._IS_TEST_ENV) {
           try { window.location.replace('login-sliding.html?redirect=owner-panel.html'); } catch (e) { }
-          return;
         }
+        return false;
       }
       document.documentElement.classList.remove('auth-checking');
+      return true;
     }
-    enforceOwnerRBAC();
+    window._ownerRbacPromise = enforceOwnerRBAC();
     window.enforceOwnerRBAC = enforceOwnerRBAC;
   </script>
   <script src="js/pricing-data.js"></script>
@@ -4159,6 +4160,10 @@
     window.broadcastOwnerGpsPing = broadcastOwnerGpsPing;
 
     document.addEventListener('DOMContentLoaded', async () => {
+      if (window._ownerRbacPromise) {
+        const ok = await window._ownerRbacPromise;
+        if (!ok) return;
+      }
       await initializeOwnerState();
       await renderOwnerBookings();
       await renderOwnerBookingCards();

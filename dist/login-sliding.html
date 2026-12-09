@@ -103,7 +103,7 @@
               <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
               <polyline points="22,6 12,13 2,6"></polyline>
             </svg>
-            <input type="email" placeholder="Gmail / Email (for 6-digit OTP code)" required name="email" />
+            <input type="email" placeholder="Email (for 6-digit code)" required name="email" />
           </div>
           <div class="input-field">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -111,7 +111,7 @@
                 d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z">
               </path>
             </svg>
-            <input type="tel" placeholder="Mobile Phone (+880 1XXXXXXXXX)" required name="phone" />
+            <input type="tel" placeholder="Phone (+880 1XXXXXXXXX)" required name="phone" />
           </div>
           <div class="input-field">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -389,9 +389,13 @@
             }, 1150);
           } else {
             if (data.code === 'LOGIN_CODE_REQUIRED' && data.email) {
+              if (btn) { btn.value = 'Authenticate'; btn.style.backgroundColor = 'var(--accent)'; }
               openEmailVerifyModal(data.email, { mode: 'login_code', message: data.error });
+              return;
             } else if (data.code === 'EMAIL_NOT_VERIFIED' && data.email) {
+              if (btn) { btn.value = 'Authenticate'; btn.style.backgroundColor = 'var(--accent)'; }
               openEmailVerifyModal(data.email, { mode: 'verify_email' });
+              return;
             }
             container.classList.add('is-error');
             SoundEngine.playSputter();
@@ -496,9 +500,13 @@
             }, 1150);
           } else {
             if (data.code === 'LOGIN_CODE_REQUIRED' && data.email) {
+              if (btn) { btn.value = 'Authenticate'; btn.style.backgroundColor = 'var(--accent)'; }
               openEmailVerifyModal(data.email, { mode: 'login_code', message: data.error });
+              return;
             } else if (data.code === 'EMAIL_NOT_VERIFIED' && data.email) {
+              if (btn) { btn.value = 'Authenticate'; btn.style.backgroundColor = 'var(--accent)'; }
               openEmailVerifyModal(data.email, { mode: 'verify_email' });
+              return;
             }
             container.classList.add('is-error');
             SoundEngine.playSputter();
@@ -835,7 +843,16 @@
       }
     };
 
-    window.startGoogleAuth = async function () {
+    window.startGoogleAuth = async function (mode) {
+      const btnId = mode === 'signup' ? 'btn-google-signup-fallback' : 'btn-google-signin-fallback';
+      const btnEl = document.getElementById(btnId);
+      if (btnEl && btnEl.dataset.busy === '1') return;
+      if (btnEl) {
+        btnEl.dataset.busy = '1';
+        btnEl.disabled = true;
+        const sp = btnEl.querySelector('span');
+        if (sp) sp.textContent = 'Connecting to Google...';
+      }
       if (!authProvidersCache) {
         try {
           const res = await fetch('/api/auth/providers');
@@ -843,6 +860,12 @@
         } catch (_) { }
       }
       if (!authProvidersCache || !authProvidersCache.googleEnabled) {
+        if (btnEl) {
+          btnEl.dataset.busy = '0';
+          btnEl.disabled = false;
+          const sp = btnEl.querySelector('span');
+          if (sp) sp.textContent = mode === 'signup' ? 'Sign up with Google' : 'Continue with Google';
+        }
         alert('Google Sign-In is not configured yet. Admin must set GOOGLE_CLIENT_ID in server .env and enable Google Sign-In in Admin Portal.');
         return;
       }
@@ -851,6 +874,10 @@
         const role = resolveGoogleRequestedRole();
         window.location.href = `/api/auth/google/start?role=${encodeURIComponent(role)}&source=login-sliding.html&redirect=${encodeURIComponent(red)}`;
         return;
+      }
+      if (btnEl) {
+        btnEl.dataset.busy = '0';
+        btnEl.disabled = false;
       }
       if (window.google?.accounts?.id) {
         window.google.accounts.id.prompt();
