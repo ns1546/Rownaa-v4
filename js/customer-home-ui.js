@@ -13,7 +13,7 @@
 
   // High-resolution transparent PNG cutouts (pure alpha background, uniform 88x60 framing)
   function serviceIconHtml(key, label) {
-    return `<img src="assets/service-icons/${escHtml(key)}.png?v=4" alt="${escHtml(label)}" width="88" height="60" loading="lazy" decoding="async" style="width:88px;height:60px;object-fit:contain;background:transparent;border:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,0.58));display:block;margin:0 auto;" />`;
+    return `<img src="assets/service-icons/${escHtml(key)}.png?v=5" alt="${escHtml(label)}" width="88" height="60" loading="lazy" decoding="async" style="width:88px;height:60px;object-fit:contain;background:transparent;border:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,0.58));display:block;margin:0 auto;" />`;
   }
 
   const SERVICES_CATALOG = [
