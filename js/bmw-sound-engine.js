@@ -51,11 +51,77 @@
     }
   }
 
+  const AUDIO_FILES = {
+    drive: 'assets/audio/bmw-drive.mp3',
+    ignition: 'assets/audio/bmw-ignition.mp3',
+    idle: 'assets/audio/bmw-idle.mp3'
+  };
+  const decodedBuffers = {};
+  const loadingBuffers = {};
+
+  function preloadAudioBuffer(key) {
+    if (decodedBuffers[key] || loadingBuffers[key]) return;
+    if (typeof fetch !== 'function' || typeof global.location === 'undefined' || global.location.protocol === 'file:') return;
+    const ac = ensureContext();
+    if (!ac || typeof ac.decodeAudioData !== 'function') return;
+    loadingBuffers[key] = fetch(AUDIO_FILES[key])
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .then((buf) => (buf ? ac.decodeAudioData(buf) : null))
+      .then((decoded) => {
+        if (decoded) decodedBuffers[key] = decoded;
+      })
+      .catch(() => {});
+  }
+
+  function playRealClip(key, { panSweep = false, volume = 0.85, fallbackFn = null } = {}) {
+    if (muted) return;
+    if (typeof global.location !== 'undefined' && global.location.protocol !== 'file:') {
+      const ac = ensureContext();
+      if (ac && masterComp && decodedBuffers[key]) {
+        runWhenRunning((ctxRunning, dest) => {
+          const src = ctxRunning.createBufferSource();
+          src.buffer = decodedBuffers[key];
+          const g = ctxRunning.createGain();
+          g.gain.setValueAtTime(volume, ctxRunning.currentTime);
+          if (panSweep && typeof ctxRunning.createStereoPanner === 'function') {
+            const p = ctxRunning.createStereoPanner();
+            const now = ctxRunning.currentTime;
+            p.pan.setValueAtTime(-0.55, now);
+            p.pan.linearRampToValueAtTime(0.55, now + Math.min(1.1, decodedBuffers[key].duration || 1.0));
+            src.connect(p);
+            p.connect(g);
+          } else {
+            src.connect(g);
+          }
+          g.connect(dest);
+          src.start(0);
+        });
+        return;
+      }
+      if (typeof global.Audio === 'function' && AUDIO_FILES[key]) {
+        try {
+          preloadAudioBuffer(key);
+          const a = new global.Audio(AUDIO_FILES[key]);
+          a.volume = Math.min(1, Math.max(0.1, volume));
+          const p = a.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => { if (fallbackFn) fallbackFn(); });
+          }
+          return;
+        } catch (_) {}
+      }
+    }
+    if (fallbackFn) fallbackFn();
+  }
+
   function unlockOnGesture() {
     const ac = ensureContext();
     if (ac && ac.state === 'suspended' && typeof ac.resume === 'function') {
       ac.resume().catch(() => {});
     }
+    preloadAudioBuffer('drive');
+    preloadAudioBuffer('ignition');
+    preloadAudioBuffer('idle');
   }
 
   if (typeof document !== 'undefined') {
@@ -115,7 +181,11 @@
 
   // Synced to the sliding car driving across the neon road track (1.0s)
   function playBmwDriveSweep() {
-    runWhenRunning((ac, dest) => {
+    playRealClip('drive', {
+      panSweep: true,
+      volume: 0.9,
+      fallbackFn: () => {
+        runWhenRunning((ac, dest) => {
       const now = ac.currentTime;
       const filter = ac.createBiquadFilter();
       filter.type = 'lowpass';
@@ -180,11 +250,16 @@
       turboGain.connect(dest);
       turbo.start(now + 0.12);
       turbo.stop(now + 0.9);
+        });
+      }
     });
   }
 
   function playBmwIgnition() {
-    runWhenRunning((ac, dest) => {
+    playRealClip('ignition', {
+      volume: 0.92,
+      fallbackFn: () => {
+        runWhenRunning((ac, dest) => {
       const now = ac.currentTime;
 
       const starter = ac.createOscillator();
@@ -252,11 +327,16 @@
       turboGain.connect(dest);
       turbo.start(now + 0.38);
       turbo.stop(now + 1.0);
+        });
+      }
     });
   }
 
   function playBmwRev() {
-    runWhenRunning((ac, dest) => {
+    playRealClip('idle', {
+      volume: 0.85,
+      fallbackFn: () => {
+        runWhenRunning((ac, dest) => {
       const now = ac.currentTime;
       const filter = ac.createBiquadFilter();
       filter.type = 'lowpass';
@@ -285,6 +365,8 @@
         osc.start(now);
         osc.stop(now + 0.74);
       });
+        });
+      }
     });
   }
 

@@ -11,107 +11,21 @@
     }[t] || t));
   }
 
-  // Uniform 88x56 viewBox crisp illustrated SVG icons so every service tile aligns on one baseline
-  const SERVICE_SVGS = {
-    airport: `
-      <svg viewBox="0 0 88 56" width="76" height="48" aria-hidden="true">
-        <path d="M22 18 L54 8 L58 11 L40 20 L48 25 L54 24 L56 26 L46 30 L42 26 L26 24 Z" fill="#facc15"/>
-        <path d="M14 40 C16 32, 24 27, 36 27 L56 27 C65 27, 73 32, 75 40 L76 44 C76 46, 74 47, 71 47 L17 47 C14 47, 12 46, 12 44 Z" fill="#2563eb"/>
-        <path d="M26 29 L53 29 L62 36 L22 36 Z" fill="#93c5fd"/>
-        <circle cx="25" cy="47" r="6" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>
-        <circle cx="63" cy="47" r="6" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>
-      </svg>`,
-    hourly: `
-      <svg viewBox="0 0 88 56" width="76" height="48" aria-hidden="true">
-        <path d="M22 36 C24 28, 32 23, 44 23 L62 23 C70 23, 76 28, 78 36 L79 41 C79 43, 77 44, 74 44 L24 44 C22 44, 21 43, 21 41 Z" fill="#2563eb"/>
-        <path d="M33 25 L58 25 L66 32 L29 32 Z" fill="#93c5fd"/>
-        <circle cx="33" cy="44" r="5.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>
-        <circle cx="67" cy="44" r="5.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>
-        <circle cx="22" cy="36" r="13" fill="#fef08a" stroke="#eab308" stroke-width="2.5"/>
-        <circle cx="22" cy="36" r="9.5" fill="#ffffff"/>
-        <path d="M22 29 V36 L27 39" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      </svg>`,
-    intercity: `
-      <svg viewBox="0 0 88 56" width="76" height="48" aria-hidden="true">
-        <path d="M22 37 C24 29, 32 24, 44 24 L62 24 C70 24, 76 29, 78 37 L79 42 C79 44, 77 45, 74 45 L24 45 C22 45, 21 44, 21 42 Z" fill="#2563eb"/>
-        <path d="M33 26 L58 26 L66 33 L29 33 Z" fill="#93c5fd"/>
-        <circle cx="34" cy="45" r="5.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>
-        <circle cx="67" cy="45" r="5.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>
-        <rect x="12" y="23" width="16" height="23" rx="3.5" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
-        <path d="M16 23 V18 H24 V23" stroke="#cbd5e1" stroke-width="2" fill="none"/>
-        <line x1="16" y1="28" x2="16" y2="41" stroke="#eab308" stroke-width="1.5"/>
-        <line x1="24" y1="28" x2="24" y2="41" stroke="#eab308" stroke-width="1.5"/>
-      </svg>`,
-    return_trip: `
-      <svg viewBox="0 0 88 56" width="76" height="48" aria-hidden="true">
-        <path d="M34 14 C48 8, 60 12, 64 20" stroke="#facc15" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-        <path d="M33 9 L26 16 L36 19 Z" fill="#facc15"/>
-        <path d="M15 39 C17 31, 25 26, 37 26 L57 26 C66 26, 73 31, 75 39 L76 44 C76 46, 74 47, 71 47 L18 47 C15 47, 14 46, 14 44 Z" fill="#2563eb"/>
-        <path d="M27 28 L53 28 L62 35 L23 35 Z" fill="#93c5fd"/>
-        <circle cx="26" cy="47" r="5.8" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>
-        <circle cx="64" cy="47" r="5.8" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>
-      </svg>`,
-    tour: `
-      <svg viewBox="0 0 88 56" width="76" height="48" aria-hidden="true">
-        <path d="M12 34 L25 14 L36 29 L44 19 L56 34 Z" fill="#10b981" opacity="0.9"/>
-        <circle cx="63" cy="14" r="5" fill="#facc15"/>
-        <path d="M20 39 C22 31, 30 27, 42 27 L60 27 C69 27, 75 31, 77 39 L78 44 C78 46, 76 47, 73 47 L22 47 C20 47, 19 46, 19 44 Z" fill="#0284c7"/>
-        <path d="M31 29 L56 29 L64 35 L27 35 Z" fill="#bae6fd"/>
-        <circle cx="31" cy="47" r="5.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>
-        <circle cx="66" cy="47" r="5.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>
-      </svg>`,
-    corporate: `
-      <svg viewBox="0 0 88 56" width="76" height="48" aria-hidden="true">
-        <rect x="52" y="10" width="20" height="24" rx="2.5" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
-        <rect x="56" y="14" width="4" height="4" fill="#38bdf8"/>
-        <rect x="64" y="14" width="4" height="4" fill="#38bdf8"/>
-        <rect x="56" y="21" width="4" height="4" fill="#38bdf8"/>
-        <rect x="64" y="21" width="4" height="4" fill="#38bdf8"/>
-        <path d="M13 39 C15 31, 23 26, 35 26 L55 26 C64 26, 71 31, 73 39 L74 44 C74 46, 72 47, 69 47 L16 47 C13 47, 12 46, 12 44 Z" fill="#1d4ed8"/>
-        <path d="M25 28 L51 28 L60 35 L21 35 Z" fill="#93c5fd"/>
-        <circle cx="24" cy="47" r="5.8" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>
-        <circle cx="62" cy="47" r="5.8" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>
-      </svg>`,
-    ambulance: `
-      <svg viewBox="0 0 88 56" width="76" height="48" aria-hidden="true">
-        <rect x="38" y="12" width="8" height="4" rx="2" fill="#ef4444"/>
-        <path d="M14 20 C14 17, 16 15, 19 15 L55 15 C59 15, 62 18, 66 23 L73 27 C75 28, 76 30, 76 33 L76 42 C76 44, 74 45, 71 45 L17 45 C15 45, 14 44, 14 42 Z" fill="#f8fafc"/>
-        <rect x="14" y="34" width="62" height="4" fill="#ef4444"/>
-        <path d="M55 19 L63 19 L69 27 L55 27 Z" fill="#38bdf8"/>
-        <rect x="30" y="21" width="4" height="10" rx="1" fill="#ef4444"/>
-        <rect x="27" y="24" width="10" height="4" rx="1" fill="#ef4444"/>
-        <circle cx="27" cy="46" r="5.8" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
-        <circle cx="63" cy="46" r="5.8" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
-      </svg>`,
-    event_wedding: `
-      <svg viewBox="0 0 88 56" width="76" height="48" aria-hidden="true">
-        <path d="M14 39 C16 30, 24 25, 36 25 L56 25 C65 25, 73 30, 75 39 L76 44 C76 46, 74 47, 71 47 L17 47 C14 47, 13 46, 13 44 Z" fill="#e2e8f0"/>
-        <path d="M26 27 L53 27 L62 34 L22 34 Z" fill="#334155"/>
-        <path d="M36 26 L44 35 L52 26" stroke="#f43f5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-        <circle cx="44" cy="24" r="4" fill="#f43f5e"/>
-        <circle cx="26" cy="47" r="5.8" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
-        <circle cx="63" cy="47" r="5.8" fill="#0f172a" stroke="#cbd5e1" stroke-width="2"/>
-      </svg>`,
-    fleet: `
-      <svg viewBox="0 0 88 56" width="76" height="48" aria-hidden="true">
-        <path d="M26 32 C28 25, 35 21, 46 21 L63 21 C71 21, 77 25, 79 32 L80 36 C80 38, 78 39, 75 39 L28 39 Z" fill="#38bdf8" opacity="0.85"/>
-        <path d="M10 40 C12 32, 20 27, 32 27 L52 27 C61 27, 68 32, 70 40 L71 45 C71 47, 69 48, 66 48 L13 48 C10 48, 9 47, 9 45 Z" fill="#d4ff00"/>
-        <path d="M22 29 L48 29 L57 36 L18 36 Z" fill="#1e293b"/>
-        <circle cx="21" cy="48" r="5.8" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
-        <circle cx="59" cy="48" r="5.8" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
-      </svg>`
-  };
+  // Ultra-premium 3D automotive studio icons (uniform 74x74 baseline across all service tiles)
+  function serviceIconHtml(key, label) {
+    return `<img src="assets/service-icons/${escHtml(key)}.png?v=1" alt="${escHtml(label)}" width="74" height="74" loading="lazy" decoding="async" style="width:74px;height:74px;object-fit:contain;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.08);background:#13161b;display:block;margin:0 auto;" />`;
+  }
 
   const SERVICES_CATALOG = [
-    { key: 'airport', label: 'Airport Rental', svg: SERVICE_SVGS.airport, action: () => window.openBook && window.openBook('airport') },
-    { key: 'hourly', label: 'Hourly', svg: SERVICE_SVGS.hourly, action: () => window.openBook && window.openBook('hourly') },
-    { key: 'intercity', label: 'Intercity', svg: SERVICE_SVGS.intercity, action: () => window.openBook && window.openBook('intercity') },
-    { key: 'return_trip', settingKey: 'intercity', label: 'Return Trip', svg: SERVICE_SVGS.return_trip, action: () => launchReturnTrip() },
-    { key: 'tour', label: 'Travel & Tour', svg: SERVICE_SVGS.tour, action: () => window.openBook && window.openBook('tour') },
-    { key: 'corporate', label: 'Corporate', svg: SERVICE_SVGS.corporate, action: () => window.openBook && window.openBook('corporate') },
-    { key: 'ambulance', label: 'Ambulance', svg: SERVICE_SVGS.ambulance, action: () => window.openBook && window.openBook('ambulance') },
-    { key: 'event_wedding', label: 'Event & Wedding', svg: SERVICE_SVGS.event_wedding, action: () => window.openBook && window.openBook('event_wedding') },
-    { key: 'fleet', label: 'All Fleet', svg: SERVICE_SVGS.fleet, action: () => window.switchTab && window.switchTab('fleet') }
+    { key: 'airport', label: 'Airport Rental', svg: serviceIconHtml('airport', 'Airport Rental'), action: () => window.openBook && window.openBook('airport') },
+    { key: 'hourly', label: 'Hourly', svg: serviceIconHtml('hourly', 'Hourly Rental'), action: () => window.openBook && window.openBook('hourly') },
+    { key: 'intercity', label: 'Intercity', svg: serviceIconHtml('intercity', 'Intercity Travel'), action: () => window.openBook && window.openBook('intercity') },
+    { key: 'return_trip', settingKey: 'intercity', label: 'Return Trip', svg: serviceIconHtml('return_trip', 'Return Trip'), action: () => launchReturnTrip() },
+    { key: 'tour', label: 'Travel & Tour', svg: serviceIconHtml('tour', 'Travel & Tour'), action: () => window.openBook && window.openBook('tour') },
+    { key: 'corporate', label: 'Corporate', svg: serviceIconHtml('corporate', 'Corporate Mobility'), action: () => window.openBook && window.openBook('corporate') },
+    { key: 'ambulance', label: 'Ambulance', svg: serviceIconHtml('ambulance', 'Ambulance'), action: () => window.openBook && window.openBook('ambulance') },
+    { key: 'event_wedding', label: 'Event & Wedding', svg: serviceIconHtml('event_wedding', 'Event & Wedding'), action: () => window.openBook && window.openBook('event_wedding') },
+    { key: 'fleet', label: 'All Fleet', svg: serviceIconHtml('fleet', 'All Fleet'), action: () => window.switchTab && window.switchTab('fleet') }
   ];
 
   function launchReturnTrip() {
