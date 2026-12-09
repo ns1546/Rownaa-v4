@@ -11,9 +11,9 @@
     }[t] || t));
   }
 
-  // Studio-grade designer vector cutouts (pure transparent background, uniform 84x56 landscape framing)
+  // High-resolution transparent PNG cutouts (pure alpha background, uniform 88x60 framing)
   function serviceIconHtml(key, label) {
-    return `<img src="assets/service-icons/${escHtml(key)}.svg?v=3" alt="${escHtml(label)}" width="84" height="56" loading="lazy" decoding="async" style="width:84px;height:56px;object-fit:contain;background:transparent;border:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.48));display:block;margin:0 auto;" />`;
+    return `<img src="assets/service-icons/${escHtml(key)}.png?v=4" alt="${escHtml(label)}" width="88" height="60" loading="lazy" decoding="async" style="width:88px;height:60px;object-fit:contain;background:transparent;border:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,0.58));display:block;margin:0 auto;" />`;
   }
 
   const SERVICES_CATALOG = [
@@ -68,7 +68,7 @@
   // Saved Home / Work quick row on Mobile Home
   function syncHomeWorkDashboardButtons() {
     let saved = {};
-    try { saved = JSON.parse(localStorage.getItem('rownaa_saved_places') || '{}') || {}; } catch (_) {}
+    try { saved = JSON.parse(localStorage.getItem('rownaa_saved_places') || '{}') || {}; } catch (_) { }
     const homeSub = document.getElementById('gb-dash-home-sub');
     const workSub = document.getElementById('gb-dash-work-sub');
     if (homeSub) homeSub.textContent = saved.home?.name ? String(saved.home.name).split(',')[0].slice(0, 18) : 'Add Location';
@@ -77,7 +77,7 @@
 
   window.useOrSaveDashPlace = function (slot) {
     let saved = {};
-    try { saved = JSON.parse(localStorage.getItem('rownaa_saved_places') || '{}') || {}; } catch (_) {}
+    try { saved = JSON.parse(localStorage.getItem('rownaa_saved_places') || '{}') || {}; } catch (_) { }
     const entry = saved[slot];
     if (entry && entry.name && typeof window.quickLaunchUberDestination === 'function') {
       window.quickLaunchUberDestination(entry.name, entry.lat || 23.7936, entry.lng || 90.4137, entry.zone || 'Dhaka');
@@ -87,7 +87,7 @@
     const addr = window.prompt(`Save your ${labelTitle} location (e.g. Road 11, Banani, Dhaka):`, '');
     if (!addr || !addr.trim()) return;
     saved[slot] = { name: addr.trim(), lat: 23.7936, lng: 90.4137, zone: 'Dhaka' };
-    try { localStorage.setItem('rownaa_saved_places', JSON.stringify(saved)); } catch (_) {}
+    try { localStorage.setItem('rownaa_saved_places', JSON.stringify(saved)); } catch (_) { }
     syncHomeWorkDashboardButtons();
     if (typeof window.refreshUberSavedPlaceButtons === 'function') {
       window.refreshUberSavedPlaceButtons();
