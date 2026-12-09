@@ -17,8 +17,11 @@ const notificationsRoutes = require('./modules/notifications/notifications.route
 const reviewsRoutes = require('./modules/reviews/reviews.routes');
 const dispatchRoutes = require('./modules/dispatch/dispatch.routes');
 const telemetryRoutes = require('./modules/telemetry/telemetry.routes');
+const analyticsRoutes = require('./modules/analytics/analytics.routes');
 const driversRoutes = require('./modules/drivers/drivers.routes');
 const smsRoutes = require('./modules/sms/sms.routes');
+const emailRoutes = require('./modules/email/email.routes');
+const adsRoutes = require('./modules/ads/ads.routes');
 const fleetRegistryRoutes = require('./modules/fleetRegistry/fleetRegistry.routes');
 const paymentsRoutes = require('./modules/payments/payments.routes');
 const vouchersRoutes = require('./modules/vouchers/vouchers.routes');
@@ -41,6 +44,7 @@ const isHttpsApp = String(APP_URL || '').trim().toLowerCase().startsWith('https:
 app.use(helmet({
     contentSecurityPolicy: false, // Allow external fonts, CDNs, and inline scripts
     crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: { policy: 'cross-origin' }, // Allow fleet images cleanly across email previews, localhost, 127.0.0.1, and webmail clients
     crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' }, // Required for Google Sign-In GSI popup postMessage
     hsts: isHttpsApp ? undefined : false
 }));
@@ -64,15 +68,49 @@ app.use(cors((req, callback) => {
     return callback(corsErr);
 }));
 
-// Lightweight In-Memory Auth Rate Limiter (Brute-Force Defense — Bounded Eviction)
+// Lightweight In-Memory Rate Limiters (Brute-Force + API Flood Defense — Bounded Eviction)
 const authBuckets = new Map();
+const apiBuckets = new Map();
 const authBucketCleanup = setInterval(() => {
     const now = Date.now();
     for (const [k, entry] of authBuckets.entries()) {
         if (now > entry.resetAt) authBuckets.delete(k);
     }
+    for (const [k, entry] of apiBuckets.entries()) {
+        if (now > entry.resetAt) apiBuckets.delete(k);
+    }
 }, 5 * 60 * 1000);
 if (authBucketCleanup.unref) authBucketCleanup.unref();
+
+function apiRateLimit(req, res, next) {
+    if (NODE_ENV === 'test') return next();
+    if (req.path.startsWith('/payments/callback/') || req.path.startsWith('/payments/ipn/')) return next();
+    const key = req.ip || req.connection?.remoteAddress || 'unknown';
+    const now = Date.now();
+    const windowMs = 60 * 1000;
+    const maxRequests = NODE_ENV === 'production' ? 240 : 600;
+    while (apiBuckets.size >= 15000) {
+        const oldestKey = apiBuckets.keys().next().value;
+        if (!oldestKey) break;
+        apiBuckets.delete(oldestKey);
+    }
+    const entry = apiBuckets.get(key) || { count: 0, resetAt: now + windowMs };
+    if (now > entry.resetAt) {
+        entry.count = 0;
+        entry.resetAt = now + windowMs;
+    }
+    entry.count += 1;
+    apiBuckets.set(key, entry);
+    if (entry.count > maxRequests) {
+        const retrySec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+        res.setHeader('Retry-After', String(retrySec));
+        return res.status(429).json({
+            success: false,
+            error: 'Rate limit exceeded. Please slow down and try again shortly.'
+        });
+    }
+    next();
+}
 
 function authRateLimit(req, res, next) {
     if (NODE_ENV === 'test') return next();
@@ -103,7 +141,8 @@ function authRateLimit(req, res, next) {
     next();
 }
 
-// CSRF Origin/Referer Guard for Cookie-Authenticated Mutations
+// General API Flood Protection + CSRF Origin/Referer Guard for Cookie-Authenticated Mutations
+app.use('/api', apiRateLimit);
 app.use('/api', (req, res, next) => {
     if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
     if (req.path.startsWith('/payments/callback/') || req.path.startsWith('/payments/ipn/')) return next();
@@ -160,6 +199,8 @@ if (process.env.NODE_ENV !== 'test') {
 // API DOMAIN MODULE ROUTING
 // ========================================================
 app.use('/api/auth/login', authRateLimit);
+app.use('/api/auth/request-login-code', authRateLimit);
+app.use('/api/auth/verify-login-code', authRateLimit);
 app.use('/api/auth/register', authRateLimit);
 app.use('/api/auth/verify-email', authRateLimit);
 app.use('/api/auth/resend-verification', authRateLimit);
@@ -193,10 +234,13 @@ app.use('/api/notifications', notificationsRoutes);
 app.use('/api/reviews', reviewsRoutes);
 app.use('/api/dispatch', dispatchRoutes);
 app.use('/api/telemetry', telemetryRoutes);
+app.use('/api/analytics', analyticsRoutes);
 app.use('/api/drivers', driversRoutes);
 app.use('/api/fleet-registry', fleetRegistryRoutes);
 app.use('/api/sms-logs', smsRoutes);
 app.use('/api/sms', smsRoutes);
+app.use('/api/email', emailRoutes);
+app.use('/api/ads', adsRoutes);
 app.use('/api/subscriptions', subscriptionsRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/payouts', payoutsRoutes);
@@ -255,13 +299,13 @@ const BLOCKED_STATIC_PREFIXES = [
     '/.github'
 ];
 const BLOCKED_STATIC_PATTERNS = [
-    /\.(db|db-wal|db-shm|sqlite|sqlite3|env|log|bak|enc|sql|md|lock|yml|yaml|ts|tsx)$/i,
+    /\.(db|db-wal|db-shm|sqlite|sqlite3|env|log|bak|enc|sql|md|lock|yml|yaml|ts|tsx|py|sh|ps1|bat|pem|key|ini|conf|toml)$/i,
     /\.manifest\.json$/i,
-    /^\/(server|database|migrate|seed|dev-server|package|package-lock|vite\.config|jest\.config|jsconfig|prisma\.config|dockerfile|nginx\.conf|agents)/i
+    /^\/(server|database|migrate|seed|dev-server|package|package-lock|vite\.config|jest\.config|jsconfig|prisma\.config|dockerfile|nginx\.conf|agents|api_key|api\.env|api\.py|wp-login|wp-admin|xmlrpc|phpmyadmin)/i
 ];
 
 app.use((req, res, next) => {
-    if (req.path.startsWith('/api')) return next();
+    if (req.path === '/api' || req.path.startsWith('/api/')) return next();
     let decodedPath = '';
     try {
         decodedPath = decodeURIComponent(req.path || '');
@@ -284,10 +328,34 @@ app.use((req, res, next) => {
 const rootDir = path.resolve(__dirname, '..');
 const distDir = path.resolve(rootDir, 'dist');
 
-// Serve workspace root assets directly for live consistency
-app.use(express.static(rootDir, { dotfiles: 'deny', extensions: ['html'] }));
+// Serve the official Rownaa logo as /favicon.ico so browser tabs always display the real brand mark
+app.get('/favicon.ico', (req, res) => {
+    const logoPath = path.join(rootDir, 'assets', 'rownaa-logo.png');
+    if (fs.existsSync(logoPath)) {
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+        return res.sendFile(logoPath);
+    }
+    return res.status(204).end();
+});
+
+// Serve workspace root assets directly with mobile-friendly Cache-Control headers
+const staticCacheOpts = {
+    dotfiles: 'deny',
+    extensions: ['html'],
+    setHeaders: (res, filePath) => {
+        const lower = String(filePath || '').toLowerCase();
+        if (/\.(png|jpg|jpeg|webp|gif|svg|woff2?|ttf|ico)$/i.test(lower)) {
+            res.setHeader('Cache-Control', 'public, max-age=604800');
+        } else if (/\.(css|js)$/i.test(lower)) {
+            res.setHeader('Cache-Control', 'public, max-age=3600');
+        } else if (/\.html$/i.test(lower)) {
+            res.setHeader('Cache-Control', 'no-cache');
+        }
+    }
+};
+app.use(express.static(rootDir, staticCacheOpts));
 if (fs.existsSync(distDir)) {
-    app.use(express.static(distDir, { dotfiles: 'deny', extensions: ['html'] }));
+    app.use(express.static(distDir, staticCacheOpts));
 }
 
 // 404 for unhandled API routes

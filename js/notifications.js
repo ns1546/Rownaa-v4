@@ -534,11 +534,18 @@ window.renderNotifications = async function(userId, containerId, badgeId) {
     _notifInitialDone = true;
 
     if (badge) {
-        badge.textContent = unreadCount > 99 ? '99+' : (unreadCount > 9 ? String(unreadCount) : unreadCount);
-        badge.style.display = unreadCount > 0 ? 'flex' : 'none';
-        badge.classList.toggle('rownaa-notif-blink', unreadCount > 0);
+        const countNum = Number(unreadCount) || 0;
+        badge.setAttribute('data-count', String(countNum));
+        if (countNum > 0) {
+            badge.textContent = countNum > 99 ? '99+' : String(countNum);
+            badge.style.setProperty('display', 'inline-flex', 'important');
+        } else {
+            badge.textContent = '';
+            badge.style.setProperty('display', 'none', 'important');
+        }
+        badge.classList.toggle('rownaa-notif-blink', countNum > 0);
         const bellBtn = badge.closest('button, .notif-btn, .icon-btn');
-        if (bellBtn) bellBtn.classList.toggle('rownaa-notif-blink', unreadCount > 0);
+        if (bellBtn) bellBtn.classList.toggle('rownaa-notif-blink', countNum > 0);
     }
 
     if (!container) return;

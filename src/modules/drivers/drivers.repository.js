@@ -8,17 +8,21 @@ class DriversRepository {
             clauses.push('status = ?');
             params.push(status);
         }
-        if (scope && (scope.ownerId || scope.organizationId)) {
-            if (scope.ownerId && scope.organizationId) {
-                clauses.push('(ownerId = ? OR organizationId = ?)');
-                params.push(scope.ownerId, scope.organizationId);
-            } else if (scope.ownerId) {
-                clauses.push('ownerId = ?');
+        if (scope && (scope.ownerId || scope.organizationId || scope.userId)) {
+            const orParts = [];
+            if (scope.ownerId) {
+                orParts.push('ownerId = ?');
                 params.push(scope.ownerId);
-            } else {
-                clauses.push('organizationId = ?');
+            }
+            if (scope.organizationId) {
+                orParts.push('organizationId = ?');
                 params.push(scope.organizationId);
             }
+            if (scope.userId) {
+                orParts.push('userId = ?');
+                params.push(scope.userId);
+            }
+            clauses.push(`(${orParts.join(' OR ')})`);
         }
         const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
         return await db.queryAll(`SELECT * FROM drivers ${where} ORDER BY createdAt DESC`, params);

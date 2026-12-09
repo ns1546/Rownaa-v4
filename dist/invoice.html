@@ -10,8 +10,9 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <script src="js/mobile-ux.js?v=4" defer></script>
   <style>body.uber-theme.inv-body{color:#111315;background:#f7f7f5;justify-content:center;padding:32px 20px 80px;display:flex}.invoice-card{background:#fff;border:1px solid #1113151a;border-radius:16px;width:100%;max-width:780px;padding:36px;position:relative;box-shadow:0 6px 24px #1113150a}.inv-header{border-bottom:1px solid #11131517;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px;padding-bottom:20px;display:flex}.inv-brand{font-family:var(--font-display);letter-spacing:-.03em;color:#111315;font-size:1.5rem;font-weight:600}.inv-status{font-family:var(--font-mono);color:#0a6847;background:#0a684717;border-radius:6px;padding:4px 10px;font-size:.75rem;font-weight:500;display:inline-block}.meta-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-bottom:28px;display:grid}.meta-block h4{color:#6e747c;margin-bottom:6px;font-size:.75rem;font-weight:500}.meta-block p{color:#111315;font-size:.9375rem;line-height:1.5}.table-scroll-wrap{width:100%;margin-bottom:24px;overflow-x:auto}.inv-table{border-collapse:collapse;width:100%}.inv-table th{text-align:left;color:#6e747c;border-bottom:1px solid #1113151a;padding:10px 12px;font-size:.75rem;font-weight:500}.inv-table td{font-variant-numeric:tabular-nums;border-bottom:1px solid #11131512;padding:14px 12px;font-size:.875rem}.summary{width:280px;margin-left:auto}.sum-row{color:#4a4f56;font-variant-numeric:tabular-nums;justify-content:space-between;padding:6px 0;font-size:.875rem;display:flex}.sum-total{color:#111315;border-top:1px solid #1113151f;margin-top:8px;padding-top:12px;font-size:1.125rem;font-weight:600}.btn-print{color:#fff;cursor:pointer;background:#111315;border:none;border-radius:8px;align-items:center;gap:6px;height:36px;padding:0 14px;font-size:.8125rem;font-weight:500;display:inline-flex}.btn-print:hover{background:#0a6847}.inv-mobile-bar{display:none}.inv-lookup-row{flex-wrap:wrap;gap:8px;max-width:400px;margin:0 auto;display:flex}.inv-lookup-row input{flex:200px;min-width:0;height:42px;font-size:16px}.inv-lookup-row button{flex:none;height:42px}@media (width<=768px){body.uber-theme.inv-body{padding:14px 14px calc(86px + env(safe-area-inset-bottom))}.invoice-card{padding:20px 16px}.btn-print{display:none}.summary{width:100%;margin-left:0}.meta-grid{grid-template-columns:1fr;gap:14px}.inv-mobile-bar{z-index:940;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #1113151a;gap:10px;position:fixed;bottom:0;left:0;right:0;display:flex!important}.inv-mobile-btn{border-radius:8px;flex:1;justify-content:center;align-items:center;gap:6px;height:44px;font-size:.875rem;font-weight:500;display:inline-flex}.inv-mobile-btn.back{color:#111315;background:#f2f2ef;border:1px solid #1113151a}.inv-mobile-btn.print{color:#fff;background:#0a6847;border:none}}@media print{body.uber-theme.inv-body{background:#fff;padding:0}.invoice-card{box-shadow:none;border:none;padding:0}.btn-print,.inv-mobile-bar{display:none!important}}</style>
-  <link rel="stylesheet" crossorigin href="/assets/mobile-app.CGFEaiVb.css">
-  <link rel="stylesheet" crossorigin href="/assets/uber-theme.B1qFGRbh.css">
+  <link rel="icon" type="image/png" href="/assets/rownaa-logo.XXdoLoq1.png" />
+  <link rel="stylesheet" crossorigin href="/assets/mobile-app.CuDMtuzf.css">
+  <link rel="stylesheet" crossorigin href="/assets/uber-theme.DKtrsHYR.css">
 </head>
 <body class="uber-theme inv-body">
 
@@ -86,6 +87,8 @@
     const id = urlParams.get('id') || urlParams.get('bookingId');
 
     if (!id || !window.BookingsManager) {
+      const mBar = document.getElementById('inv-mobile-bar');
+      if (mBar) mBar.style.setProperty('display', 'none', 'important');
       document.getElementById('invoiceArea').innerHTML = `
         <div style="text-align:center; padding: 32px 16px;">
           <h2 style="margin-bottom: 6px; font-size:1.35rem;">Invoice lookup</h2>
@@ -111,6 +114,8 @@
 
     const b = await window.BookingsManager.getById(id);
     if (!b) {
+      const mBar = document.getElementById('inv-mobile-bar');
+      if (mBar) mBar.style.setProperty('display', 'none', 'important');
       const errStatus = window.BookingsManager.lastErrorStatus;
       const isAuthRequired = errStatus === 401 || errStatus === 403;
       const isServerOrNetErr = errStatus === 0 || (errStatus >= 500);

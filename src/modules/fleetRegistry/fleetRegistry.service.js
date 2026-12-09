@@ -18,6 +18,33 @@ const AMBULANCE_CATEGORY_IDS = new Set([
 ]);
 
 class FleetRegistryService {
+    async _provisionDriverUser(tx, driverData, driverId, organizationId, now) {
+        const cleanPhone = String(driverData?.phone || '').trim();
+        if (!cleanPhone || cleanPhone.length < 5) return driverData?.userId || null;
+        try {
+            const cleanDigits = cleanPhone.replace(/\D/g, '').slice(-8);
+            const username = `driver_${cleanDigits || driverId.replace(/^drv-/, '')}`;
+            const existingUser = await tx.queryOne(
+                'SELECT id, role FROM users WHERE phone = ? OR LOWER(username) = LOWER(?) LIMIT 1',
+                [cleanPhone, username]
+            );
+            if (existingUser) {
+                return existingUser.role === 'driver' ? existingUser.id : null;
+            }
+            const rawPass = driverData?.password ? String(driverData.password).trim() : '';
+            const passToHash = rawPass.length >= 6 ? rawPass : randomUUID();
+            const hashedPass = await bcrypt.hash(passToHash, 10);
+            await tx.execute(
+                `INSERT INTO users (id, name, username, password, role, status, emailVerified, phone, organizationId, createdAt)
+                 VALUES (?, ?, ?, ?, 'driver', 'pending', 1, ?, ?, ?)`,
+                [driverId, String(driverData?.name || 'Driver').trim(), username, hashedPass, cleanPhone, organizationId || null, now]
+            );
+            return driverId;
+        } catch (_) {
+            return driverData?.userId || null;
+        }
+    }
+
     async _executeRegistrationCases(tx, payload, { resolvedOwnerId = null, forceOwnerId = false, adminId = null, now }) {
         const { registrationCase, serviceDomain = 'car' } = payload;
         const createdVehicles = [];
@@ -98,10 +125,12 @@ class FleetRegistryService {
             const vehicleType = vehInput.vehicleType || (serviceDomain === 'ambulance' ? 'ambulance' : 'car');
             await this._validateCategoryDomain(vehicleType, vehInput.category);
 
+            const drvUserId = await this._provisionDriverUser(tx, driver, driverId, null, now);
             const drv = await fleetRegistryRepo.createDriver(tx, {
                 ...driver,
                 id: driverId,
                 ownerId,
+                userId: drvUserId,
                 vehicleId,
                 vehicleAssigned: vehInput.name,
                 registrationCase: 'case_2',
@@ -157,11 +186,13 @@ class FleetRegistryService {
             for (let idx = 0; idx < payload.drivers.length; idx++) {
                 const dIn = payload.drivers[idx];
                 const driverId = `drv-${randomUUID().slice(0, 8)}`;
+                const drvUserId = await this._provisionDriverUser(tx, dIn, driverId, orgId, now);
                 const drv = await fleetRegistryRepo.createDriver(tx, {
                     ...dIn,
                     id: driverId,
                     organizationId: orgId,
                     ownerId,
+                    userId: drvUserId,
                     registrationCase: 'case_3',
                     approvalStatus: 'pending',
                     isOwnerDriver: false,
@@ -406,7 +437,8 @@ class FleetRegistryService {
     async ownerAddVehicle(payload, user) {
         const now = new Date().toISOString();
         const vehInput = payload.vehicle ? { ...payload, ...payload.vehicle } : payload;
-        const ownerId = user.role === 'owner' ? user.userId : (payload.ownerId || user.userId);
+        const isPartner = user && (user.role === 'owner' || user.role === 'driver');
+        const ownerId = isPartner ? user.userId : (payload.ownerId || user.userId);
 
         const ownerUser = await fleetRegistryRepo.findUserById(ownerId);
         const organizationId = (ownerUser && ownerUser.organizationId)
@@ -422,8 +454,9 @@ class FleetRegistryService {
             if (!existingDrv) {
                 throw new AppError('Primary driver not found', 404);
             }
-            if (user.role === 'owner') {
+            if (user.role === 'owner' || user.role === 'driver') {
                 const ownsDriver = (existingDrv.ownerId && existingDrv.ownerId === ownerId)
+                    || (existingDrv.userId && existingDrv.userId === user.userId)
                     || (organizationId && existingDrv.organizationId === organizationId);
                 if (!ownsDriver) {
                     throw new AppError('Forbidden: You can only assign your own or your organization drivers.', 403);
@@ -533,11 +566,14 @@ class FleetRegistryService {
         if (!vehicle) throw new AppError('Vehicle not found', 404);
 
         const isAdmin = Boolean(user && user.role === 'admin');
-        if (user && user.role === 'owner') {
+        if (user && (user.role === 'owner' || user.role === 'driver')) {
             const userOrgId = await fleetRegistryRepo.findUserOrgId(user.userId);
+            const drvRows = await db.queryAll('SELECT id FROM drivers WHERE userId = ?', [user.userId]).catch(() => []);
+            const myDrvIds = drvRows.map(r => r.id);
             const ownsDirectly = Boolean(vehicle.ownerId && vehicle.ownerId === user.userId);
             const ownsViaOrg = Boolean(userOrgId && vehicle.organizationId && vehicle.organizationId === userOrgId);
-            if (!ownsDirectly && !ownsViaOrg) {
+            const isPrimaryDrv = Boolean(vehicle.primaryDriverId && myDrvIds.includes(vehicle.primaryDriverId));
+            if (!ownsDirectly && !ownsViaOrg && !isPrimaryDrv) {
                 throw new AppError('Forbidden: You can only inspect your own or your organization vehicles.', 403);
             }
         }
@@ -569,9 +605,11 @@ class FleetRegistryService {
             registrationCase: query.registrationCase,
             organizationId: query.organizationId
         };
-        if (user.role === 'owner') {
+        if (user.role === 'owner' || user.role === 'driver') {
             filters.ownerId = user.userId;
             filters.userOrgId = await fleetRegistryRepo.findUserOrgId(user.userId);
+            const drvRows = await db.queryAll('SELECT id FROM drivers WHERE userId = ?', [user.userId]).catch(() => []);
+            if (drvRows.length > 0) filters.driverIds = drvRows.map(r => r.id);
         }
         const rows = await fleetRegistryRepo.findVehicles(filters);
         if (user?.role === 'admin') return rows;
@@ -584,8 +622,9 @@ class FleetRegistryService {
             registrationCase: query.registrationCase,
             organizationId: query.organizationId
         };
-        if (user.role === 'owner') {
+        if (user.role === 'owner' || user.role === 'driver') {
             filters.ownerId = user.userId;
+            filters.userId = user.userId;
             filters.userOrgId = await fleetRegistryRepo.findUserOrgId(user.userId);
         }
         const drivers = await fleetRegistryRepo.findDrivers(filters);
@@ -703,9 +742,12 @@ class FleetRegistryService {
         const vehicle = await fleetRegistryRepo.findVehicleById(id);
         if (!vehicle) throw new AppError('Vehicle not found', 404);
 
-        if (user && user.role === 'owner' && vehicle.ownerId !== user.userId) {
+        if (user && (user.role === 'owner' || user.role === 'driver') && vehicle.ownerId !== user.userId) {
             const userOrgId = await fleetRegistryRepo.findUserOrgId(user.userId);
-            if (!userOrgId || vehicle.organizationId !== userOrgId) {
+            const drvRows = await db.queryAll('SELECT id FROM drivers WHERE userId = ?', [user.userId]).catch(() => []);
+            const myDrvIds = drvRows.map(r => r.id);
+            const isPrimaryDrv = Boolean(vehicle.primaryDriverId && myDrvIds.includes(vehicle.primaryDriverId));
+            if ((!userOrgId || vehicle.organizationId !== userOrgId) && !isPrimaryDrv) {
                 throw new AppError('Forbidden: You can only renew documents for your own vehicles', 403);
             }
         }

@@ -42,13 +42,19 @@ class PaymentsRepository {
         );
     }
 
-    async findAll({ status, mode, provider, customerId, bookingId, limit = 100, offset = 0 } = {}) {
+    async findAll({ status, mode, provider, customerId, bookingId, search, limit = 100, offset = 0 } = {}) {
         let sql = `
             SELECT p.*,
                    b.service AS bookingService,
                    b.customerName AS bookingCustomerName,
                    b.customerPhone AS bookingCustomerPhone,
                    b.vehicle AS bookingVehicle,
+                   b.dateTime AS bookingDateTime,
+                   b.pickupLocation AS bookingPickup,
+                   b.dropoffLocation AS bookingDropoff,
+                   b.ownerId AS bookingOwnerId,
+                   b.driverName AS bookingDriverName,
+                   b.paymentMethod AS bookingPaymentMethod,
                    b.price AS bookingPrice,
                    b.advanceAmount AS bookingAdvanceAmount,
                    b.customerTotalPrice AS bookingTotalPrice,
@@ -79,6 +85,19 @@ class PaymentsRepository {
         if (bookingId) {
             sql += ' AND p.bookingId = ?';
             params.push(bookingId);
+        }
+        if (search && String(search).trim()) {
+            const q = `%${String(search).trim().toLowerCase()}%`;
+            sql += ` AND (
+                LOWER(COALESCE(p.id, '')) LIKE ?
+                OR LOWER(COALESCE(p.bookingId, '')) LIKE ?
+                OR LOWER(COALESCE(p.transactionId, '')) LIKE ?
+                OR LOWER(COALESCE(p.senderPhone, '')) LIKE ?
+                OR LOWER(COALESCE(p.provider, '')) LIKE ?
+                OR LOWER(COALESCE(b.customerName, '')) LIKE ?
+                OR LOWER(COALESCE(b.customerPhone, '')) LIKE ?
+            )`;
+            params.push(q, q, q, q, q, q, q);
         }
 
         sql += ' ORDER BY p.createdAt DESC LIMIT ? OFFSET ?';

@@ -50,7 +50,7 @@
         </div>
         <div class="pwh-sheet-actions">
           <a href="login-sliding.html" style="background:transparent; color:#ece7dd; border:1px solid rgba(236,231,221,0.28);">Log in</a>
-          <a href="register.html" style="background:#0a6847; color:#ffffff; border:none;">Get started</a>
+          <a href="login-sliding.html?mode=signup" style="background:#0a6847; color:#ffffff; border:none;">Get started</a>
         </div>
       `;
       document.body.appendChild(sheet);

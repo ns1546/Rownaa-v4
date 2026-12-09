@@ -20,21 +20,21 @@ const safeImageDataOrPath = (maxLen = 8_000_000) => z.string()
 
 // Auth Schemas
 const loginSchema = z.object({
-    username: z.string().min(3).max(120),
+    username: z.string().trim().min(3).max(120),
     password: z.string().min(6).max(100),
 });
 
 const registerSchema = z.object({
-    username: z.string().min(3).max(120),
+    username: z.string().trim().min(3).max(120),
     password: safePasswordStr,
-    name: z.string().min(2).max(100),
+    name: z.string().trim().min(2).max(100),
     email: z.string().trim().email().max(120).optional().or(z.literal('')),
-    phone: z.string().min(6).max(30).optional(),
+    phone: z.string().trim().min(6).max(30).optional().or(z.literal('')),
     role: z.enum(['customer', 'owner']).optional(),
 });
 
 const verifyEmailSchema = z.object({
-    identifier: z.string().min(3).max(120).optional(),
+    identifier: z.string().trim().min(3).max(120).optional(),
     email: z.string().trim().email().max(120).optional(),
     code: z.string().trim().regex(/^\d{6}$/, 'Verification code must be a 6-digit number'),
 }).refine(d => Boolean(d.identifier || d.email), {
@@ -42,14 +42,14 @@ const verifyEmailSchema = z.object({
 });
 
 const resendVerificationSchema = z.object({
-    identifier: z.string().min(3).max(120).optional(),
+    identifier: z.string().trim().min(3).max(120).optional(),
     email: z.string().trim().email().max(120).optional(),
 }).refine(d => Boolean(d.identifier || d.email), {
     message: 'Email or username is required'
 });
 
 const resetPasswordSchema = z.object({
-    identifier: z.string().min(3).max(120).optional(),
+    identifier: z.string().trim().min(3).max(120).optional(),
     email: z.string().trim().email().max(120).optional(),
     code: z.string().trim().regex(/^\d{6}$/, 'Reset code must be a 6-digit number'),
     newPassword: safePasswordStr,
@@ -59,7 +59,7 @@ const resetPasswordSchema = z.object({
 
 const googleAuthSchema = z.object({
     credential: z.string().min(10).max(5000),
-    role: z.enum(['customer', 'owner']).optional(),
+    role: z.enum(['customer', 'owner', 'driver']).optional(),
 });
 
 const changePasswordSchema = z.object({
@@ -68,10 +68,10 @@ const changePasswordSchema = z.object({
 });
 
 const forgotPasswordSchema = z.object({
-    identifier: z.string().min(3).max(120).optional(),
-    username: z.string().min(3).max(120).optional(),
-    email: z.string().min(3).max(120).optional(),
-    phone: z.string().min(3).max(40).optional(),
+    identifier: z.string().trim().min(3).max(120).optional(),
+    username: z.string().trim().min(3).max(120).optional(),
+    email: z.string().trim().min(3).max(120).optional(),
+    phone: z.string().trim().min(3).max(40).optional(),
 }).refine(d => Boolean(d.identifier || d.username || d.email || d.phone), {
     message: 'Identifier, username, email, or phone is required'
 });
@@ -639,6 +639,227 @@ const markPaidSchema = z.object({
     reference: z.string().max(120).optional(),
 });
 
+const analyticsEventItemSchema = z.object({
+    page: z.string().trim().min(1).max(120),
+    section: z.string().trim().min(1).max(120),
+    stage: z.enum([
+        'visit',
+        'explore',
+        'car_select',
+        'checkout_start',
+        'checkout_details',
+        'checkout_payment',
+        'auth_gate',
+        'order_placed'
+    ]).optional().default('visit'),
+    eventType: z.enum([
+        'page_view',
+        'section_focus',
+        'field_blur',
+        'step_advance',
+        'auth_gate_open',
+        'error',
+        'exit',
+        'conversion',
+        'account_created'
+    ]).optional().default('page_view'),
+    label: z.string().max(240).optional(),
+    metadata: z.record(z.string(), z.unknown()).optional()
+});
+
+const analyticsTrackSchema = z.object({
+    sessionId: z.string().trim().min(6).max(80),
+    page: z.string().trim().max(120).optional(),
+    section: z.string().trim().max(120).optional(),
+    stage: z.enum([
+        'visit',
+        'explore',
+        'car_select',
+        'checkout_start',
+        'checkout_details',
+        'checkout_payment',
+        'auth_gate',
+        'order_placed'
+    ]).optional(),
+    eventType: z.enum([
+        'page_view',
+        'section_focus',
+        'field_blur',
+        'step_advance',
+        'auth_gate_open',
+        'error',
+        'exit',
+        'conversion',
+        'account_created'
+    ]).optional(),
+    label: z.string().max(240).optional(),
+    leadName: z.string().max(120).optional(),
+    leadPhone: z.string().max(40).optional(),
+    leadEmail: z.string().max(120).optional(),
+    serviceInterest: z.string().max(120).optional(),
+    vehicleInterest: z.string().max(160).optional(),
+    pickupInterest: z.string().max(240).optional(),
+    dropoffInterest: z.string().max(240).optional(),
+    estimatedFare: z.string().max(80).optional(),
+    lastError: z.string().max(300).optional(),
+    deviceType: z.enum(['mobile', 'tablet', 'desktop']).optional(),
+    referrer: z.string().max(300).optional(),
+    durationSeconds: z.number().int().min(0).max(86400).optional(),
+    bookingId: z.string().max(80).optional(),
+    metadata: z.record(z.string(), z.unknown()).optional(),
+    events: z.array(analyticsEventItemSchema).max(25).optional()
+});
+
+const analyticsOutreachSchema = z.object({
+    outreachStatus: z.enum(['uncontacted', 'contacted', 'follow_up_needed', 'recovered', 'lost']).optional(),
+    dropReason: z.string().max(200).optional(),
+    adminNote: z.string().max(1000).optional()
+});
+
+const analyticsContactCustomerSchema = z.object({
+    channel: z.enum(['sms', 'email', 'notification', 'note']),
+    message: z.string().trim().min(2).max(1000),
+    subject: z.string().trim().max(160).optional(),
+    sessionId: z.string().max(80).optional(),
+    dropReason: z.string().max(200).optional(),
+    outreachStatus: z.enum(['uncontacted', 'contacted', 'follow_up_needed', 'recovered', 'lost']).optional()
+});
+
+const safePosterImage = z.string().trim().min(1).max(8_000_000).refine(
+    v => !/^data:image\/svg\+xml/i.test(v),
+    'SVG poster uploads are not permitted for security reasons'
+);
+
+const customerPosterCreateSchema = z.object({
+    title: z.string().trim().min(2).max(120),
+    subtitle: z.string().trim().max(220).optional().default(''),
+    badge: z.string().trim().max(40).optional().default('PROMO'),
+    imageDataUrl: safePosterImage.optional(),
+    imageUrl: safePosterImage.optional(),
+    actionType: z.enum(['service', 'tab', 'url']).optional().default('service'),
+    actionValue: z.string().trim().min(1).max(500).refine(
+        v => !/^\s*javascript:/i.test(v) && !/^\s*data:/i.test(v),
+        'Unsafe poster action URL'
+    ),
+    sortOrder: z.number().int().min(0).max(999).optional().default(0),
+    isActive: z.boolean().optional().default(true)
+}).refine(d => Boolean(d.imageDataUrl || d.imageUrl), {
+    message: 'Poster image (uploaded file or URL) is required'
+});
+
+const customerPosterUpdateSchema = z.object({
+    title: z.string().trim().min(2).max(120).optional(),
+    subtitle: z.string().trim().max(220).optional(),
+    badge: z.string().trim().max(40).optional(),
+    imageDataUrl: safePosterImage.optional(),
+    imageUrl: safePosterImage.optional(),
+    actionType: z.enum(['service', 'tab', 'url']).optional(),
+    actionValue: z.string().trim().min(1).max(500).refine(
+        v => !/^\s*javascript:/i.test(v) && !/^\s*data:/i.test(v),
+        'Unsafe poster action URL'
+    ).optional(),
+    sortOrder: z.number().int().min(0).max(999).optional(),
+    isActive: z.boolean().optional()
+});
+
+const requestLoginCodeSchema = z.object({
+    identifier: z.string().trim().min(3, 'Enter your email or username')
+});
+
+const verifyLoginCodeSchema = z.object({
+    identifier: z.string().trim().min(3),
+    code: z.string().trim().regex(/^\d{6}$/, 'Enter the exact 6-digit login code')
+});
+
+const emailEngineConfigSchema = z.object({
+    enabled: z.boolean().optional(),
+    loginCodeEnabled: z.boolean().optional(),
+    requireLoginCodeGate: z.boolean().optional(),
+    welcomeEmailEnabled: z.boolean().optional(),
+    passwordResetEmailEnabled: z.boolean().optional(),
+    marketingAutoEnabled: z.boolean().optional(),
+    marketingIntervalDays: z.number().int().min(1).max(365).optional(),
+    marketingTemplateId: z.string().trim().min(1).max(60).optional(),
+    marketingAudience: z.enum(['all', 'customer', 'partner']).optional(),
+    brandName: z.string().trim().min(2).max(100).optional(),
+    senderName: z.string().trim().min(2).max(100).optional(),
+    senderEmail: z.string().trim().max(160).optional(),
+    smtpHost: z.string().trim().max(160).optional(),
+    smtpPort: z.number().int().min(1).max(65535).optional(),
+    smtpSecure: z.boolean().optional(),
+    smtpUser: z.string().trim().max(160).optional(),
+    smtpPass: z.string().max(300).optional(),
+    clearSmtpOverride: z.boolean().optional()
+});
+
+const emailTemplateUpdateSchema = z.object({
+    name: z.string().trim().min(2).max(120).optional(),
+    designStyle: z.enum(['noir_luxury', 'editorial_pastel', 'security_vault']).optional(),
+    subject: z.string().trim().min(2).max(200).optional(),
+    preheader: z.string().trim().max(260).optional(),
+    badgeText: z.string().trim().max(80).optional(),
+    headline: z.string().trim().min(2).max(200).optional(),
+    subheadline: z.string().trim().max(300).optional(),
+    bodyText: z.string().trim().max(3000).optional(),
+    promoCode: z.string().trim().max(40).optional(),
+    ctaText: z.string().trim().max(80).optional(),
+    ctaUrl: z.string().trim().max(500).optional(),
+    heroImageUrl: z.string().trim().max(1000).optional(),
+    accentColor: z.string().trim().regex(/^#[0-9a-f]{3,8}$/i).optional(),
+    isEnabled: z.boolean().optional(),
+    customBlocksJson: z.string().max(20000).optional(),
+    customHtml: z.string().max(60000).optional()
+});
+
+const emailTestSendSchema = z.object({
+    templateId: z.string().trim().min(1).max(60),
+    to: z.string().trim().email('Valid destination email is required'),
+    variables: z.record(z.any()).optional()
+});
+
+const emailCampaignLaunchSchema = z.object({
+    templateId: z.string().trim().min(1).max(60).optional(),
+    audience: z.enum(['all', 'customer', 'partner']).optional(),
+    mode: z.enum(['broadcast_now', 'due_only']).optional()
+});
+
+const adsConfigSchema = z.object({
+    googleAdsEnabled: z.boolean().optional(),
+    googleAdsConversionId: z.string().trim().max(80).refine(v => !v || /^AW-[A-Z0-9_-]{4,40}$/i.test(v), 'Google Ads Conversion ID must start with AW-').optional(),
+    googleAdsPurchaseLabel: z.string().trim().max(80).optional(),
+    googleAdsLeadLabel: z.string().trim().max(80).optional(),
+    googleAdsSignUpLabel: z.string().trim().max(80).optional(),
+    ga4MeasurementId: z.string().trim().max(80).refine(v => !v || /^G-[A-Z0-9_-]{4,40}$/i.test(v), 'GA4 Measurement ID must start with G-').optional(),
+    gtmContainerId: z.string().trim().max(80).refine(v => !v || /^GTM-[A-Z0-9_-]{4,40}$/i.test(v), 'GTM Container ID must start with GTM-').optional(),
+    googleSiteVerification: z.string().trim().max(200).optional(),
+    googleAdsCustomerId: z.string().trim().max(60).optional(),
+    googleAdsLoginCustomerId: z.string().trim().max(60).optional(),
+    googleAdsOfflineSyncEnabled: z.boolean().optional(),
+    googleAdsDeveloperToken: z.string().max(400).optional(),
+    googleAdsClientId: z.string().max(400).optional(),
+    googleAdsClientSecret: z.string().max(400).optional(),
+    googleAdsRefreshToken: z.string().max(800).optional(),
+    metaPixelEnabled: z.boolean().optional(),
+    metaPixelId: z.string().trim().max(40).refine(v => !v || /^\d{10,22}$/.test(v), 'Meta Pixel ID must be a numeric 10-22 digit ID').optional(),
+    metaDomainVerification: z.string().trim().max(200).optional(),
+    metaFixedEvents: z.object({
+        pageView: z.boolean().optional(),
+        viewContent: z.boolean().optional(),
+        initiateCheckout: z.boolean().optional(),
+        lead: z.boolean().optional(),
+        purchase: z.boolean().optional()
+    }).optional(),
+    metaAdAccountId: z.string().trim().max(80).optional(),
+    metaBusinessId: z.string().trim().max(80).optional(),
+    metaCatalogId: z.string().trim().max(80).optional(),
+    metaCapiEnabled: z.boolean().optional(),
+    metaAppId: z.string().max(200).optional(),
+    metaAppSecret: z.string().max(400).optional(),
+    metaAccessToken: z.string().max(1200).optional(),
+    metaTestEventCode: z.string().max(120).optional(),
+    clearSecretFields: z.array(z.string().max(60)).max(20).optional()
+});
+
 module.exports = {
     validate,
     loginSchema,
@@ -693,5 +914,17 @@ module.exports = {
     respondReviewSchema,
     createPlanSchema,
     updatePlanSchema,
-    markPaidSchema
+    markPaidSchema,
+    analyticsTrackSchema,
+    analyticsOutreachSchema,
+    analyticsContactCustomerSchema,
+    customerPosterCreateSchema,
+    customerPosterUpdateSchema,
+    requestLoginCodeSchema,
+    verifyLoginCodeSchema,
+    emailEngineConfigSchema,
+    emailTemplateUpdateSchema,
+    emailTestSendSchema,
+    emailCampaignLaunchSchema,
+    adsConfigSchema
 };

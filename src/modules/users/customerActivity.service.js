@@ -117,6 +117,154 @@ class CustomerActivityService {
             [user.id]
         );
 
+        const bookingIds = bookings.map(b => b.id).filter(Boolean);
+        let allAssignments = [];
+        if (bookingIds.length > 0) {
+            const placeholders = bookingIds.map(() => '?').join(',');
+            allAssignments = await db.queryAll(
+                `SELECT * FROM booking_assignments WHERE bookingId IN (${placeholders}) ORDER BY rowIndex ASC, slotIndex ASC`,
+                bookingIds
+            ).catch(() => []);
+        }
+        const allDrivers = await db.queryAll(
+            `SELECT id, name, phone, email, licenseNumber, licenseExpiry, photo, status, approvalStatus, vehicleId FROM drivers`
+        ).catch(() => []);
+
+        const driverById = new Map();
+        const driverByPhone = new Map();
+        const driverByName = new Map();
+        for (const drv of allDrivers) {
+            if (drv.id) driverById.set(drv.id, drv);
+            const normP = String(drv.phone || '').replace(/\D/g, '');
+            if (normP.length >= 6) driverByPhone.set(normP.slice(-10), drv);
+            if (drv.name) driverByName.set(String(drv.name).trim().toLowerCase(), drv);
+        }
+        const resolveDriverRecord = (id, phone, name) => {
+            if (id && driverById.has(id)) return driverById.get(id);
+            const normP = String(phone || '').replace(/\D/g, '');
+            if (normP.length >= 6 && driverByPhone.has(normP.slice(-10))) return driverByPhone.get(normP.slice(-10));
+            if (name && driverByName.has(String(name).trim().toLowerCase())) return driverByName.get(String(name).trim().toLowerCase());
+            return null;
+        };
+
+        const assignmentsByBooking = new Map();
+        for (const a of allAssignments) {
+            if (!assignmentsByBooking.has(a.bookingId)) assignmentsByBooking.set(a.bookingId, []);
+            assignmentsByBooking.get(a.bookingId).push(a);
+        }
+
+        const linkedDriverMap = new Map();
+        const enrichedBookings = bookings.map(b => {
+            const bAssigns = assignmentsByBooking.get(b.id) || [];
+            const assignedDrivers = [];
+            const seenInBooking = new Set();
+            const pushAssigned = (dId, dName, dPhone, vehName, isRepl, slotSt) => {
+                if (!dId && !dName && !dPhone) return;
+                const matched = resolveDriverRecord(dId, dPhone, dName);
+                const resolvedId = matched?.id || dId || null;
+                const resolvedName = sanitizePlainText(matched?.name || dName || 'Assigned Driver', 'Driver');
+                const resolvedPhone = matched?.phone || dPhone || null;
+                const key = resolvedId || `${resolvedName}|${resolvedPhone || ''}`;
+                if (seenInBooking.has(key)) return;
+                seenInBooking.add(key);
+
+                assignedDrivers.push({
+                    driverId: resolvedId,
+                    name: resolvedName,
+                    phone: resolvedPhone,
+                    photo: matched?.photo || null,
+                    licenseNumber: matched?.licenseNumber || null,
+                    driverStatus: matched?.approvalStatus || matched?.status || 'approved',
+                    vehicleName: vehName || b.vehicle || null,
+                    isReplacementDriver: Boolean(isRepl),
+                    assignmentStatus: slotSt || b.status || 'Assigned'
+                });
+
+                const mapKey = resolvedId || key;
+                if (!linkedDriverMap.has(mapKey)) {
+                    linkedDriverMap.set(mapKey, {
+                        driverId: resolvedId,
+                        name: resolvedName,
+                        phone: resolvedPhone,
+                        email: matched?.email || null,
+                        photo: matched?.photo || null,
+                        licenseNumber: matched?.licenseNumber || null,
+                        status: matched?.approvalStatus || matched?.status || 'approved',
+                        tripCount: 0,
+                        activeTripsCount: 0,
+                        completedTripsCount: 0,
+                        lastBookingId: b.id,
+                        lastBookingStatus: b.status || 'Pending',
+                        lastService: b.service || null,
+                        lastVehicle: vehName || b.vehicle || null,
+                        lastRoute: `${b.pickupLocation || 'Pickup'} → ${b.dropoffLocation || 'Destination'}`,
+                        lastTripAt: b.createdAt || null
+                    });
+                }
+                const agg = linkedDriverMap.get(mapKey);
+                agg.tripCount++;
+                const bSt = String(b.status || '').toLowerCase();
+                if (bSt === 'completed') agg.completedTripsCount++;
+                else if (bSt !== 'cancelled' && bSt !== 'rejected') agg.activeTripsCount++;
+            };
+
+            if (b.driverId || b.driverName || b.driverPhone) {
+                pushAssigned(b.driverId, b.driverName, b.driverPhone, b.vehicle, b.isReplacementDriver, b.status);
+            }
+            for (const a of bAssigns) {
+                if (a.driverId || a.driverName || a.driverPhone) {
+                    pushAssigned(a.driverId, a.driverName, a.driverPhone, a.vehicleName, a.isReplacementDriver, a.status);
+                }
+            }
+
+            return {
+                ...b,
+                driverProfileId: assignedDrivers[0]?.driverId || b.driverId || null,
+                assignedDrivers,
+                assignments: bAssigns
+            };
+        });
+
+        const linkedDrivers = Array.from(linkedDriverMap.values()).sort((a, b) =>
+            (b.activeTripsCount - a.activeTripsCount) ||
+            String(b.lastTripAt || '').localeCompare(String(a.lastTripAt || ''))
+        );
+
+        const journeySessionsRaw = await db.queryAll(
+            `SELECT session_id, entry_page, current_page, last_section, furthest_stage, furthest_stage_rank,
+                    service_interest, vehicle_interest, pickup_interest, dropoff_interest, estimated_fare,
+                    last_error, outcome, outreach_status, drop_reason, admin_note, device_type,
+                    duration_seconds, booking_id, created_at, updated_at
+             FROM customer_journey_sessions
+             WHERE customer_id = ?
+             ORDER BY updated_at DESC LIMIT 25`,
+            [user.id]
+        ).catch(() => []);
+
+        const journeySessions = journeySessionsRaw.map(s => ({
+            sessionId: s.session_id,
+            entryPage: s.entry_page,
+            currentPage: s.current_page,
+            lastSection: s.last_section,
+            furthestStage: s.furthest_stage,
+            furthestStageRank: Number(s.furthest_stage_rank || 1),
+            serviceInterest: s.service_interest,
+            vehicleInterest: s.vehicle_interest,
+            pickupInterest: s.pickup_interest,
+            dropoffInterest: s.dropoff_interest,
+            estimatedFare: s.estimated_fare,
+            lastError: s.last_error,
+            outcome: s.outcome,
+            outreachStatus: s.outreach_status,
+            dropReason: s.drop_reason,
+            adminNote: s.admin_note,
+            deviceType: s.device_type,
+            durationSeconds: Number(s.duration_seconds || 0),
+            bookingId: s.booking_id,
+            createdAt: s.created_at,
+            updatedAt: s.updated_at
+        }));
+
         // Ensure historical bookings without explicit activity rows still appear in timeline
         const loggedBookingIds = new Set(
             storedActivities
@@ -198,11 +346,18 @@ class CustomerActivityService {
                 lastBookingAt: bookings[0]?.createdAt || null,
                 reviewsCount: reviews.length,
                 complaintsCount,
-                averageRatingGiven: avgRating
+                averageRatingGiven: avgRating,
+                journeySessionsCount: journeySessions.length,
+                lastTrackedPage: journeySessions[0]?.currentPage || null,
+                lastTrackedSection: journeySessions[0]?.lastSection || null,
+                lastTrackedAt: journeySessions[0]?.updatedAt || null,
+                checkoutDropsCount: journeySessions.filter(s => s.furthestStageRank >= 4 && s.outcome !== 'converted').length
             },
-            bookings,
+            bookings: enrichedBookings,
+            linkedDrivers,
             reviews,
-            activities
+            activities,
+            journeySessions
         };
     }
 

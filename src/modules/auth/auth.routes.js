@@ -10,7 +10,9 @@ const {
     verifyEmailSchema,
     resendVerificationSchema,
     resetPasswordSchema,
-    googleAuthSchema
+    googleAuthSchema,
+    requestLoginCodeSchema,
+    verifyLoginCodeSchema
 } = require('../../../shared/validations');
 
 const router = express.Router();
@@ -20,6 +22,8 @@ router.post('/register', validate(registerSchema), (req, res, next) => authContr
 router.post('/verify-email', validate(verifyEmailSchema), (req, res, next) => authController.verifyEmail(req, res, next));
 router.post('/resend-verification', validate(resendVerificationSchema), (req, res, next) => authController.resendVerification(req, res, next));
 router.post('/login', validate(loginSchema), (req, res, next) => authController.login(req, res, next));
+router.post('/request-login-code', validate(requestLoginCodeSchema), (req, res, next) => authController.requestLoginCode(req, res, next));
+router.post('/verify-login-code', validate(verifyLoginCodeSchema), (req, res, next) => authController.verifyLoginCode(req, res, next));
 router.post('/google', validate(googleAuthSchema), (req, res, next) => authController.googleAuth(req, res, next));
 router.get('/google/start', (req, res, next) => authController.googleOAuthStart(req, res, next));
 router.get('/google/callback', (req, res, next) => authController.googleOAuthCallback(req, res, next));

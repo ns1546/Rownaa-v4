@@ -52,6 +52,8 @@
   </script>
   <script src="js/state.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/customer-tracker.js" defer></script>
+  <script src="js/ads-tracker.js?v=1" defer></script>
   <script src="js/location-engine.js?v=3"></script>
   <script src="js/portal-motion.js"></script>
   <script src="js/avatar-upload.js"></script>
@@ -99,6 +101,7 @@
   <script src="js/inventory.js"></script>
   <script src="js/notifications.js"></script>
   <script src="js/reviews.js"></script>
+  <script src="js/customer-home-ui.js?v=1" defer></script>
 
   <style>
     /* ============================================================
@@ -1121,6 +1124,337 @@
       font-size: 0.75rem;
       font-family: monospace;
       margin-top: 4px;
+    }
+
+    /* ============================================================
+       GARIBOOK-STYLE ALIGNED SERVICES GRID & BOTTOM POSTER CAROUSEL
+       ============================================================ */
+    .gb-places-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      margin: 10px 0 16px;
+    }
+
+    .gb-place-pill {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #12141b;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.14s ease;
+    }
+
+    .gb-place-pill:hover,
+    .gb-place-pill:active {
+      border-color: rgba(212, 255, 0, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .gb-place-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .gb-place-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.15;
+    }
+
+    .gb-place-sub {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .gb-place-go {
+      width: 40px;
+      border-radius: 14px;
+      background: #12141b;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #38bdf8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .gb-svc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+      align-items: stretch;
+    }
+
+    .gb-svc-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      padding: 12px 6px 10px;
+      min-height: 98px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(22, 24, 32, 0.9) 0%, rgba(13, 14, 19, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .gb-svc-tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(212, 255, 0, 0.35);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .gb-svc-tile:active {
+      transform: scale(0.96);
+    }
+
+    .gb-svc-art {
+      width: 78px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .gb-svc-art svg {
+      width: 74px;
+      height: 48px;
+      display: block;
+    }
+
+    .gb-svc-label {
+      font-family: var(--font-display);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.22;
+      min-height: 2.35em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    /* Bottom Continuously Shifting Clickable Poster Carousel */
+    .gb-poster-section {
+      margin-top: 24px;
+      margin-bottom: 12px;
+    }
+
+    .gb-poster-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .gb-poster-viewport {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #0f1118;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .gb-poster-track {
+      display: flex;
+      width: 100%;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .gb-poster-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      position: relative;
+      aspect-ratio: 16 / 6;
+      min-height: 145px;
+      max-height: 260px;
+      cursor: pointer;
+      overflow: hidden;
+      user-select: none;
+      background: linear-gradient(135deg, #172554 0%, #0f172a 55%, #064e3b 100%);
+    }
+
+    @media (max-width: 768px) {
+      .gb-poster-slide {
+        aspect-ratio: 16 / 7;
+        min-height: 136px;
+        max-height: 195px;
+      }
+
+      .gb-svc-grid {
+        gap: 8px;
+      }
+
+      .gb-svc-tile {
+        min-height: 92px;
+        padding: 10px 4px 8px;
+      }
+
+      .gb-svc-label {
+        font-size: 0.72rem;
+      }
+    }
+
+    .gb-poster-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s ease;
+    }
+
+    .gb-poster-slide:hover img {
+      transform: scale(1.03);
+    }
+
+    .gb-poster-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(6, 8, 14, 0.88) 0%, rgba(6, 8, 14, 0.56) 52%, rgba(6, 8, 14, 0.14) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 18px 54px 18px 50px;
+    }
+
+    @media (min-width: 769px) {
+      .dash-layout {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 22px;
+      }
+
+      #pnl-trips {
+        max-width: 100%;
+      }
+    }
+
+    .gb-poster-badge {
+      align-self: flex-start;
+      background: var(--accent, #d4ff00);
+      color: #09090b;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .gb-poster-title {
+      font-family: var(--font-display);
+      font-size: clamp(0.95rem, 2.2vw, 1.25rem);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    .gb-poster-sub {
+      font-size: clamp(0.72rem, 1.5vw, 0.84rem);
+      color: rgba(248, 250, 252, 0.82);
+      margin-top: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .gb-poster-cta {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+    }
+
+    .gb-poster-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(9, 11, 16, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .gb-poster-nav.prev {
+      left: 8px;
+    }
+
+    .gb-poster-nav.next {
+      right: 8px;
+    }
+
+    .gb-poster-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .gb-poster-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .gb-poster-dot.active {
+      width: 22px;
+      background: var(--accent, #d4ff00);
     }
 
     /* Quick Services */
@@ -2981,6 +3315,7 @@
       }
     }
   </style>
+  <link rel="icon" type="image/png" href="assets/rownaa-logo.png" />
   <link rel="stylesheet" href="css/mobile-app.css?v=7" />
   <script src="js/mobile-ux.js?v=6" defer></script>
 </head>
@@ -2992,27 +3327,28 @@
     <!-- ===================== SIDEBAR ===================== -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-logo"><i class="ph-fill ph-steering-wheel brand-icon"></i> ROWNAA</div>
+        <div class="brand-logo"><img src="assets/rownaa-logo.png" alt="Rownaa"
+            style="height:28px;width:auto;display:block;object-fit:contain;" /></div>
       </div>
 
       <nav class="nav-section">
         <div class="nav-label">Menu</div>
-        <a href="#" class="nav-item active" onclick="switchTab('dashboard', this)">
+        <a href="javascript:void(0)" role="button" class="nav-item active"
+          onclick="switchTab('dashboard', this); return false;">
           <i class="ph-fill ph-house"></i> Home
         </a>
-        <a href="#" class="nav-item" onclick="switchTab('book', this)">
+        <a href="javascript:void(0)" role="button" class="nav-item" onclick="switchTab('book', this); return false;">
           <i class="ph ph-navigation-arrow"></i> Get a Ride
         </a>
-        <a href="#" class="nav-item" onclick="switchTab('trips', this)">
+        <a href="javascript:void(0)" role="button" class="nav-item" onclick="switchTab('trips', this); return false;">
           <i class="ph ph-suitcase"></i> My Trips
         </a>
 
         <div class="nav-label">Fleet & Docs</div>
-        <a href="#" class="nav-item" onclick="switchTab('fleet', this)">
+        <a href="javascript:void(0)" role="button" class="nav-item" onclick="switchTab('fleet', this); return false;">
           <i class="ph ph-car-profile"></i> Browse Fleet
         </a>
-        <a href="#" class="nav-item"
-          onclick="switchTab('trips', this); filterCustomerTrips('Completed'); return false;">
+        <a href="javascript:void(0)" role="button" class="nav-item" onclick="openCustomerInvoices(this); return false;">
           <i class="ph ph-file-text"></i> Invoices
         </a>
 
@@ -3020,10 +3356,10 @@
         <a href="index.html" class="nav-item">
           <i class="ph ph-arrow-left"></i> Main Website
         </a>
-        <a href="#" class="nav-item" onclick="switchTab('profile', this)">
+        <a href="javascript:void(0)" role="button" class="nav-item" onclick="switchTab('profile', this); return false;">
           <i class="ph ph-user-circle"></i> Profile & Settings
         </a>
-        <a href="#" class="nav-item"
+        <a href="javascript:void(0)" role="button" class="nav-item"
           onclick="if(window.rownaaLogout) { window.rownaaLogout(); } else { window.location='index.html'; } return false;">
           <i class="ph ph-sign-out"></i> Log Out
         </a>
@@ -3113,7 +3449,9 @@
               <span class="m-app-search-icon" style="background:rgba(255,255,255,0.08);color:#fff;"><i
                   class="ph-bold ph-magnifying-glass"></i></span>
               <span style="min-width:0;">
-                <span class="m-app-search-title" style="display:block;font-size:1.05rem;">Where to?</span>
+                <span class="m-app-search-title" style="display:block;font-size:1.02rem;">Where are you going?</span>
+                <span class="m-app-search-sub" style="display:block;font-size:0.74rem;color:#94a3b8;">Find the
+                  location</span>
               </span>
             </button>
             <button type="button" class="m-app-now-chip" onclick="openUberSearchPlanner(true)"
@@ -3122,8 +3460,47 @@
             </button>
           </div>
 
-          <!-- Uber Recent / Saved Destinations Quick Card -->
-          <div class="m-uber-home-card" id="m-uber-recent-destinations">
+          <!-- Garibook-Style Quick Home & Work Saved Places -->
+          <div class="gb-places-row" aria-label="Saved quick places">
+            <button type="button" class="gb-place-pill" onclick="window.useOrSaveDashPlace('home')">
+              <span class="gb-place-ico"><i class="ph-fill ph-house"></i></span>
+              <span style="min-width:0;flex:1;">
+                <span class="gb-place-title" style="display:block;">Home</span>
+                <span class="gb-place-sub" id="gb-dash-home-sub" style="display:block;">Add Location</span>
+              </span>
+            </button>
+            <button type="button" class="gb-place-pill" onclick="window.useOrSaveDashPlace('work')">
+              <span class="gb-place-ico" style="color:#38bdf8;"><i class="ph-fill ph-buildings"></i></span>
+              <span style="min-width:0;flex:1;">
+                <span class="gb-place-title" style="display:block;">Work</span>
+                <span class="gb-place-sub" id="gb-dash-work-sub" style="display:block;">Add Location</span>
+              </span>
+            </button>
+            <button type="button" class="gb-place-go" onclick="openUberSearchPlanner(false)"
+              aria-label="Open route planner">
+              <i class="ph-bold ph-caret-right"></i>
+            </button>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-family:var(--font-display);font-size:1rem;font-weight:800;color:#fff;">Services</span>
+            <button type="button" onclick="switchTab('book')"
+              style="background:transparent;border:none;color:var(--accent);font-size:0.76rem;font-weight:700;cursor:pointer;">See
+              all →</button>
+          </div>
+
+          <!-- Garibook-Style Perfectly Aligned 3x3 Services Grid (Mobile) -->
+          <div class="gb-svc-grid" id="gb-services-grid-mobile" aria-label="Quick ride services"></div>
+
+          <!-- Saved / Recent Routes (Garibook Saved Routes) -->
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-family:var(--font-display);font-size:0.92rem;font-weight:800;color:#fff;">Saved
+              Routes</span>
+            <button type="button" onclick="switchTab('trips')"
+              style="background:transparent;border:none;color:var(--text-tertiary);font-size:0.74rem;font-weight:600;cursor:pointer;">See
+              All</button>
+          </div>
+          <div class="m-uber-home-card" id="m-uber-recent-destinations" style="margin-bottom:14px;">
             <button type="button" class="m-uber-recent-row"
               onclick="quickLaunchUberDestination('Hazrat Shahjalal International Airport (DAC)', 23.8433, 90.4048, 'Dhaka Airport')">
               <span class="m-uber-recent-ico"><i class="ph-fill ph-airplane-takeoff"
@@ -3136,64 +3513,6 @@
                   Terminal 1, 2 &amp; 3 · Dhaka</div>
               </span>
               <i class="ph ph-caret-right" style="color:#64748b;"></i>
-            </button>
-            <button type="button" class="m-uber-recent-row"
-              onclick="quickLaunchUberDestination('Dhanmondi 27, Dhaka', 23.7534, 90.3770, 'Dhanmondi')">
-              <span class="m-uber-recent-ico"><i class="ph-fill ph-clock-counter-clockwise"></i></span>
-              <span style="flex:1;min-width:0;">
-                <div
-                  style="font-weight:700;font-size:0.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                  Dhanmondi 27 · Mirpur Road</div>
-                <div style="font-size:0.72rem;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                  Commercial &amp; Dining Hub, Dhaka</div>
-              </span>
-              <i class="ph ph-caret-right" style="color:#64748b;"></i>
-            </button>
-          </div>
-
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <span style="font-family:var(--font-display);font-size:0.95rem;font-weight:800;color:#fff;">Services</span>
-            <button type="button" onclick="switchTab('book')"
-              style="background:transparent;border:none;color:var(--accent);font-size:0.76rem;font-weight:700;cursor:pointer;">See
-              all →</button>
-          </div>
-
-          <div class="m-app-svc-grid" aria-label="Quick ride services">
-            <button type="button" class="m-app-svc-tile" onclick="openBook('airport')">
-              <span class="m-app-svc-badge">HSIA</span>
-              <span class="m-app-svc-ico"><i class="ph-fill ph-airplane-takeoff"></i></span>
-              <span class="m-app-svc-name">Airport</span>
-            </button>
-            <button type="button" class="m-app-svc-tile" onclick="openBook('hourly')">
-              <span class="m-app-svc-badge" style="background:#0ea5e9;">4h/10h</span>
-              <span class="m-app-svc-ico"><i class="ph-fill ph-clock"></i></span>
-              <span class="m-app-svc-name">Hourly</span>
-            </button>
-            <button type="button" class="m-app-svc-tile" onclick="openBook('intercity')">
-              <span class="m-app-svc-badge" style="background:#10b981;">HWY</span>
-              <span class="m-app-svc-ico"><i class="ph-fill ph-path"></i></span>
-              <span class="m-app-svc-name">Intercity</span>
-            </button>
-            <button type="button" class="m-app-svc-tile" onclick="openBook('tour')">
-              <span class="m-app-svc-ico"><i class="ph-fill ph-mountains"></i></span>
-              <span class="m-app-svc-name">Tour</span>
-            </button>
-            <button type="button" class="m-app-svc-tile" onclick="openBook('corporate')">
-              <span class="m-app-svc-ico"><i class="ph-fill ph-buildings"></i></span>
-              <span class="m-app-svc-name">Corporate</span>
-            </button>
-            <button type="button" class="m-app-svc-tile" onclick="openBook('ambulance')">
-              <span class="m-app-svc-badge" style="background:#dc2626;">24/7</span>
-              <span class="m-app-svc-ico" style="color:#f87171;"><i class="ph-fill ph-first-aid-kit"></i></span>
-              <span class="m-app-svc-name">Ambulance</span>
-            </button>
-            <button type="button" class="m-app-svc-tile" onclick="openBook('event_wedding')">
-              <span class="m-app-svc-ico"><i class="ph-fill ph-sparkle"></i></span>
-              <span class="m-app-svc-name">Wedding</span>
-            </button>
-            <button type="button" class="m-app-svc-tile" onclick="switchTab('fleet')">
-              <span class="m-app-svc-ico" style="color:#34d399;"><i class="ph-fill ph-car-profile"></i></span>
-              <span class="m-app-svc-name">All Fleet</span>
             </button>
           </div>
 
@@ -3282,76 +3601,22 @@
           <div class="animate-slide d-2">
             <div class="section-header">
               <div class="sh-title">Recent Activity</div>
-              <a href="#" class="sh-link" onclick="switchTab('trips')">View All <i class="ph ph-arrow-right"></i></a>
+              <a href="javascript:void(0)" role="button" class="sh-link"
+                onclick="switchTab('trips'); return false;">View All <i class="ph ph-arrow-right"></i></a>
             </div>
             <div class="trip-list" id="dashboard-trips">
               <!-- Rendered by JS -->
             </div>
           </div>
 
-          <!-- Quick Actions -->
+          <!-- Quick Actions (Garibook-Style Aligned Services Grid) -->
           <div class="animate-slide d-3 m-app-desktop-only">
             <div class="section-header">
-              <div class="sh-title">Quick Book</div>
+              <div class="sh-title">Services</div>
+              <a href="javascript:void(0)" role="button" class="sh-link" onclick="switchTab('book'); return false;">See
+                all <i class="ph ph-arrow-right"></i></a>
             </div>
-            <div class="quick-svc-grid">
-              <div class="svc-card" onclick="openBook('airport')">
-                <div class="sc-icon"><i class="ph ph-airplane-takeoff"></i></div>
-                <div class="sc-info">
-                  <div class="sc-name">Airport Transfer</div>
-                  <div class="sc-desc">One-way or round trip (DAC Meet & Greet)</div>
-                </div>
-                <i class="ph ph-caret-right" style="color:var(--text-tertiary)"></i>
-              </div>
-              <div class="svc-card" onclick="openBook('hourly')">
-                <div class="sc-icon"><i class="ph ph-clock"></i></div>
-                <div class="sc-info">
-                  <div class="sc-name">Hourly Chauffeur</div>
-                  <div class="sc-desc">4h, 8h, or 12h flexible city standby</div>
-                </div>
-                <i class="ph ph-caret-right" style="color:var(--text-tertiary)"></i>
-              </div>
-              <div class="svc-card" onclick="openBook('intercity')">
-                <div class="sc-icon"><i class="ph ph-path"></i></div>
-                <div class="sc-info">
-                  <div class="sc-name">Intercity Express</div>
-                  <div class="sc-desc">Dhaka to Chittagong, Sylhet, Cox's Bazar</div>
-                </div>
-                <i class="ph ph-caret-right" style="color:var(--text-tertiary)"></i>
-              </div>
-              <div class="svc-card" onclick="openBook('corporate')">
-                <div class="sc-icon"><i class="ph ph-buildings"></i></div>
-                <div class="sc-info">
-                  <div class="sc-name">Corporate Fleet</div>
-                  <div class="sc-desc">Monthly executive billing contracts</div>
-                </div>
-                <i class="ph ph-caret-right" style="color:var(--text-tertiary)"></i>
-              </div>
-              <div class="svc-card" onclick="openBook('tour')">
-                <div class="sc-icon"><i class="ph ph-mountains"></i></div>
-                <div class="sc-info">
-                  <div class="sc-name">Travel & Tour</div>
-                  <div class="sc-desc">Multi-day vacation packages across Bangladesh</div>
-                </div>
-                <i class="ph ph-caret-right" style="color:var(--text-tertiary)"></i>
-              </div>
-              <div class="svc-card" onclick="openBook('ambulance')">
-                <div class="sc-icon"><i class="ph ph-first-aid-kit"></i></div>
-                <div class="sc-info">
-                  <div class="sc-name">Ambulance Service</div>
-                  <div class="sc-desc">24/7 General, AC, ICU/Oxygen &amp; Freezer Van</div>
-                </div>
-                <i class="ph ph-caret-right" style="color:var(--text-tertiary)"></i>
-              </div>
-              <div class="svc-card" onclick="openBook('event_wedding')">
-                <div class="sc-icon"><i class="ph ph-sparkle"></i></div>
-                <div class="sc-info">
-                  <div class="sc-name">Event &amp; Wedding</div>
-                  <div class="sc-desc">Groom, Guest &amp; Event multi-car reservations</div>
-                </div>
-                <i class="ph ph-caret-right" style="color:var(--text-tertiary)"></i>
-              </div>
-            </div>
+            <div class="gb-svc-grid" id="gb-services-grid-desktop" aria-label="Desktop ride services"></div>
           </div>
         </div>
 
@@ -3371,10 +3636,32 @@
               Book a Ride Now</button>
           </div>
           <div id="overview-fleet-preview"
-            style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 155px), 1fr)); gap:14px;">
+            style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 215px), 1fr)); gap:14px;">
             <div style="color:var(--text-tertiary); font-size:0.85rem;">Loading available vehicles...</div>
           </div>
         </div>
+
+        <!-- VERY BOTTOM: Continuously Shifting Clickable Promotional Posters (Admin-Managed) -->
+        <section id="cust-bottom-posters-section" class="gb-poster-section animate-slide d-3"
+          aria-label="Featured Offers &amp; Promotions">
+          <div class="gb-poster-head">
+            <span style="font-family:var(--font-display); font-size:1rem; font-weight:800; color:#fff;">Featured Offers
+              &amp; Posters</span>
+            <span style="font-size:0.74rem; color:var(--text-tertiary);">Tap any poster to book</span>
+          </div>
+          <div class="gb-poster-viewport" id="gb-poster-viewport">
+            <div class="gb-poster-track" id="gb-poster-track"></div>
+            <button type="button" class="gb-poster-nav prev" id="gb-poster-prev"
+              onclick="window.shiftCustomerPoster(-1)" aria-label="Previous poster">
+              <i class="ph-bold ph-caret-left"></i>
+            </button>
+            <button type="button" class="gb-poster-nav next" id="gb-poster-next" onclick="window.shiftCustomerPoster(1)"
+              aria-label="Next poster">
+              <i class="ph-bold ph-caret-right"></i>
+            </button>
+          </div>
+          <div class="gb-poster-dots" id="gb-poster-dots"></div>
+        </section>
       </div>
 
       <!-- ===================== PANEL: BOOKING ===================== -->
@@ -4072,8 +4359,9 @@
                   </select>
                 </div>
                 <div class="f-group">
-                  <label class="f-label" for="book-passengers-count">Passengers</label>
-                  <input type="number" id="book-passengers-count" class="f-input" value="1" min="1"
+                  <label class="f-label" for="book-passengers-count">Passengers (1–14)</label>
+                  <input type="number" id="book-passengers-count" class="f-input" value="1" min="1" max="14"
+                    oninput="if(this.value!==''){const n=parseInt(this.value,10);if(n>14)this.value=14;else if(n<1)this.value=1;}"
                     style="padding:10px 12px;font-size:0.86rem;" />
                 </div>
               </div>
@@ -4520,6 +4808,10 @@
             <a href="index.html" class="btn btn-outline btn-sm" style="min-height:44px; text-decoration:none;">
               <i class="ph ph-house"></i> Home
             </a>
+            <button type="button" class="btn btn-outline btn-sm" style="min-height:44px;"
+              onclick="openCustomerInvoices(null)">
+              <i class="ph ph-file-text"></i> Invoices
+            </button>
             <button type="button" class="btn-mobile-logout" id="btn-mobile-logout"
               onclick="if(window.rownaaLogout) { window.rownaaLogout(); } else { window.location='index.html'; }">
               <i class="ph-bold ph-sign-out"></i> Sign Out
@@ -4724,6 +5016,13 @@
       }
 
       if (titles[id]) document.getElementById('head-title').textContent = titles[id];
+      if (id === 'trips' && !window._custInvoicesView) {
+        const tH1 = document.querySelector('#pnl-trips .ph-title');
+        const tSub = document.querySelector('#pnl-trips .ph-subtitle');
+        if (tH1) tH1.textContent = 'My Trips.';
+        if (tSub) tSub.textContent = 'Manage your upcoming and past bookings.';
+      }
+      if (id !== 'trips') window._custInvoicesView = false;
       document.body.classList.toggle('uber-book-fullscreen', id === 'book');
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       const pnl = document.getElementById('pnl-' + id);
@@ -6424,6 +6723,20 @@
 
       window.BookingsManager.add(payload).then(async (createdId) => {
         if (createdId) {
+          if (window.RownaaTracker) {
+            window.RownaaTracker.track({
+              stage: 'order_placed',
+              section: 'portal_booking_confirmed',
+              eventType: 'conversion',
+              bookingId: createdId,
+              serviceInterest: payload.serviceType || payload.service || activeSvcId,
+              vehicleInterest: payload.vehicle || '',
+              pickupInterest: payload.pickupLocation || pickup,
+              dropoffInterest: payload.dropoffLocation || dropoff,
+              estimatedFare: payload.price || '',
+              label: 'Portal booking confirmed #' + String(createdId).slice(0, 8)
+            });
+          }
           const isMultiQuote = activeSvcId === 'event_wedding' && getCustEwTotalCars() >= 2;
           if (window.location.protocol !== 'file:' && !isMultiQuote) {
             const custPayHdrs = { 'Content-Type': 'application/json' };
@@ -6657,6 +6970,8 @@
         else if (payOut === 'cancelled') alert('Online payment was cancelled. You can retry payment or submit manual TrxID from My Trips.');
         else alert('Online payment failed. Please retry or use Manual MFS transfer.');
       }
+      onAirportPickupChange(document.getElementById('air-pickup-select')?.value || 'Gulshan 2 Circle, Dhaka');
+      if (typeof syncUberVehicleSelectHighlight === 'function') syncUberVehicleSelectHighlight();
       if (typeof calculateCustomerBookingFare === 'function') calculateCustomerBookingFare();
     });
     window.addEventListener('voucherUpdated', () => {
@@ -6869,11 +7184,11 @@
       });
       const bookSpot = document.getElementById('cust-book-ongoing-spotlight');
       if (bookSpot) {
-        if (active.length === 0) {
+        if (liveTrips.length === 0) {
           bookSpot.innerHTML = '';
           bookSpot.style.display = 'none';
         } else {
-          const topB = active[0];
+          const topB = liveTrips[0];
           const hasDrv = Boolean(topB.driverName && !['unassigned', 'tbd', 'pending assignment'].includes(String(topB.driverName).toLowerCase()));
           const statusLbl = (topB.status === 'Ongoing' || topB.status === 'In Progress')
             ? 'Live Ongoing Trip'
@@ -7192,6 +7507,35 @@
     }
     window.confirmCustomerQuote = confirmCustomerQuote;
 
+    function _formatCustLabel(raw, fallback = '') {
+      if (!raw) return fallback;
+      let s = String(raw).trim();
+      s = s.replace(/\s+\d{12,}(?:-[a-z0-9]+)?$/i, '').trim();
+      if (/^[a-z0-9]+(?:_[a-z0-9]+)+$/i.test(s)) {
+        const dict = {
+          sedan_economy: 'Sedan Economy',
+          sedan_standard: 'Standard Sedan',
+          sedan_premium: 'Premium Sedan',
+          luxury_prado: 'Luxury Prado / SUV',
+          chander_gari: 'Chander Gari',
+          icu_oxygen_ambulance: 'ICU Oxygen Ambulance',
+          freezer_ambulance: 'Freezer Ambulance',
+          ac_ambulance: 'AC Ambulance',
+          non_ac_ambulance: 'Non-AC Ambulance',
+          event_wedding: 'Event & Wedding'
+        };
+        const low = s.toLowerCase();
+        if (dict[low]) return dict[low];
+        return s.split('_').map(w => w ? (/^(icu|ac|vip|suv|dac)$/i.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1).toLowerCase()) : '').join(' ').trim();
+      }
+      return s;
+    }
+
+    function _formatCustPrice(raw) {
+      if (raw === null || raw === undefined || raw === '') return '৳0';
+      return String(raw).replace(/\$\s*/g, '৳');
+    }
+
     function _generateTripsHtml(books) {
       window._cachedCustomerTrips = books;
       let html = '';
@@ -7230,13 +7574,16 @@
         else if (b.status === 'Cancelled') { badgeCls = ''; badgeTxt = 'Cancelled'; }
 
         let actionBtnHtml = '';
+        const isCashMode = b.paymentMode === 'cash' || String(b.paymentMethod || '').toLowerCase().includes('cash');
+        const isCompletedSettled = b.status === 'Completed' && (!b.paymentStatus || b.paymentStatus === 'unpaid') && (isCashMode || (b.paymentMode !== 'gateway' && b.paymentMode !== 'mfs'));
         if (b.quoteStatus === 'quoted' && b.status !== 'Cancelled') {
           actionBtnHtml += `<button type="button" class="btn-primary" data-trip-action="confirm-quote" data-booking-id="${escHtml(b.id)}" style="height:32px;padding:0 14px;font-size:0.78rem;margin-right:8px;" onclick="confirmCustomerQuote(this.dataset.bookingId)">Confirm &amp; Pay Advance</button>`;
-        } else if (b.paymentStatus !== 'paid' && b.paymentStatus !== 'pending_verification' && b.status !== 'Cancelled' && b.quoteStatus !== 'awaiting_quote') {
+        } else if (b.paymentStatus !== 'paid' && b.paymentStatus !== 'pending_verification' && b.status !== 'Cancelled' && b.quoteStatus !== 'awaiting_quote' && !isCompletedSettled) {
           actionBtnHtml += `<button type="button" class="btn btn-accent btn-sm" data-trip-action="pay" data-booking-id="${escHtml(b.id)}" onclick="openCustomerPayModal(this.dataset.bookingId, false)"><i class="ph ph-credit-card"></i> Pay Now</button>`;
         }
         const payStatusColors = {
           paid: 'background:rgba(16,185,129,0.16);color:#10b981;',
+          settled: 'background:rgba(16,185,129,0.16);color:#10b981;',
           pending_verification: 'background:rgba(245,158,11,0.18);color:#f59e0b;',
           unpaid: 'background:rgba(148,163,184,0.14);color:#cbd5e1;',
           rejected: 'background:rgba(239,68,68,0.18);color:#f87171;',
@@ -7244,12 +7591,13 @@
         };
         const payStatusLabels = {
           paid: 'Payment Verified',
+          settled: 'Settled (Cash)',
           pending_verification: 'TrxID Pending Review',
-          unpaid: (b.paymentMode === 'cash' || String(b.paymentMethod || '').toLowerCase().includes('cash')) ? 'Cash on Completion' : 'Payment Due',
+          unpaid: isCashMode ? 'Cash on Completion' : 'Payment Due',
           rejected: 'Payment Rejected',
           failed: 'Payment Failed'
         };
-        const pStatKey = b.paymentStatus || 'unpaid';
+        const pStatKey = isCompletedSettled ? 'settled' : (b.paymentStatus || 'unpaid');
         const payChipHtml = payStatusLabels[pStatKey]
           ? `<span class="badge" style="${payStatusColors[pStatKey] || ''}">${escHtml(payStatusLabels[pStatKey])}${b.transactionRef ? ' (' + escHtml(b.transactionRef) + ')' : ''}</span>`
           : '';
@@ -7276,12 +7624,13 @@
         // Assigned Vehicle details (name, plate/registration, category, ambulance equipment)
         const firstAssign = Array.isArray(b.assignments) && b.assignments.length > 0 ? b.assignments[0] : null;
         const plateStr = b.vehicleRegistration || firstAssign?.vehicleRegistration || meta.vehicleRegistration || '';
-        const catLabel = b.ambulanceCategoryId || firstAssign?.requestedCategory || '';
+        const catLabel = _formatCustLabel(b.ambulanceCategoryId || firstAssign?.requestedCategory || '', '');
+        const cleanVehicleName = _formatCustLabel(b.vehicle || 'Pending Assignment', 'Pending Assignment');
         const equipmentList = b.vehicleEquipment || meta.equipmentNeeds || meta.equipment || [];
         const equipStr = (isAmbulance && Array.isArray(equipmentList) && equipmentList.length > 0)
-          ? ` · Equipment: ${equipmentList.map(x => escHtml(x)).join(', ')}`
+          ? ` · Equipment: ${equipmentList.map(x => escHtml(_formatCustLabel(x, x))).join(', ')}`
           : '';
-        const vehicleSummary = `${escHtml(b.vehicle || 'Pending Assignment')}${plateStr ? ' [' + escHtml(plateStr) + ']' : ''}${catLabel ? ' (' + escHtml(catLabel) + ')' : ''}${equipStr}`;
+        const vehicleSummary = `${escHtml(cleanVehicleName)}${plateStr ? ' [' + escHtml(plateStr) + ']' : ''}${catLabel ? ' (' + escHtml(catLabel) + ')' : ''}${equipStr}`;
 
         // Assigned Driver details (name, phone, photo, Replacement Driver badge)
         const replacementBadge = b.isReplacementDriver
@@ -7305,16 +7654,17 @@
         if (b.status !== 'Cancelled') {
           const isConfirmedOrFurther = b.status === 'Confirmed' || isLiveOngoing || b.status === 'Completed';
           const isCompleted = b.status === 'Completed';
+          const stepDriverDone = hasDriver || isLiveOngoing || isCompleted;
           const s1 = isConfirmedOrFurther || b.status === 'Pending' ? 'done' : '';
           const s2 = isLiveOngoing || isCompleted || (b.status === 'Confirmed' && hasDriver) ? 'done' : (b.status === 'Confirmed' ? 'active' : '');
-          const s3 = (hasDriver && (isLiveOngoing || isCompleted)) ? 'done' : (hasDriver ? 'active' : (b.status === 'Confirmed' ? 'warn' : ''));
+          const s3 = (hasDriver && (isLiveOngoing || isCompleted)) || isLiveOngoing || isCompleted ? 'done' : (hasDriver ? 'active' : (b.status === 'Confirmed' ? 'warn' : ''));
           const s4 = isCompleted ? 'done' : (isLiveOngoing ? 'active' : '');
           const s5 = isCompleted ? 'done' : '';
           progressStepperHtml = `
             <div class="cust-step-track" aria-label="Trip status progression">
               <div class="cust-step-item ${s1}"><div class="cust-step-bar"></div><span>Requested</span></div>
               <div class="cust-step-item ${s2}"><div class="cust-step-bar"></div><span>Confirmed</span></div>
-              <div class="cust-step-item ${s3}"><div class="cust-step-bar"></div><span>${hasDriver ? 'Driver Ready' : 'Driver Pending'}</span></div>
+              <div class="cust-step-item ${s3}"><div class="cust-step-bar"></div><span>${stepDriverDone ? 'Driver Ready' : 'Driver Pending'}</span></div>
               <div class="cust-step-item ${s4}"><div class="cust-step-bar"></div><span>Ongoing</span></div>
               <div class="cust-step-item ${s5}"><div class="cust-step-bar"></div><span>Completed</span></div>
             </div>`;
@@ -7342,7 +7692,7 @@
           // Ambulance: ONLY show final Total Price (never Base Fare or Per-KM breakdown)
           const totalAmt = (b.customerTotalPrice !== undefined && b.customerTotalPrice !== null)
             ? `৳${Number(b.customerTotalPrice).toLocaleString()}`
-            : escHtml(b.price || '৳0');
+            : escHtml(_formatCustPrice(b.price || '৳0'));
           priceSummaryHtml = `<div style="font-size:0.85rem; color:var(--text-tertiary); margin-top:4px">Vehicle: ${vehicleSummary} · Total: <strong style="color:var(--accent);">${totalAmt}</strong></div>`;
         } else if (b.quoteStatus === 'quoted' || (isEventWedding && b.customerTotalPrice !== undefined && b.customerTotalPrice !== null)) {
           const decHtml = Number(b.decorationCharge || 0) > 0 ? ` · Decoration: ৳${Number(b.decorationCharge).toLocaleString()}` : '';
@@ -7350,7 +7700,7 @@
           const balHtml = b.driverBalance !== undefined && b.driverBalance !== null ? ` · Driver Balance: ৳${Number(b.driverBalance).toLocaleString()}` : '';
           priceSummaryHtml = `<div style="font-size:0.85rem; color:var(--text-tertiary); margin-top:4px">Vehicle: ${vehicleSummary} · Total: <strong style="color:#fff;">৳${Number(b.customerTotalPrice ?? b.carFare ?? 0).toLocaleString()}</strong>${decHtml}${advHtml}${balHtml}</div>`;
         } else {
-          priceSummaryHtml = `<div style="font-size:0.85rem; color:var(--text-tertiary); margin-top:4px">Vehicle: ${vehicleSummary} · Total: ${escHtml(b.price || '৳0')}</div>`;
+          priceSummaryHtml = `<div style="font-size:0.85rem; color:var(--text-tertiary); margin-top:4px">Vehicle: ${vehicleSummary} · Total: ${escHtml(_formatCustPrice(b.price || '৳0'))}</div>`;
         }
 
         const cleanPickup = _cleanLocLabel(b.pickupLocation, b.pickupLat, b.pickupLng, 'Pinned Pickup');
@@ -7395,7 +7745,7 @@
           ? 'Awaiting Quote'
           : (b.customerTotalPrice !== undefined && b.customerTotalPrice !== null)
             ? `৳${Number(b.customerTotalPrice).toLocaleString()}`
-            : escHtml(b.price || '৳0');
+            : escHtml(_formatCustPrice(b.price || '৳0'));
 
         const hasExtraDetails = Boolean(driverInfo || multiAssignHtml || reviewDisplayHtml);
         if (hasExtraDetails) {
@@ -7416,7 +7766,7 @@
         <div class="ct-top" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.06);">
           <div class="ct-top-left" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="ct-id-chip" style="font-family:monospace;font-size:0.72rem;color:#8b8b96;background:rgba(255,255,255,0.05);padding:2px 7px;border-radius:4px;">#${escHtml(String(b.id || '').slice(0, 8))}</span>
-            <span class="ct-svc-chip" style="font-size:0.72rem;font-weight:800;text-transform:uppercase;background:rgba(212,255,0,0.14);color:var(--accent);padding:2px 8px;border-radius:4px;">${b.service ? escHtml(b.service) : 'RIDE'}</span>
+            <span class="ct-svc-chip" style="font-size:0.72rem;font-weight:800;text-transform:uppercase;background:rgba(212,255,0,0.14);color:var(--accent);padding:2px 8px;border-radius:4px;">${b.service ? escHtml(_formatCustLabel(b.service, 'RIDE')) : 'RIDE'}</span>
             <span class="badge ${badgeCls}">${badgeTxt}</span>
             ${dispatchGapBadge}
             ${payChipHtml}
@@ -7453,6 +7803,7 @@
     }
 
     function filterCustomerTrips(status, btn) {
+      if (btn) window._custInvoicesView = false;
       const wrap = document.getElementById('cust-trip-tabs');
       if (wrap) {
         wrap.querySelectorAll('button').forEach(b => b.classList.remove('active'));
@@ -7466,6 +7817,19 @@
       customerState.trips.page = 1;
       renderTrips();
     }
+
+    function openCustomerInvoices(el) {
+      window._custInvoicesView = true;
+      switchTab('trips', el);
+      const headEl = document.getElementById('head-title');
+      if (headEl) headEl.textContent = 'Invoices';
+      const tH1 = document.querySelector('#pnl-trips .ph-title');
+      const tSub = document.querySelector('#pnl-trips .ph-subtitle');
+      if (tH1) tH1.textContent = 'Invoices & Receipts.';
+      if (tSub) tSub.textContent = 'View and download official receipts for completed rides.';
+      filterCustomerTrips('Completed', null);
+    }
+    window.openCustomerInvoices = openCustomerInvoices;
 
     function onCustomerTripSearch(query) {
       customerState.trips.search = query.trim();
@@ -9226,7 +9590,18 @@
         }
         const priceEl = card.querySelector('.uber-tier-price');
         if (priceEl && base > 0) {
-          const total = Math.round(base * (1 + vatRate));
+          let discountAmount = 0;
+          if (activeAppliedVoucher) {
+            if (activeAppliedVoucher.type === 'pct') {
+              discountAmount = Math.round(base * activeAppliedVoucher.value);
+              if (activeAppliedVoucher.maxDiscount) discountAmount = Math.min(discountAmount, Number(activeAppliedVoucher.maxDiscount));
+            } else {
+              discountAmount = Math.min(base, activeAppliedVoucher.value);
+            }
+          }
+          const subAfter = Math.max(0, base - discountAmount);
+          const vat = Math.round(subAfter * vatRate);
+          const total = subAfter + vat;
           priceEl.textContent = `৳${total.toLocaleString()}`;
         }
       });
@@ -9255,11 +9630,11 @@
       );
       window._cachedCustomerInventory = activeCars;
 
-      // Group vehicles by Vehicle Type (category) so customers only see distinct Vehicle Types, not hundreds of individual cars
+      // Group vehicles by normalized Vehicle Type (category) so customers only see distinct Vehicle Types, not duplicate snake_case keys
       const typeMap = new Map();
       for (const car of activeCars) {
-        const rawType = String(car.category || 'Standard Sedan').trim();
-        const key = rawType.toLowerCase();
+        const rawType = _formatCustLabel(car.category || 'Standard Sedan', 'Standard Sedan');
+        const key = mapCategoryToSelectValue(rawType, car.name || rawType);
         if (!typeMap.has(key)) {
           typeMap.set(key, {
             id: car.id,
@@ -9297,9 +9672,9 @@
                     <div style="font-weight:700;font-size:0.9rem;color:var(--text-primary);">${safeName}</div>
                   </div>
                   <div style="font-size:0.74rem;color:var(--text-tertiary);">${vt.seats} Seats · ${vt.bags} Bags · AC</div>
-                  <div style="margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:center;">
-                    <span style="font-weight:800;color:var(--accent);font-size:0.88rem;">${vt.minRate > 0 ? 'From ৳' + vt.minRate.toLocaleString() : 'Standard Tariff'}</span>
-                    <button type="button" class="btn-primary" style="padding:5px 10px;font-size:0.72rem;" onclick="selectBookingVehicleCard('${escHtml(vt.id)}', '${safeName}', '${safeName}', '${safeImg}', true)">Book →</button>
+                  <div style="margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap;">
+                    <span style="font-weight:800;color:var(--accent);font-size:0.86rem;white-space:nowrap;">${vt.minRate > 0 ? 'From ৳' + vt.minRate.toLocaleString() : 'Standard Tariff'}</span>
+                    <button type="button" class="btn-primary" style="padding:6px 12px;font-size:0.74rem;white-space:nowrap;flex-shrink:0;" onclick="selectBookingVehicleCard('${escHtml(vt.id)}', '${safeName}', '${safeName}', '${safeImg}', true)">Book →</button>
                   </div>
                 </div>
               </div>
@@ -9437,13 +9812,15 @@
         }
         _custTrackerOverlay.clearLayers();
         const isFlexibleDest = !b.dropoffLocation || /^(as directed|hourly|tour|charter|local|tbd|flexible|dedicated fleet|corporate)/i.test(String(b.dropoffLocation).trim());
-        const isFlexible = isFlexibleDest || !b.dropoffLat;
+        const isFlexible = isFlexibleDest;
         const rt = isFlexible
           ? await window.RownaaGeo.computeRoute(b.pickupLat, b.pickupLng, null, null, pickupClean, '').catch(() => null)
           : await window.RownaaGeo.computeRoute(b.pickupLat, b.pickupLng, b.dropoffLat, b.dropoffLng, pickupClean, dropoffClean).catch(() => null);
         const bounds = [];
-        const pk = rt?.pickup || (b.pickupLat ? { lat: b.pickupLat, lng: b.pickupLng, name: pickupClean } : null);
-        const dp = !isFlexible ? (rt?.dropoff || (b.dropoffLat ? { lat: b.dropoffLat, lng: b.dropoffLng, name: dropoffClean } : null)) : null;
+        const pkResolved = rt?.pickup || (b.pickupLat ? { lat: Number(b.pickupLat), lng: Number(b.pickupLng), name: pickupClean } : (window.RownaaGeo.resolveZoneCenter ? window.RownaaGeo.resolveZoneCenter(pickupClean) : null));
+        const dpResolved = !isFlexible ? (rt?.dropoff || (b.dropoffLat ? { lat: Number(b.dropoffLat), lng: Number(b.dropoffLng), name: dropoffClean } : (window.RownaaGeo.resolveZoneCenter ? window.RownaaGeo.resolveZoneCenter(dropoffClean) : null))) : null;
+        const pk = pkResolved || { lat: 23.7936, lng: 90.4137, name: pickupClean };
+        const dp = dpResolved || (!isFlexible ? { lat: 23.8433, lng: 90.4048, name: dropoffClean } : null);
         const sameSpot = Boolean(pk?.lat && dp?.lat && Math.abs(Number(pk.lat) - Number(dp.lat)) < 0.0012 && Math.abs(Number(pk.lng) - Number(dp.lng)) < 0.0012);
         const closePair = Boolean(pk?.lat && dp?.lat && Math.hypot(Number(pk.lat) - Number(dp.lat), Number(pk.lng) - Number(dp.lng)) < 0.015);
         if (pk?.lat && pk?.lng) {
@@ -9480,10 +9857,11 @@
             .addTo(_custTrackerOverlay);
           bounds.push([dp.lat, dp.lng]);
         }
-        if (Array.isArray(rt?.polyline) && rt.polyline.length >= 2 && !sameSpot && !isFlexible) {
-          L.polyline(rt.polyline, { color: '#09090b', weight: 7, opacity: 0.55 }).addTo(_custTrackerOverlay);
-          L.polyline(rt.polyline, { color: '#10b981', weight: 4.5, opacity: 0.96 }).addTo(_custTrackerOverlay);
-          if (subEl && rt.distanceKm) subEl.textContent = `#${String(b.id).slice(0, 8)} · ${rt.distanceKm} km · ~${rt.estimatedMinutes || 25} min`;
+        const polyPts = (Array.isArray(rt?.polyline) && rt.polyline.length >= 2) ? rt.polyline : (pk?.lat && dp?.lat ? [[pk.lat, pk.lng], [dp.lat, dp.lng]] : []);
+        if (polyPts.length >= 2 && !sameSpot && !isFlexible) {
+          L.polyline(polyPts, { color: '#09090b', weight: 7, opacity: 0.55 }).addTo(_custTrackerOverlay);
+          L.polyline(polyPts, { color: '#10b981', weight: 4.5, opacity: 0.96 }).addTo(_custTrackerOverlay);
+          if (subEl && rt?.distanceKm) subEl.textContent = `#${String(b.id).slice(0, 8)} · ${rt.distanceKm} km · ~${rt.estimatedMinutes || 25} min`;
         }
         const snap = await window.RownaaGeo.fetchLiveMapSnapshot().catch(() => ({ activeBookings: [] }));
         const liveMatch = (snap.activeBookings || []).find(x => x.id === b.id);
@@ -9493,7 +9871,7 @@
           bounds.push([liveMatch.carLocation.lat, liveMatch.carLocation.lng]);
         }
         _custTrackerLastBounds = bounds;
-        setTimeout(() => {
+        [80, 260, 480].forEach(ms => setTimeout(() => {
           if (!_custTrackerMap) return;
           _custTrackerMap.invalidateSize();
           if (bounds.length === 1 && isFlexible) {
@@ -9501,7 +9879,7 @@
           } else if (bounds.length > 0) {
             _custTrackerMap.fitBounds(bounds, { padding: [76, 56], maxZoom: 15 });
           }
-        }, 180);
+        }, ms));
       };
       window.closeCustomerTripTracker = function () {
         const modal = document.getElementById('custTripTrackerModal');

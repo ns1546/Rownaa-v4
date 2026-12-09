@@ -26,8 +26,18 @@
   </script>
   <script src="js/state.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/location-engine.js"></script>
+  <script src="js/portal-motion.js"></script>
+  <script src="js/mobile-ux.js?v=6" defer></script>
   <script>
     async function enforceDriverRBAC() {
+      // Unified Partner & Chauffeur Portal: redirect live browser visits seamlessly to owner-panel.html
+      if (typeof window !== 'undefined' && window.location && window.location.protocol !== 'file:' && !window._IS_TEST_ENV) {
+        try {
+          window.location.replace('owner-panel.html' + (window.location.search || '') + (window.location.hash || ''));
+          return false;
+        } catch (_) {}
+      }
       if (typeof window.isRownaaDemoAllowed === 'function' && window.isRownaaDemoAllowed()) {
         document.documentElement.classList.remove('auth-checking');
         return true;
@@ -36,8 +46,8 @@
         try { await window.hydrateStatePromise; } catch (_) {}
       }
       const user = (window.AppState && window.AppState.user) || window.rownaaSession;
-      if (!user || (user.role !== 'driver' && user.role !== 'admin')) {
-        window.location.replace('login-sliding.html?redirect=driver-panel.html');
+      if (!user || (user.role !== 'driver' && user.role !== 'owner' && user.role !== 'admin')) {
+        window.location.replace('login-sliding.html?redirect=owner-panel.html');
         return false;
       }
       document.documentElement.classList.remove('auth-checking');
@@ -47,14 +57,15 @@
   </script>
   <script src="js/bookings.js"></script>
   <script src="js/notifications.js"></script>
-  <style>:root{--bg:#090a0d;--card:#12141a;--elevated:#1a1d24;--accent:#d4ff00;--text:#f5f5f7;--muted:#9ca3af;--border:#ffffff1a;--success:#10b981;--warning:#f59e0b}*{box-sizing:border-box}body{background:var(--bg);color:var(--text);min-height:100vh;margin:0;font-family:Inter,sans-serif}.drv-header{background:var(--card);border-bottom:1px solid var(--border);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:16px 24px;display:flex}.drv-brand{align-items:center;gap:10px;font-family:Plus Jakarta Sans,sans-serif;font-size:1.1rem;font-weight:800;display:flex}.drv-actions{align-items:center;gap:10px;display:flex}.btn{cursor:pointer;border:1px solid var(--border);background:var(--elevated);color:var(--text);border-radius:8px;align-items:center;gap:6px;padding:9px 14px;font-size:.84rem;font-weight:600;text-decoration:none;display:inline-flex}.btn-primary{background:var(--accent);color:#090a0d;border:none}.btn-success{background:var(--success);color:#fff;border:none}.wrap{max-width:1100px;margin:0 auto;padding:24px 18px 80px}.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:24px;display:grid}.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px}.kpi-val{color:var(--accent);margin-top:4px;font-size:1.65rem;font-weight:800}.trip-card{background:var(--card);border:1px solid var(--border);border-radius:14px;flex-direction:column;gap:12px;margin-bottom:14px;padding:18px;display:flex}.trip-top{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;display:flex}.badge{color:var(--accent);background:#d4ff0024;border-radius:999px;padding:4px 10px;font-size:.75rem;font-weight:700}.badge-ok{color:var(--success);background:#10b98129}.badge-warn{color:var(--warning);background:#f59e0b29}</style>
+  <style>:root{--bg:#090a0d;--card:#12141a;--elevated:#1a1d24;--accent:#d4ff00;--text:#f5f5f7;--muted:#9ca3af;--border:#ffffff1a;--success:#10b981;--warning:#f59e0b}*{box-sizing:border-box}body{background:var(--bg);color:var(--text);min-height:100vh;margin:0;font-family:Inter,sans-serif}.drv-header{background:var(--card);border-bottom:1px solid var(--border);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:16px 24px;display:flex}.drv-brand{align-items:center;gap:10px;font-family:Plus Jakarta Sans,sans-serif;font-size:1.1rem;font-weight:800;display:flex}.drv-actions{align-items:center;gap:10px;display:flex}.btn{cursor:pointer;border:1px solid var(--border);background:var(--elevated);color:var(--text);border-radius:8px;align-items:center;gap:6px;padding:9px 14px;font-size:.84rem;font-weight:600;text-decoration:none;display:inline-flex}.btn-primary{background:var(--accent);color:#090a0d;border:none}.btn-success{background:var(--success);color:#fff;border:none}.wrap{max-width:1100px;margin:0 auto;padding:24px 18px 80px}.kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:24px;display:grid}.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px}.kpi-val{color:var(--accent);margin-top:4px;font-size:1.65rem;font-weight:800}.trip-card{background:var(--card);border:1px solid var(--border);border-radius:14px;flex-direction:column;gap:12px;margin-bottom:14px;padding:18px;display:flex}.trip-top{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;display:flex}.badge{color:var(--accent);background:#d4ff0024;border-radius:999px;padding:4px 10px;font-size:.75rem;font-weight:700}.badge-ok{color:var(--success);background:#10b98129}.badge-warn{color:var(--warning);background:#f59e0b29}@media (width<=640px){.drv-header{gap:10px;padding:12px 14px}.drv-brand{font-size:.96rem}.drv-actions{justify-content:space-between;gap:8px;width:100%}.drv-actions .btn{padding:7px 10px;font-size:.76rem}.wrap{padding:16px 12px 72px}.kpi-grid{gap:8px;margin-bottom:16px}.kpi-card{text-align:center;padding:12px 10px}.kpi-val{font-size:1.35rem}.drv-pass-btn{justify-content:center;width:100%}}</style>
+  <link rel="icon" type="image/png" href="/assets/rownaa-logo.XXdoLoq1.png" />
   <script type="module" crossorigin src="/assets/modulepreload-polyfill.axk1WA_r.js"></script>
 </head>
 <body>
   <header class="drv-header">
     <div class="drv-brand">
-      <i class="ph-fill ph-steering-wheel" style="color:var(--accent);font-size:1.35rem;"></i>
-      <span>Rownaa Chauffeur Portal</span>
+      <img src="/assets/rownaa-logo.XXdoLoq1.png" alt="Rownaa" style="height:26px;width:auto;display:block;object-fit:contain;" />
+      <span>Chauffeur Portal</span>
     </div>
     <div class="drv-actions">
       <span id="drv-user-name" style="font-size:0.85rem;color:var(--muted);">Chauffeur</span>
@@ -100,11 +111,25 @@
       <div style="color:var(--muted);padding:24px;text-align:center;">Loading assigned trips...</div>
     </section>
 
+    <section class="trip-card" id="drv-live-map-section" aria-label="Live Car GPS and Customer Route Map">
+      <div class="trip-top">
+        <div>
+          <strong style="font-size:1rem;"><i class="ph-fill ph-navigation-arrow" style="color:var(--accent);"></i> Live Car GPS &amp; Customer Location Map</strong>
+          <div id="drv-gps-status" style="font-size:0.78rem;color:var(--muted);margin-top:2px;">Click "Broadcast Live Car GPS" to update your car position for Customers &amp; Admin.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="broadcastDriverGpsPing(true)"><i class="ph-bold ph-crosshair"></i> Broadcast Live Car GPS</button>
+          <button type="button" class="btn" onclick="refreshDriverLiveMap()"><i class="ph ph-arrows-clockwise"></i> Refresh Map</button>
+        </div>
+      </div>
+      <div id="drv-map-canvas" style="width:100%;height:300px;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#090b10;"></div>
+    </section>
+
     <section class="trip-card" id="drv-password-section" aria-label="Security & Password">
       <div class="trip-top">
         <strong style="font-size:1rem;">Account Security — Change Password</strong>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:10px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));gap:10px;">
         <div>
           <label for="drv-curr-pass" style="display:block;font-size:0.78rem;color:var(--muted);margin-bottom:4px;">Current Password</label>
           <input id="drv-curr-pass" type="password" class="btn" style="width:100%;" placeholder="Current password" />
@@ -113,10 +138,14 @@
           <label for="drv-new-pass" style="display:block;font-size:0.78rem;color:var(--muted);margin-bottom:4px;">New Password (min 6 chars)</label>
           <input id="drv-new-pass" type="password" class="btn" style="width:100%;" placeholder="New password" />
         </div>
+        <div>
+          <label for="drv-confirm-pass" style="display:block;font-size:0.78rem;color:var(--muted);margin-bottom:4px;">Confirm New Password</label>
+          <input id="drv-confirm-pass" type="password" class="btn" style="width:100%;" placeholder="Confirm new password" />
+        </div>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <span id="drv-pass-msg" style="font-size:0.82rem;color:var(--muted);"></span>
-        <button type="button" class="btn btn-primary" onclick="updateDriverPassword(this)">Update Password</button>
+        <button type="button" class="btn btn-primary drv-pass-btn" onclick="updateDriverPassword(this)">Update Password</button>
       </div>
     </section>
   </main>
@@ -139,9 +168,14 @@
     async function updateDriverPassword(btn) {
       const currentPassword = document.getElementById('drv-curr-pass')?.value || '';
       const newPassword = document.getElementById('drv-new-pass')?.value || '';
+      const confirmPassword = document.getElementById('drv-confirm-pass')?.value || '';
       const msgEl = document.getElementById('drv-pass-msg');
       if (!currentPassword || newPassword.length < 6) {
         if (msgEl) { msgEl.style.color = '#ef4444'; msgEl.textContent = 'Enter current password and a new password (min 6 characters).'; }
+        return;
+      }
+      if (confirmPassword !== newPassword) {
+        if (msgEl) { msgEl.style.color = '#ef4444'; msgEl.textContent = 'New password and confirm password do not match.'; }
         return;
       }
       if (btn) btn.disabled = true;
@@ -160,6 +194,7 @@
         if (res.ok && data.success) {
           document.getElementById('drv-curr-pass').value = '';
           document.getElementById('drv-new-pass').value = '';
+          if (document.getElementById('drv-confirm-pass')) document.getElementById('drv-confirm-pass').value = '';
         }
       } catch (_) {
         if (msgEl) { msgEl.style.color = '#ef4444'; msgEl.textContent = 'Network error updating password.'; }
@@ -231,7 +266,9 @@
           const st = b.status || 'Pending';
           const badgeCls = st === 'Completed' ? 'badge-ok' : (st === 'Pending' ? 'badge-warn' : '');
           let actionsHtml = '';
-          if (st === 'Confirmed') {
+          if (st === 'Pending') {
+            actionsHtml = `<span style="font-size:0.78rem;color:#fbbf24;display:inline-flex;align-items:center;gap:5px;"><i class="ph ph-clock"></i> Awaiting Dispatch Confirmation</span><button type="button" class="btn" onclick="loadDriverTrips()"><i class="ph ph-arrows-clockwise"></i> Check Status</button>`;
+          } else if (st === 'Confirmed') {
             actionsHtml = `<button type="button" class="btn btn-primary" onclick="updateDriverTripStatus('${escHtml(b.id)}','In Progress',this)"><i class="ph ph-play"></i> Start Trip</button>`;
           } else if (st === 'In Progress' || st === 'Ongoing') {
             actionsHtml = `<button type="button" class="btn btn-success" onclick="updateDriverTripStatus('${escHtml(b.id)}','Completed',this)"><i class="ph ph-check-circle"></i> Complete Trip</button>`;
@@ -264,6 +301,104 @@
       }
     }
 
+    let drvMapInstance = null;
+    let drvOverlayLayer = null;
+    let drvActiveVehicleId = null;
+
+    async function refreshDriverLiveMap() {
+      const container = document.getElementById('drv-map-canvas');
+      if (!container || !window.RownaaGeo) return;
+      await window.RownaaGeo.loadMapPolicy();
+      if (!window.RownaaGeo.isMapEnabledForRole('driver')) {
+        container.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#fbbf24;font-size:0.86rem;padding:20px;text-align:center;">Interactive map view has been disabled for drivers by administrator.</div>';
+        return;
+      }
+      const loaded = await window.RownaaGeo.ensureLeafletLoaded();
+      if (!loaded || typeof window.L === 'undefined') return;
+
+      if (!drvMapInstance) {
+        drvMapInstance = L.map('drv-map-canvas', { center: [23.7936, 90.4137], zoom: 13 });
+        window.RownaaGeo.createTileLayer(L, 'google_streets').addTo(drvMapInstance);
+        drvOverlayLayer = L.layerGroup().addTo(drvMapInstance);
+      }
+      drvOverlayLayer.clearLayers();
+      const snap = await window.RownaaGeo.fetchLiveMapSnapshot();
+      const bounds = [];
+
+      for (const b of (snap.activeBookings || [])) {
+        if (!drvActiveVehicleId && b.vehicleId) drvActiveVehicleId = b.vehicleId;
+        const hasDrop = !b.isAsDirected && b.dropoffLat && b.dropoffLng;
+        const sameSpot = hasDrop && b.pickupLat && b.pickupLng &&
+          (Math.abs(Number(b.pickupLat) - Number(b.dropoffLat)) < 0.0012 && Math.abs(Number(b.pickupLng) - Number(b.dropoffLng)) < 0.0012);
+        if (b.pickupLat && b.pickupLng) {
+          L.marker([b.pickupLat, b.pickupLng], {
+            icon: window.RownaaGeo.buildPinIcon(L, 'A', b.pickupLocation || 'Pickup', { roleLabel: 'A · RIDER PICKUP', side: sameSpot ? 'left' : '' }),
+            zIndexOffset: 700
+          })
+            .bindPopup(`<strong>Customer Pickup (A)</strong><br>${escHtml(b.pickupLocation || '')}<br>${b.carToCustomerKm ? 'Car dist: ' + b.carToCustomerKm + ' km' : ''}`)
+            .addTo(drvOverlayLayer);
+          bounds.push([b.pickupLat, b.pickupLng]);
+        }
+        if (hasDrop) {
+          L.marker([b.dropoffLat, b.dropoffLng], {
+            icon: window.RownaaGeo.buildPinIcon(L, 'B', b.dropoffLocation || 'Dropoff', { roleLabel: sameSpot ? 'B · SAME ZONE' : 'B · DROPOFF', side: sameSpot ? 'right' : '' }),
+            zIndexOffset: 650
+          })
+            .bindPopup(`<strong>Destination (B)</strong><br>${escHtml(b.dropoffLocation || '')}<br>${b.distanceKm ? 'Route: ' + b.distanceKm + ' km' : ''}`)
+            .addTo(drvOverlayLayer);
+          bounds.push([b.dropoffLat, b.dropoffLng]);
+        }
+        if (b.pickupLat && b.pickupLng && hasDrop && !sameSpot) {
+          const rt = await window.RownaaGeo.computeRoute(b.pickupLat, b.pickupLng, b.dropoffLat, b.dropoffLng, b.pickupLocation, b.dropoffLocation).catch(() => null);
+          if (rt && Array.isArray(rt.polyline) && rt.polyline.length >= 2) {
+            L.polyline(rt.polyline, { color: '#09090b', weight: 6, opacity: 0.55 }).addTo(drvOverlayLayer);
+            L.polyline(rt.polyline, { color: '#ccff00', weight: 4, opacity: 0.95 }).addTo(drvOverlayLayer);
+          }
+        }
+        if (b.carLocation?.lat && b.carLocation?.lng) {
+          const icon = window.RownaaGeo.buildCarIcon(L, b.vehicle || 'My Car', { hasLiveGps: b.carLocation.hasLiveGps });
+          L.marker([b.carLocation.lat, b.carLocation.lng], { icon, zIndexOffset: 450 })
+            .bindPopup(`<strong>🚗 Your Car: ${escHtml(b.vehicle || 'Assigned Fleet')}</strong><br>Zone: ${escHtml(b.carLocation.zone || 'Dhaka')}`)
+            .addTo(drvOverlayLayer);
+          bounds.push([b.carLocation.lat, b.carLocation.lng]);
+        }
+      }
+
+      setTimeout(() => {
+        if (!drvMapInstance) return;
+        drvMapInstance.invalidateSize();
+        if (bounds.length > 0) drvMapInstance.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
+      }, 150);
+    }
+
+    async function broadcastDriverGpsPing(manual) {
+      const statusEl = document.getElementById('drv-gps-status');
+      if (!navigator.geolocation) {
+        if (manual && statusEl) statusEl.textContent = 'Browser geolocation unavailable.';
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const rev = window.RownaaGeo ? await window.RownaaGeo.reverse(lat, lng) : null;
+        if (statusEl) statusEl.textContent = `Live GPS: ${rev?.name || `${lat.toFixed(4)}, ${lng.toFixed(4)}`} (${new Date().toLocaleTimeString()})`;
+
+        if (drvActiveVehicleId) {
+          await fetch('/api/dispatch/telemetry/ping', {
+            method: 'POST',
+            headers: getDriverAuthHeaders(),
+            credentials: 'include',
+            body: JSON.stringify({ vehicleId: drvActiveVehicleId, lat, lng, speed: pos.coords.speed || 0, heading: pos.coords.heading || 0 })
+          }).catch(() => {});
+        }
+        refreshDriverLiveMap();
+      }, () => {
+        if (manual && statusEl) statusEl.textContent = 'Location permission denied or unavailable.';
+      }, { enableHighAccuracy: true, timeout: 6000 });
+    }
+
+    window.broadcastDriverGpsPing = broadcastDriverGpsPing;
+    window.refreshDriverLiveMap = refreshDriverLiveMap;
     window.updateDriverTripStatus = updateDriverTripStatus;
     window.loadDriverTrips = loadDriverTrips;
     document.addEventListener('DOMContentLoaded', async () => {
@@ -271,7 +406,8 @@
         const ok = await window._driverRbacPromise.catch(() => false);
         if (!ok && !window._IS_TEST_ENV) return;
       }
-      loadDriverTrips();
+      await loadDriverTrips();
+      refreshDriverLiveMap();
     });
     ['bookingUpdated', 'driverSwapped', 'driverUpdated'].forEach((evtName) => {
       window.addEventListener(evtName, () => loadDriverTrips());

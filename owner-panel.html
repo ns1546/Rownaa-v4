@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.json" />
-  <title>Rownaa® — Partner Dashboard</title>
+  <title>Rownaa® — Partner &amp; Chauffeur Portal</title>
   <style id="auth-prehide">
     html.auth-checking {
       background: #050505;
@@ -46,6 +46,7 @@
   </script>
   <script src="js/state.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/location-engine.js"></script>
   <script src="js/portal-motion.js"></script>
   <script src="js/avatar-upload.js"></script>
   <script src="js/time-utils.js"></script>
@@ -75,7 +76,7 @@
           try { window.location.replace('login-sliding.html?redirect=owner-panel.html'); } catch (e) { }
           return;
         }
-      } else if (user.role !== 'owner' && user.role !== 'admin') {
+      } else if (user.role !== 'owner' && user.role !== 'driver' && user.role !== 'admin') {
         console.warn('[Security] Unauthorized Role. Redirecting to login.');
         if (typeof window !== 'undefined' && window.location && typeof window.location.replace === 'function' && !window._IS_TEST_ENV) {
           try { window.location.replace('login-sliding.html?redirect=owner-panel.html'); } catch (e) { }
@@ -272,18 +273,20 @@
 
     .brand-logo {
       font-family: var(--font-display);
-      font-size: 1.1rem;
+      font-size: 0.98rem;
       font-weight: 800;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.02em;
       color: var(--text-primary);
       display: flex;
       align-items: center;
-      gap: 8px;
-      white-space: nowrap;
+      gap: 6px;
+      flex-wrap: wrap;
+      line-height: 1.25;
     }
 
     .brand-logo span {
-      font-weight: 500;
+      font-weight: 600;
+      font-size: 0.78rem;
       color: var(--accent);
     }
 
@@ -1315,6 +1318,20 @@
       gap: 12px;
       flex-wrap: wrap;
       align-items: center;
+      flex: 1 1 auto;
+      justify-content: flex-end;
+    }
+
+    .earnings-toolbar-controls #owner-search {
+      min-width: 240px;
+      flex: 1 1 240px;
+      max-width: 340px;
+    }
+
+    .earnings-toolbar-controls select.f-input {
+      padding: 0 36px 0 12px;
+      min-width: 155px;
+      width: auto;
     }
 
     .owner-pagination-bar {
@@ -1665,9 +1682,10 @@
       }
 
       .cc-img {
-        width: 76px;
-        height: 58px;
-        border-radius: 8px;
+        width: 100%;
+        height: auto;
+        min-height: 165px;
+        border-radius: 10px;
       }
 
       .cc-plate {
@@ -1824,6 +1842,10 @@
         min-width: 0;
         height: 44px;
       }
+
+      .earnings-toolbar-controls select.f-input {
+        padding: 0 38px 0 12px !important;
+      }
     }
 
     @media(max-width: 560px) {
@@ -1890,6 +1912,7 @@
       }
     }
   </style>
+  <link rel="icon" type="image/png" href="assets/rownaa-logo.png" />
   <link rel="stylesheet" href="css/mobile-app.css?v=7" />
   <script src="js/mobile-ux.js?v=6" defer></script>
 </head>
@@ -1901,32 +1924,32 @@
     <!-- ===================== SIDEBAR (DESKTOP) ===================== -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-logo"><i class="ph-fill ph-steering-wheel brand-icon"></i> ROWNAA <span>Partner</span></div>
+        <div class="brand-logo"><img src="assets/rownaa-logo.png" alt="Rownaa" style="height:28px;width:auto;display:block;object-fit:contain;" /> <span>Partner &amp; Chauffeur</span></div>
       </div>
 
       <nav class="nav-section">
         <div class="nav-label">Dashboard</div>
-        <a href="#" class="nav-item active" onclick="switchTab('home', this)">
+        <a href="javascript:void(0)" role="button" class="nav-item active" onclick="switchTab('home', this); return false;">
           <i class="ph ph-squares-four"></i> Home
         </a>
-        <a href="#" class="nav-item" onclick="switchTab('bookings', this)">
+        <a href="javascript:void(0)" role="button" class="nav-item" onclick="switchTab('bookings', this); return false;">
           <i class="ph ph-calendar-check"></i> Bookings
           <span id="owner-sidebar-booking-badge"
             style="margin-left:auto; background:var(--danger); color:#fff; font-size:0.7rem; padding:2px 8px; border-radius:10px; font-weight:700; display:none">0</span>
         </a>
-        <a href="#" class="nav-item" onclick="switchTab('cars', this)">
+        <a href="javascript:void(0)" role="button" class="nav-item" onclick="switchTab('cars', this); return false;">
           <i class="ph ph-car-profile"></i> My Cars
         </a>
-        <a href="#" class="nav-item" onclick="switchTab('earnings', this)">
+        <a href="javascript:void(0)" role="button" class="nav-item" onclick="switchTab('earnings', this); return false;">
           <i class="ph ph-wallet"></i> Earnings
         </a>
 
         <div class="nav-label">Settings</div>
-        <a href="#" class="nav-item" onclick="switchTab('profile', this)">
+        <a href="javascript:void(0)" role="button" class="nav-item" onclick="switchTab('profile', this); return false;">
           <i class="ph ph-user"></i> Profile & Docs
         </a>
 
-        <a href="#" class="nav-item"
+        <a href="javascript:void(0)" role="button" class="nav-item"
           onclick="if(window.rownaaLogout) { window.rownaaLogout(); } else { window.location='index.html'; } return false;">
           <i class="ph ph-sign-out"></i> Log Out
         </a>
@@ -1968,11 +1991,11 @@
             <i class="ph ph-house"></i> Public Site
           </a>
 
-          <button class="btn-icon" id="btn-owner-notif" style="position:relative;" onclick="toggleOwnerNotifs()"
+          <button class="btn-icon" id="btn-owner-notif" style="position:relative;overflow:visible;" onclick="toggleOwnerNotifs()"
             title="Notifications">
             <i class="ph ph-bell"></i>
             <span id="notif-badge"
-              style="position:absolute; top:-4px; right:-4px; background:var(--accent); color:#000; font-size:0.65rem; font-weight:700; width:16px; height:16px; border-radius:50%; display:none; align-items:center; justify-content:center;"></span>
+              style="position:absolute; top:-6px; right:-6px; background:var(--accent); color:#000; font-size:0.65rem; font-weight:800; min-width:18px; width:auto; height:18px; padding:0 5px; border-radius:999px; display:none; align-items:center; justify-content:center; white-space:nowrap;"></span>
           </button>
           <div id="notif-dropdown"
             style="display:none; position:absolute; top:45px; right:0; width:320px; background:var(--bg-panel); border:1px solid var(--border-strong); border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,0.7); z-index:999; flex-direction:column; overflow:hidden;">
@@ -2088,6 +2111,31 @@
           <div class="list-container" id="owner-urgent-requests">
             <!-- Dynamically populated by JS -->
           </div>
+        </div>
+
+        <!-- Unified Live Car GPS & Route Radar (Partner & Chauffeur) -->
+        <div class="animate-slide d-2" id="owner-live-map-section"
+          style="margin-top:24px; background:var(--bg-panel); border:1px solid var(--border-subtle); border-radius:16px; padding:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+            <div>
+              <h3 style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:8px;">
+                <i class="ph-fill ph-navigation-arrow" style="color:var(--accent);"></i> Live Car GPS &amp; Route Map
+              </h3>
+              <p id="owner-gps-status" style="font-size:0.8rem;color:var(--text-secondary);margin-top:3px;">
+                Broadcast live vehicle GPS or view active customer pickup &amp; destination routes.
+              </p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="broadcastOwnerGpsPing(true)">
+                <i class="ph-bold ph-crosshair"></i> Broadcast Live GPS
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="refreshOwnerLiveMap()">
+                <i class="ph ph-arrows-clockwise"></i> Refresh Map
+              </button>
+            </div>
+          </div>
+          <div id="owner-map-canvas"
+            style="width:100%;height:300px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);background:#090b10;"></div>
         </div>
       </div>
 
@@ -2248,6 +2296,7 @@
         <div class="list-container animate-slide d-1" id="owner-fleet-list">
           <!-- Rendered by JS -->
         </div>
+        <div id="owner-fleet-pagination" class="owner-pagination-bar"></div>
       </div>
 
       <!-- Modal for Adding Vehicle (Car & Ambulance Full Registration) -->
@@ -3037,8 +3086,22 @@
     const ownerState = {
       ownerId: '',
       bookings: { page: 1, limit: 10, search: '', status: '', includeDeleted: false, ownerId: '' },
-      inventory: { page: 1, limit: 10, search: '', category: '', includeDeleted: false, ownerId: '' }
+      inventory: { page: 1, limit: 12, search: '', category: '', includeDeleted: false, ownerId: '' },
+      bookingCardLimits: { new: 12, upcoming: 12, ongoing: 12, history: 12 }
     };
+
+    function changeOwnerFleetPage(p) {
+      ownerState.inventory.page = Math.max(1, Number(p) || 1);
+      renderOwnerFleet();
+      document.getElementById('pnl-cars')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    window.changeOwnerFleetPage = changeOwnerFleetPage;
+
+    function expandOwnerBookingCards(tabKey) {
+      ownerState.bookingCardLimits[tabKey] = (ownerState.bookingCardLimits[tabKey] || 12) + 12;
+      renderOwnerBookingCards();
+    }
+    window.expandOwnerBookingCards = expandOwnerBookingCards;
 
     function escHtml(str) {
       if (str === null || str === undefined) return '';
@@ -3106,7 +3169,7 @@
         ownerState.bookings.ownerId = u.id;
         ownerState.inventory.ownerId = u.id;
 
-        const initials = u.name ? u.name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase() : 'OW';
+        const initials = u.name ? u.name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase() : 'PC';
         if (window.RownaaAvatar) {
           window.RownaaAvatar.applyToIds(['owner-sidebar-avatar', 'owner-mobile-avatar'], u.avatar, initials);
         } else {
@@ -3122,7 +3185,7 @@
         const welcomeEl = document.getElementById('owner-welcome');
         if (welcomeEl && u.name) welcomeEl.textContent = `Hello, ${u.name.split(' ')[0]}.`;
         const mGreetEl = document.getElementById('owner-mobile-greeting-name');
-        if (mGreetEl && u.name) mGreetEl.textContent = `${u.name.split(' ')[0]} Fleet`;
+        if (mGreetEl && u.name) mGreetEl.textContent = `${u.name.split(' ')[0]} · Partner & Chauffeur`;
         const bizNameEl = document.getElementById('owner-biz-name');
         if (bizNameEl && u.name) bizNameEl.textContent = u.name;
         const bizPhoneEl = document.getElementById('owner-biz-phone');
@@ -3133,7 +3196,7 @@
         const sidebarTierEl = document.getElementById('owner-sidebar-tier');
         if (sidebarTierEl) {
           sidebarTierEl.innerHTML = isApprovedOwner
-            ? '<i class="ph-fill ph-seal-check" style="color:var(--accent)"></i> Verified Agency'
+            ? '<i class="ph-fill ph-seal-check" style="color:var(--accent)"></i> Verified Partner &amp; Chauffeur'
             : '<i class="ph-fill ph-clock" style="color:#f59e0b"></i> Pending Approval';
         }
         const mStatusPillEl = document.getElementById('owner-mobile-status-pill');
@@ -3145,8 +3208,8 @@
         const homeSubEl = document.getElementById('owner-home-subtitle');
         if (homeSubEl) {
           homeSubEl.textContent = isApprovedOwner
-            ? 'Your account is Active. Here are your live booking requests.'
-            : 'Your partner account is pending Admin approval. Added vehicles remain queued for verification.';
+            ? 'Your Partner & Chauffeur account is Active. Manage bookings, fleet vehicles, live GPS, and earnings.'
+            : 'Your partner & chauffeur account is pending Admin approval. Added vehicles remain queued for verification.';
         }
         const phoneBadgeEl = document.getElementById('owner-phone-status-badge');
         if (phoneBadgeEl) {
@@ -3154,10 +3217,10 @@
           phoneBadgeEl.className = isApprovedOwner ? 'status-badge active' : 'status-badge';
         }
         const mAccTierEl = document.getElementById('owner-mobile-account-tier');
-        if (mAccTierEl) mAccTierEl.textContent = isApprovedOwner ? 'Verified Partner Account' : 'Pending Admin Approval';
+        if (mAccTierEl) mAccTierEl.textContent = isApprovedOwner ? 'Verified Partner & Chauffeur' : 'Pending Admin Approval';
         const mAccBadgeEl = document.getElementById('owner-mobile-status-badge');
         if (mAccBadgeEl) {
-          mAccBadgeEl.textContent = isApprovedOwner ? 'Verified Partner' : 'Pending';
+          mAccBadgeEl.textContent = isApprovedOwner ? 'Verified' : 'Pending';
           mAccBadgeEl.className = isApprovedOwner ? 'status-badge active' : 'status-badge';
         }
         renderOwnerPayoutMethods(u.payoutMethods);
@@ -3213,11 +3276,13 @@
       // Calculate KPIs for this specific owner (strictly on carFare, zero decoration exposure)
       const targetOwnerId = ownerState.ownerId || (window.AppState && window.AppState.user && window.AppState.user.id);
       const allRawBooks = await window.BookingsManager.getAll();
-      const allBooks = allRawBooks.filter(b => {
-        if (!targetOwnerId) return false;
-        const inAssign = Array.isArray(b.assignments) && b.assignments.some(a => a.ownerId === targetOwnerId);
-        return b.ownerId === targetOwnerId || inAssign;
-      });
+      const allBooks = (window.location.protocol !== 'file:')
+        ? allRawBooks.filter(b => !b.deletedAt)
+        : allRawBooks.filter(b => {
+            if (!targetOwnerId) return false;
+            const inAssign = Array.isArray(b.assignments) && b.assignments.some(a => a.ownerId === targetOwnerId || a.driverId === targetOwnerId);
+            return b.ownerId === targetOwnerId || b.driverId === targetOwnerId || inAssign;
+          });
 
       // Fetch real settled payout ledger from /api/payouts
       const payoutByBooking = new Map();
@@ -3559,6 +3624,7 @@
         }
       }
 
+      const fleetPagEl = document.getElementById('owner-fleet-pagination');
       if (filteredCars.length === 0) {
         container.innerHTML = `
         <div style="text-align:center; padding:40px; color:var(--text-tertiary);">
@@ -3567,13 +3633,22 @@
           <p style="font-size:0.8rem; margin-top:4px;">Adjust your search keyword or reset filters to view all vehicles.</p>
         </div>
       `;
+        if (fleetPagEl) fleetPagEl.innerHTML = '';
         return;
       }
+
+      const totalFleet = filteredCars.length;
+      const fleetLimit = ownerState.inventory.limit || 12;
+      const fleetTotalPages = Math.max(1, Math.ceil(totalFleet / fleetLimit));
+      if (ownerState.inventory.page > fleetTotalPages) ownerState.inventory.page = fleetTotalPages;
+      if (ownerState.inventory.page < 1) ownerState.inventory.page = 1;
+      const fleetPage = ownerState.inventory.page;
+      const pagedCars = filteredCars.slice((fleetPage - 1) * fleetLimit, fleetPage * fleetLimit);
 
       const nowMs = Date.now();
       const defaultImg = 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80';
       let html = '';
-      filteredCars.forEach(car => {
+      pagedCars.forEach(car => {
         const title = car.name || `${car.brand || ''} ${car.model || ''}`.trim() || 'Vehicle';
         const rawType = car.category || car.type || 'Sedan';
         const cleanCategory = rawType.replace(/\s*\(\d+\s*Seats?\)/i, '').trim() || rawType;
@@ -3696,16 +3771,31 @@
       });
 
       container.innerHTML = html;
+      if (fleetPagEl) {
+        if (totalFleet <= fleetLimit) {
+          fleetPagEl.innerHTML = totalFleet > 0 ? `<div>Showing ${totalFleet} vehicle${totalFleet === 1 ? '' : 's'}</div>` : '';
+        } else {
+          fleetPagEl.innerHTML = `
+            <div>Showing ${((fleetPage - 1) * fleetLimit) + 1} to ${Math.min(fleetPage * fleetLimit, totalFleet)} of ${totalFleet} vehicles</div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-outline btn-sm" ${fleetPage === 1 ? 'disabled' : ''} onclick="changeOwnerFleetPage(${fleetPage - 1})">Prev</button>
+              <button type="button" class="btn btn-outline btn-sm" ${fleetPage === fleetTotalPages ? 'disabled' : ''} onclick="changeOwnerFleetPage(${fleetPage + 1})">Next</button>
+            </div>
+          `;
+        }
+      }
     }
 
     async function renderOwnerBookingCards() {
       if (!window.BookingsManager) return;
       const currentOwnerId = ownerState.ownerId || (window.AppState && window.AppState.user && window.AppState.user.id) || '';
       const all = await window.BookingsManager.getAll();
-      const rawBookings = currentOwnerId ? all.filter(b => {
-        const inAssign = Array.isArray(b.assignments) && b.assignments.some(a => a.ownerId === currentOwnerId);
-        return b.ownerId === currentOwnerId || inAssign;
-      }) : [];
+      const rawBookings = (window.location.protocol !== 'file:')
+        ? all.filter(b => !b.deletedAt)
+        : (currentOwnerId ? all.filter(b => {
+            const inAssign = Array.isArray(b.assignments) && b.assignments.some(a => a.ownerId === currentOwnerId || a.driverId === currentOwnerId);
+            return b.ownerId === currentOwnerId || b.driverId === currentOwnerId || inAssign;
+          }) : []);
 
       // Apply Flash-Scan Filters & Sorting
       const q = (document.getElementById('owner-book-search')?.value || '').trim().toLowerCase();
@@ -3782,15 +3872,30 @@
       const kpiPendingBadge = document.getElementById('kpi-pending-badge');
       if (kpiPendingBadge) kpiPendingBadge.textContent = `${newReqs.length} Action Needed`;
 
-      // Calculate Available Cars for KPI
-      if (window.InventoryManager) {
-        const inv = await window.InventoryManager.getAll();
-        const myCars = currentOwnerId ? inv.filter(c => c.ownerId === currentOwnerId && !c.deletedAt && c.isActive) : [];
-        const kpiCars = document.getElementById('kpi-cars-available');
-        if (kpiCars) kpiCars.textContent = `${myCars.length} Cars`;
-        const kpiMobileCars = document.getElementById('kpi-owner-mobile-cars');
-        if (kpiMobileCars) kpiMobileCars.textContent = String(myCars.length);
+      // Calculate Available Cars for KPI (including partner-owned or chauffeur-assigned active cars)
+      let myCarsCount = 0;
+      if (window.location.protocol !== 'file:') {
+        try {
+          const fRes = await fetch('/api/fleet-registry/vehicles?approvalStatus=all', {
+            credentials: 'include',
+            headers: getOwnerAuthHeaders()
+          });
+          if (fRes.ok) {
+            const fJson = await fRes.json();
+            if (Array.isArray(fJson.vehicles)) {
+              myCarsCount = fJson.vehicles.filter(c => !c.deletedAt && c.isActive !== false && c.isActive !== 0).length;
+            }
+          }
+        } catch (_) { }
       }
+      if (myCarsCount === 0 && window.InventoryManager) {
+        const inv = await window.InventoryManager.getAll();
+        myCarsCount = currentOwnerId ? inv.filter(c => c.ownerId === currentOwnerId && !c.deletedAt && c.isActive).length : 0;
+      }
+      const kpiCars = document.getElementById('kpi-cars-available');
+      if (kpiCars) kpiCars.textContent = `${myCarsCount} Cars`;
+      const kpiMobileCars = document.getElementById('kpi-owner-mobile-cars');
+      if (kpiMobileCars) kpiMobileCars.textContent = String(myCarsCount);
 
       // Helper to generate a booking card
       function makeCard(b, type) {
@@ -3820,8 +3925,11 @@
         }
 
         const carFareNum = extractOwnerCarFare(b);
+        const drvBal = Number(b.driverBalance || 0);
         const ownerFareDisplay = b.quoteStatus === 'awaiting_quote' && carFareNum === 0 ? 'Awaiting Quote' : `৳ ${carFareNum.toLocaleString()}`;
-        const ownerNetDisplay = b.quoteStatus === 'awaiting_quote' && carFareNum === 0 ? 'Pending Quote' : `৳ ${Math.round(carFareNum * 0.90).toLocaleString()} (90%)`;
+        const ownerNetDisplay = b.quoteStatus === 'awaiting_quote' && carFareNum === 0
+          ? 'Pending Quote'
+          : (drvBal > 0 ? `Collect: ৳ ${drvBal.toLocaleString()}` : `৳ ${Math.round(carFareNum * 0.90).toLocaleString()} (90%)`);
         const hasReplacement = Boolean(b.isReplacementDriver) || (Array.isArray(b.assignments) && b.assignments.some(a => a.isReplacementDriver));
         const driverBadge = b.driverName
           ? `<div><span style="color:var(--text-tertiary)">Assigned Driver:</span> <strong>${escOwnerHtml(b.driverName)}${b.driverPhone ? ' (' + escOwnerHtml(b.driverPhone) + ')' : ''}</strong>${hasReplacement ? ' <span class="status-badge pending" style="margin-left:6px;">Replacement Driver (বদলি ড্রাইভার)</span>' : ''}</div>`
@@ -3897,45 +4005,174 @@
         }
       }
 
-      // 2. New tab
-      const bNewContainer = document.getElementById('b-new');
-      if (bNewContainer) {
-        bNewContainer.innerHTML = newReqs.length === 0
-          ? `<div style="padding:32px;text-align:center;color:var(--text-tertiary)">No pending requests.</div>`
-          : newReqs.map(b => makeCard(b, 'new')).join('');
-      }
+      const renderTabList = (containerId, rows, cardType, emptyText, limitKey) => {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        if (rows.length === 0) {
+          el.innerHTML = `<div style="padding:32px;text-align:center;color:var(--text-tertiary)">${emptyText}</div>`;
+          return;
+        }
+        const cap = ownerState.bookingCardLimits[limitKey] || 12;
+        const shown = rows.slice(0, cap);
+        const rem = rows.length - shown.length;
+        const moreBtn = rem > 0
+          ? `<button type="button" class="btn btn-outline" style="width:100%;margin-top:8px;min-height:44px;border-color:rgba(212,255,0,0.35);color:var(--accent);" onclick="expandOwnerBookingCards('${limitKey}')">Show More (${rem} remaining) <i class="ph ph-caret-down"></i></button>`
+          : '';
+        el.innerHTML = shown.map(b => makeCard(b, cardType)).join('') + moreBtn;
+      };
+      renderTabList('b-new', newReqs, 'new', 'No pending requests.', 'new');
+      renderTabList('b-upcoming', upcoming, 'upcoming', 'No upcoming trips scheduled.', 'upcoming');
+      renderTabList('b-ongoing', ongoing, 'ongoing', 'No ongoing trips right now.', 'ongoing');
+      renderTabList('b-history', history, 'history', 'No completed trip history yet.', 'history');
+    }
 
-      // 3. Upcoming tab
-      const bUpcomingContainer = document.getElementById('b-upcoming');
-      if (bUpcomingContainer) {
-        bUpcomingContainer.innerHTML = upcoming.length === 0
-          ? `<div style="padding:32px;text-align:center;color:var(--text-tertiary)">No upcoming trips scheduled.</div>`
-          : upcoming.map(b => makeCard(b, 'upcoming')).join('');
+    function _syncOwnerMobileHeroFallback() {
+      const mEarn = document.getElementById('kpi-owner-mobile-earnings');
+      const dEarn = document.getElementById('kpi-net-earned') || document.getElementById('kpi-owner-home-earnings');
+      if (mEarn && dEarn && dEarn.textContent && dEarn.textContent.trim() !== '৳ 0' && mEarn.textContent.trim() === '৳ 0') {
+        mEarn.textContent = dEarn.textContent;
       }
-
-      // 4. Ongoing tab
-      const bOngoingContainer = document.getElementById('b-ongoing');
-      if (bOngoingContainer) {
-        bOngoingContainer.innerHTML = ongoing.length === 0
-          ? `<div style="padding:32px;text-align:center;color:var(--text-tertiary)">No ongoing trips right now.</div>`
-          : ongoing.map(b => makeCard(b, 'ongoing')).join('');
+      const mPend = document.getElementById('kpi-owner-mobile-pending');
+      const dPend = document.getElementById('kpi-owner-new-requests');
+      if (mPend && dPend && mPend.textContent && mPend.textContent.trim() === '0') {
+        mPend.textContent = dPend.textContent.trim();
       }
-
-      // 5. History tab
-      const bHistoryContainer = document.getElementById('b-history');
-      if (bHistoryContainer) {
-        bHistoryContainer.innerHTML = history.length === 0
-          ? `<div style="padding:32px;text-align:center;color:var(--text-tertiary)">No completed trip history yet.</div>`
-          : history.map(b => makeCard(b, 'history')).join('');
+      const mCars = document.getElementById('kpi-owner-mobile-cars');
+      const dCars = document.getElementById('kpi-cars-available');
+      if (mCars && dCars && mCars.textContent.trim() === '--') {
+        const nMatch = dCars.textContent.match(/\d+/);
+        if (nMatch) mCars.textContent = nMatch[0];
       }
     }
+    window.addEventListener('resize', _syncOwnerMobileHeroFallback);
+
+    let _ownerMapInstance = null;
+    let _ownerOverlayLayer = null;
+    let _ownerActiveVehicleId = null;
+
+    async function refreshOwnerLiveMap() {
+      const container = document.getElementById('owner-map-canvas');
+      if (!container || !window.RownaaGeo) return;
+      await window.RownaaGeo.loadMapPolicy();
+      const role = (window.AppState?.user?.role || window.rownaaSession?.role || 'owner');
+      if (!window.RownaaGeo.isMapEnabledForRole(role === 'driver' ? 'driver' : 'owner')) {
+        container.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#fbbf24;font-size:0.86rem;padding:20px;text-align:center;">Interactive map view has been disabled by administrator.</div>';
+        return;
+      }
+      const loaded = await window.RownaaGeo.ensureLeafletLoaded();
+      if (!loaded || typeof window.L === 'undefined') return;
+
+      if (!_ownerMapInstance) {
+        _ownerMapInstance = L.map('owner-map-canvas', { center: [23.7936, 90.4137], zoom: 12 });
+        window.RownaaGeo.createTileLayer(L, 'google_night', _ownerMapInstance).addTo(_ownerMapInstance);
+        _ownerOverlayLayer = L.layerGroup().addTo(_ownerMapInstance);
+      }
+      _ownerOverlayLayer.clearLayers();
+      const snap = await window.RownaaGeo.fetchLiveMapSnapshot().catch(() => ({ vehicles: [], activeBookings: [] }));
+      const bounds = [];
+
+      for (const car of (snap.vehicles || [])) {
+        if (!_ownerActiveVehicleId && car.id) _ownerActiveVehicleId = car.id;
+        if (car.lat && car.lng) {
+          const icon = window.RownaaGeo.buildCarIcon(L, car.name || 'My Car', { hasLiveGps: car.hasLiveGps });
+          L.marker([car.lat, car.lng], { icon, zIndexOffset: 450 })
+            .bindPopup(`<strong>🚗 ${escOwnerHtml(car.name || 'Fleet Vehicle')}</strong><br>Zone: ${escOwnerHtml(car.zone || 'Dhaka')}`)
+            .addTo(_ownerOverlayLayer);
+          bounds.push([car.lat, car.lng]);
+        }
+      }
+
+      for (const b of (snap.activeBookings || [])) {
+        if (!_ownerActiveVehicleId && b.vehicleId) _ownerActiveVehicleId = b.vehicleId;
+        const hasDrop = !b.isAsDirected && b.dropoffLat && b.dropoffLng;
+        const sameSpot = hasDrop && b.pickupLat && b.pickupLng &&
+          (Math.abs(Number(b.pickupLat) - Number(b.dropoffLat)) < 0.0012 && Math.abs(Number(b.pickupLng) - Number(b.dropoffLng)) < 0.0012);
+        if (b.pickupLat && b.pickupLng) {
+          L.marker([b.pickupLat, b.pickupLng], {
+            icon: window.RownaaGeo.buildPinIcon(L, 'A', b.pickupLocation || 'Pickup', { side: sameSpot ? 'left' : '', compact: (snap.activeBookings || []).length > 1 }),
+            zIndexOffset: 700
+          })
+            .bindPopup(`<strong>Pickup (A): ${escOwnerHtml(b.pickupLocation || '')}</strong>${b.customerPhone ? '<br>Rider: ' + escOwnerHtml(b.customerPhone) : ''}`)
+            .addTo(_ownerOverlayLayer);
+          bounds.push([b.pickupLat, b.pickupLng]);
+        }
+        if (hasDrop) {
+          L.marker([b.dropoffLat, b.dropoffLng], {
+            icon: window.RownaaGeo.buildPinIcon(L, 'B', b.dropoffLocation || 'Dropoff', { side: sameSpot ? 'right' : '', compact: (snap.activeBookings || []).length > 1 }),
+            zIndexOffset: 650
+          })
+            .bindPopup(`<strong>Destination (B): ${escOwnerHtml(b.dropoffLocation || '')}</strong>`)
+            .addTo(_ownerOverlayLayer);
+          bounds.push([b.dropoffLat, b.dropoffLng]);
+        }
+        if (b.pickupLat && b.pickupLng && hasDrop && !sameSpot) {
+          const rt = await window.RownaaGeo.computeRoute(b.pickupLat, b.pickupLng, b.dropoffLat, b.dropoffLng, b.pickupLocation, b.dropoffLocation).catch(() => null);
+          const pts = (rt && Array.isArray(rt.polyline) && rt.polyline.length >= 2) ? rt.polyline : [[b.pickupLat, b.pickupLng], [b.dropoffLat, b.dropoffLng]];
+          L.polyline(pts, { color: '#09090b', weight: 6, opacity: 0.55 }).addTo(_ownerOverlayLayer);
+          L.polyline(pts, { color: '#ccff00', weight: 4, opacity: 0.95 }).addTo(_ownerOverlayLayer);
+        }
+      }
+
+      setTimeout(() => {
+        if (!_ownerMapInstance) return;
+        _ownerMapInstance.invalidateSize();
+        if (bounds.length > 0) _ownerMapInstance.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
+      }, 150);
+    }
+
+    async function broadcastOwnerGpsPing(manual) {
+      const statusEl = document.getElementById('owner-gps-status');
+      if (!navigator.geolocation) {
+        if (manual && statusEl) statusEl.textContent = 'Browser geolocation unavailable.';
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const rev = window.RownaaGeo ? await window.RownaaGeo.reverse(lat, lng) : null;
+        if (statusEl) statusEl.textContent = `Live GPS: ${rev?.name || `${lat.toFixed(4)}, ${lng.toFixed(4)}`} (${new Date().toLocaleTimeString()})`;
+
+        if (!_ownerActiveVehicleId && window.location.protocol !== 'file:') {
+          try {
+            const vRes = await fetch('/api/fleet-registry/vehicles?approvalStatus=all', { credentials: 'include', headers: getOwnerAuthHeaders() });
+            if (vRes.ok) {
+              const vJson = await vRes.json();
+              const activeVeh = (vJson.vehicles || []).find(v => !v.deletedAt && v.isActive !== false);
+              if (activeVeh) _ownerActiveVehicleId = activeVeh.id;
+            }
+          } catch (_) { }
+        }
+        if (_ownerActiveVehicleId) {
+          await fetch('/api/dispatch/telemetry/ping', {
+            method: 'POST',
+            headers: getOwnerAuthHeaders(),
+            credentials: 'include',
+            body: JSON.stringify({ vehicleId: _ownerActiveVehicleId, lat, lng, speed: pos.coords.speed || 0, heading: pos.coords.heading || 0 })
+          }).catch(() => { });
+        }
+        refreshOwnerLiveMap();
+      }, () => {
+        if (manual && statusEl) statusEl.textContent = 'Location permission denied or unavailable.';
+      }, { enableHighAccuracy: true, timeout: 6000 });
+    }
+    window.refreshOwnerLiveMap = refreshOwnerLiveMap;
+    window.broadcastOwnerGpsPing = broadcastOwnerGpsPing;
 
     document.addEventListener('DOMContentLoaded', async () => {
       await initializeOwnerState();
       await renderOwnerBookings();
       await renderOwnerBookingCards();
       await renderOwnerFleet();
+      _syncOwnerMobileHeroFallback();
+      refreshOwnerLiveMap();
       if (window.renderNotifications && ownerState.ownerId) window.renderNotifications(ownerState.ownerId, 'notif-list', 'notif-badge');
+    });
+    ['bookingUpdated', 'driverSwapped', 'driverUpdated'].forEach((evtName) => {
+      window.addEventListener(evtName, () => {
+        renderOwnerBookings();
+        renderOwnerBookingCards();
+        refreshOwnerLiveMap();
+      });
     });
 
     // Auto-injected to fix Vite module scoping

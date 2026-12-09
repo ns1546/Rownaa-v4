@@ -2,6 +2,7 @@ const { randomUUID } = require('crypto');
 const nodemailer = require('nodemailer');
 const db = require('../config/db');
 const env = require('../config/env');
+const { renderEmailTemplate, getDefaultEmailTemplates } = require('../modules/email/emailTemplates.renderer');
 
 function escapeHtml(str) {
     return String(str || '').replace(/[&<>'"]/g, t => ({
@@ -9,20 +10,41 @@ function escapeHtml(str) {
     }[t] || t));
 }
 
+function redactOtpDigits(text) {
+    return String(text || '').replace(/\b\d{6}\b/g, '******');
+}
+
 class EmailService {
     constructor() {
+        this._transporter = null;
+        this._runtimeSmtp = null;
+    }
+
+    configureRuntimeTransport(smtpCfg = null) {
+        if (!smtpCfg || !smtpCfg.host || !smtpCfg.user || !smtpCfg.pass) {
+            this._runtimeSmtp = null;
+            this._transporter = null;
+            return;
+        }
+        this._runtimeSmtp = {
+            host: String(smtpCfg.host).trim(),
+            port: parseInt(smtpCfg.port || '587', 10) || 587,
+            secure: Boolean(smtpCfg.secure),
+            user: String(smtpCfg.user).trim(),
+            pass: String(smtpCfg.pass)
+        };
         this._transporter = null;
     }
 
     isConfigured() {
-        const cfg = env.EMAIL;
-        return Boolean(cfg.host && cfg.user && cfg.pass);
+        const active = this._runtimeSmtp || env.EMAIL;
+        return Boolean(active.host && active.user && active.pass);
     }
 
     _getTransporter() {
         if (!this.isConfigured()) return null;
         if (this._transporter) return this._transporter;
-        const cfg = env.EMAIL;
+        const cfg = this._runtimeSmtp || env.EMAIL;
         this._transporter = nodemailer.createTransport({
             host: cfg.host,
             port: cfg.port || 587,
@@ -35,12 +57,55 @@ class EmailService {
         return this._transporter;
     }
 
-    async _logEmail(recipient, subject, purpose, status, errorMessage = null) {
+    async verifyConnection(overrides = null) {
+        const base = this._runtimeSmtp || env.EMAIL || {};
+        const host = overrides && overrides.smtpHost ? String(overrides.smtpHost).trim() : base.host;
+        const port = overrides && overrides.smtpPort ? (parseInt(overrides.smtpPort, 10) || 587) : (base.port || 587);
+        const secure = overrides && overrides.smtpSecure !== undefined ? Boolean(overrides.smtpSecure) : Boolean(base.secure);
+        const user = overrides && overrides.smtpUser ? String(overrides.smtpUser).trim() : base.user;
+        const pass = overrides && overrides.smtpPass ? String(overrides.smtpPass) : base.pass;
+        if (!host || !user || !pass) {
+            return {
+                ok: false,
+                smtpConfigured: false,
+                message: 'SMTP Host, Username, and SMTP Auth Code / Password are required to verify connection.'
+            };
+        }
         try {
-            const redactedSubject = String(subject || '').replace(/\b\d{4,8}\b/g, '******');
+            const probe = nodemailer.createTransport({
+                host,
+                port,
+                secure,
+                connectionTimeout: 8000,
+                greetingTimeout: 8000,
+                auth: { user, pass }
+            });
+            await probe.verify();
+            return {
+                ok: true,
+                smtpConfigured: true,
+                host,
+                port,
+                message: `Verified SMTP connection cleanly to ${host}:${port}`
+            };
+        } catch (err) {
+            return {
+                ok: false,
+                smtpConfigured: true,
+                host,
+                port,
+                message: `SMTP verification failed (${host}:${port}): ${err.message}`
+            };
+        }
+    }
+
+    async _logEmail(recipient, subject, purpose, status, { errorMessage = null, templateId = null, userId = null, htmlPreview = null } = {}) {
+        try {
+            const redactedSubject = redactOtpDigits(subject);
+            const safePreview = htmlPreview ? redactOtpDigits(String(htmlPreview).slice(0, 60000)) : null;
             await db.execute(
-                `INSERT INTO email_logs (id, recipient, subject, purpose, status, errorMessage, createdAt)
-                 VALUES (?, ?, ?, ?, ?, ?, ?)`,
+                `INSERT INTO email_logs (id, recipient, subject, purpose, status, errorMessage, templateId, userId, htmlPreview, createdAt)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [
                     `eml-${randomUUID().slice(0, 10)}`,
                     recipient,
@@ -48,6 +113,9 @@ class EmailService {
                     purpose,
                     status,
                     errorMessage,
+                    templateId,
+                    userId,
+                    safePreview,
                     new Date().toISOString()
                 ]
             );
@@ -58,33 +126,47 @@ class EmailService {
         }
     }
 
-    async sendMail({ to, subject, html, text, purpose = 'general' }) {
+    async sendMail({ to, subject, html, text, from = null, purpose = 'general', templateId = null, userId = null }) {
         const recipient = String(to || '').trim();
         if (!recipient || !recipient.includes('@')) {
             return { sent: false, reason: 'invalid_recipient' };
         }
 
+        const mailFrom = from || env.EMAIL.from;
         const transporter = this._getTransporter();
         if (!transporter) {
-            await this._logEmail(recipient, subject, purpose, 'Logged (SMTP Unconfigured)');
+            await this._logEmail(recipient, subject, purpose, 'Logged (SMTP Unconfigured)', {
+                templateId,
+                userId,
+                htmlPreview: html
+            });
             if (env.NODE_ENV === 'development') {
-                console.log(`[EmailService][DEV LOG] To: ${recipient} | Subject: ${subject}\n${text || ''}`);
+                console.log(`[EmailService][DEV LOG] To: ${recipient} | Purpose: ${purpose} | Subject: ${subject}`);
             }
             return { sent: false, smtpConfigured: false, reason: 'smtp_not_configured' };
         }
 
         try {
             await transporter.sendMail({
-                from: env.EMAIL.from,
+                from: mailFrom,
                 to: recipient,
                 subject,
                 text,
                 html
             });
-            await this._logEmail(recipient, subject, purpose, 'Delivered');
+            await this._logEmail(recipient, subject, purpose, 'Delivered', {
+                templateId,
+                userId,
+                htmlPreview: html
+            });
             return { sent: true, smtpConfigured: true };
         } catch (err) {
-            await this._logEmail(recipient, subject, purpose, 'Failed', err.message);
+            await this._logEmail(recipient, subject, purpose, 'Failed', {
+                errorMessage: err.message,
+                templateId,
+                userId,
+                htmlPreview: html
+            });
             if (env.NODE_ENV !== 'test') {
                 console.error('[EmailService] SMTP delivery error:', err.message);
             }
@@ -92,42 +174,53 @@ class EmailService {
         }
     }
 
-    async sendVerificationCode({ email, name, code }) {
-        const safeName = escapeHtml(name || 'Customer');
-        const safeCode = escapeHtml(code);
-        const subject = 'Rownaa Account Verification Code';
-        const text = `Hello ${name || 'Customer'},\n\nYour Rownaa account verification code is: ${code}\nThis code expires in 15 minutes.\n\nIf you did not create a Rownaa account, please ignore this email.\n\n— Rownaa Official Team`;
-        const html = `
-            <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#111315;color:#f5f5f7;border-radius:12px;">
-                <h2 style="margin:0 0 12px;color:#d4ff00;">Rownaa Mobility</h2>
-                <p style="margin:0 0 16px;color:#d4d4d8;">Hello ${safeName},</p>
-                <p style="margin:0 0 16px;color:#d4d4d8;">Use the 6-digit verification code below to verify your Rownaa account:</p>
-                <div style="font-size:32px;font-weight:800;letter-spacing:8px;text-align:center;padding:18px;background:#1c1f24;border:1px solid #2e333b;border-radius:10px;color:#ffffff;margin-bottom:18px;">
-                    ${safeCode}
-                </div>
-                <p style="margin:0;font-size:13px;color:#9ca3af;">This verification code expires in 15 minutes. Never share this code with anyone.</p>
-            </div>
-        `;
-        return await this.sendMail({ to: email, subject, html, text, purpose: 'email_verification' });
+    async sendVerificationCode({ email, name, code, userId = null }) {
+        const fallbackTpl = getDefaultEmailTemplates().find(t => t.id === 'login_otp') || {
+            id: 'login_otp',
+            designStyle: 'security_vault',
+            subject: '{{code}} is your Rownaa Verification Code',
+            badgeText: 'ACCOUNT VERIFICATION',
+            headline: 'VERIFY YOUR ACCOUNT',
+            subheadline: 'Hello {{firstName}}, confirm your Rownaa Mobility email address.',
+            bodyText: 'Use the 6-digit verification code below within 15 minutes to activate your account.',
+            ctaText: 'OPEN ROWNAA',
+            ctaUrl: '{{appUrl}}/login-sliding.html',
+            accentColor: '#d4ff00',
+            customBlocksJson: '{}'
+        };
+        const rendered = renderEmailTemplate(fallbackTpl, {
+            name: name || 'Customer',
+            email,
+            code
+        });
+        return await this.sendMail({
+            to: email,
+            subject: rendered.subject,
+            html: rendered.html,
+            text: rendered.text,
+            purpose: 'email_verification',
+            templateId: 'login_otp',
+            userId
+        });
     }
 
-    async sendPasswordResetCode({ email, name, code }) {
-        const safeName = escapeHtml(name || 'Customer');
-        const safeCode = escapeHtml(code);
-        const subject = 'Rownaa Password Reset Code';
-        const text = `Hello ${name || 'Customer'},\n\nWe received a request to reset your Rownaa password.\nYour 6-digit password reset code is: ${code}\nThis code expires in 15 minutes.\n\nIf you did not request a password reset, you can safely ignore this message.\n\n— Rownaa Official Security Team`;
-        const html = `
-            <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#111315;color:#f5f5f7;border-radius:12px;">
-                <h2 style="margin:0 0 12px;color:#d4ff00;">Rownaa Password Reset</h2>
-                <p style="margin:0 0 16px;color:#d4d4d8;">Hello ${safeName},</p>
-                <p style="margin:0 0 16px;color:#d4d4d8;">Enter the 6-digit code below to set a new password for your Rownaa account:</p>
-                <div style="font-size:32px;font-weight:800;letter-spacing:8px;text-align:center;padding:18px;background:#1c1f24;border:1px solid #2e333b;border-radius:10px;color:#ffffff;margin-bottom:18px;">
-                    ${safeCode}
-                </div>
-                <p style="margin:0;font-size:13px;color:#9ca3af;">This code is valid for 15 minutes. If you did not request a reset, ignore this email.</p>
-            </div>
-        `;
-        return await this.sendMail({ to: email, subject, html, text, purpose: 'password_reset' });
+    async sendPasswordResetCode({ email, name, code, userId = null }) {
+        const dbTpl = await db.queryOne("SELECT * FROM email_templates WHERE id = 'password_reset'").catch(() => null);
+        const tpl = dbTpl || getDefaultEmailTemplates().find(t => t.id === 'password_reset');
+        const rendered = renderEmailTemplate(tpl, {
+            name: name || 'Customer',
+            email,
+            code
+        });
+        return await this.sendMail({
+            to: email,
+            subject: rendered.subject,
+            html: rendered.html,
+            text: rendered.text,
+            purpose: 'password_reset',
+            templateId: 'password_reset',
+            userId
+        });
     }
 }
 

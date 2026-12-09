@@ -698,8 +698,10 @@
       .wf-field input,
       .wf-field select,
       .wf-field textarea {
-        font-size: 16px !important;
+        font-size: 15px !important;
         min-height: 46px;
+        min-width: 0;
+        color-scheme: dark;
       }
 
       .upload-file-btn,
@@ -717,13 +719,8 @@
       }
 
       .w-actions {
-        position: sticky;
-        bottom: 0;
-        z-index: 40;
-        background: rgba(22, 22, 26, 0.96);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        padding: 12px 0 calc(10px + env(safe-area-inset-bottom));
+        position: static;
+        padding: 14px 0 4px;
         margin-top: 1.25rem;
         border-top: 1px solid rgba(255, 255, 255, 0.08);
       }
@@ -791,6 +788,7 @@
       }
     }
   </style>
+  <link rel="icon" type="image/png" href="assets/rownaa-logo.png" />
 </head>
 
 <body>

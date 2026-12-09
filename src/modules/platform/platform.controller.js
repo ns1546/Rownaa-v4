@@ -154,6 +154,35 @@ class PlatformController {
             res.json({ success: true, ...result });
         } catch (err) { next(err); }
     }
+
+    async listCustomerPosters(req, res, next) {
+        try {
+            const includeInactive = req.query.includeInactive === '1' && req.user?.role === 'admin';
+            const posters = await platformService.listCustomerPosters({ includeInactive });
+            res.json({ success: true, count: posters.length, posters });
+        } catch (err) { next(err); }
+    }
+
+    async createCustomerPoster(req, res, next) {
+        try {
+            const poster = await platformService.createCustomerPoster(req.body || {}, req.user);
+            res.status(201).json({ success: true, poster });
+        } catch (err) { next(err); }
+    }
+
+    async updateCustomerPoster(req, res, next) {
+        try {
+            const poster = await platformService.updateCustomerPoster(req.params.id, req.body || {}, req.user);
+            res.json({ success: true, poster });
+        } catch (err) { next(err); }
+    }
+
+    async deleteCustomerPoster(req, res, next) {
+        try {
+            const result = await platformService.deleteCustomerPoster(req.params.id, req.user);
+            res.json({ success: true, ...result });
+        } catch (err) { next(err); }
+    }
 }
 
 module.exports = new PlatformController();

@@ -30,7 +30,9 @@ const RESTORABLE_TABLES = [
     'otp_codes',
     'email_logs',
     'vouchers',
-    'voucher_redemptions'
+    'voucher_redemptions',
+    'customer_journey_sessions',
+    'customer_journey_events'
 ];
 
 class BackupManager {

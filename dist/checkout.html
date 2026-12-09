@@ -19,12 +19,16 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/customer-tracker.js" defer></script>
+  <script src="js/ads-tracker.js?v=1" defer></script>
+  <script src="js/location-engine.js"></script>
   <script src="js/mobile-ux.js?v=2" defer></script>
 
-  <style>:root{--bg-base:#050505;--bg-panel:#0d0d0d;--bg-elevated:#141414;--bg-surface:#18181b;--text-primary:#f5f5f7;--text-secondary:#a1a1aa;--text-tertiary:#71717a;--accent:#d4ff00;--accent-hover:#b5d900;--accent-muted:#d4ff001f;--accent-glow:#d4ff0038;--border-subtle:#ffffff14;--border-strong:#ffffff26;--border-accent:#d4ff0066;--success:#30d158;--font-display:"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;--font-ui:"Inter", -apple-system, BlinkMacSystemFont, sans-serif;--border-rad:16px;--ease:cubic-bezier(.16, 1, .3, 1)}*{box-sizing:border-box;margin:0;padding:0}body{background-color:var(--bg-base);color:var(--text-primary);font-family:var(--font-ui);background-image:radial-gradient(circle at 85% 10%,#d4ff000a 0%,#0000 40%),radial-gradient(circle at 15% 60%,#ffffff05 0%,#0000 50%);background-attachment:fixed;min-height:100vh;line-height:1.5}a{color:inherit;text-decoration:none}button{cursor:pointer;color:inherit;background:0 0;border:none;font-family:inherit}input,select,textarea{color:inherit;font-family:inherit}.checkout-nav{-webkit-backdrop-filter:blur(16px);z-index:1000;border-bottom:1px solid var(--border-subtle);background:#060606e0;justify-content:space-between;align-items:center;width:100%;height:76px;padding:0 40px;display:flex;position:sticky;top:0}.brand-group{align-items:center;gap:12px;display:flex}.brand-logo{font-family:var(--font-display);letter-spacing:-.04em;color:var(--text-primary);font-size:1.4rem;font-weight:800}.brand-logo sup{color:var(--accent);font-size:.55em;top:-.8em}.brand-badge{background:var(--bg-elevated);border:1px solid var(--border-subtle);color:var(--text-secondary);letter-spacing:.04em;text-transform:uppercase;border-radius:100px;padding:3px 10px;font-size:.72rem;font-weight:600}.step-tracker{align-items:center;gap:24px;display:flex}.step-item{color:var(--text-tertiary);letter-spacing:.02em;align-items:center;gap:8px;font-size:.82rem;font-weight:600;display:flex}.step-item.completed{color:var(--text-secondary)}.step-item.completed .step-dot{color:var(--accent);border-color:var(--accent);background:#d4ff0033}.step-item.active{color:var(--text-primary)}.step-item.active .step-dot{background:var(--accent);color:#000;border-color:var(--accent);box-shadow:0 0 12px var(--accent-glow)}.step-dot{border:1px solid var(--border-strong);width:22px;height:22px;transition:all .2s var(--ease);border-radius:50%;justify-content:center;align-items:center;font-size:.72rem;font-weight:700;display:flex}.step-arrow{color:var(--text-tertiary);font-size:.75rem}.nav-actions{align-items:center;gap:16px;display:flex}.btn-nav-back{color:var(--text-secondary);border:1px solid var(--border-subtle);background:var(--bg-elevated);border-radius:8px;align-items:center;gap:8px;padding:8px 16px;font-size:.85rem;font-weight:600;transition:all .2s;display:inline-flex}.btn-nav-back:hover{color:var(--text-primary);border-color:var(--border-strong);background:var(--bg-surface)}.checkout-wrap{grid-template-columns:1.35fr 1fr;align-items:start;gap:32px;max-width:1240px;margin:36px auto 80px;padding:0 24px;display:grid}.form-column{flex-direction:column;gap:24px;display:flex}.vehicle-hero-card{border:1px solid var(--border-strong);border-radius:var(--border-rad);background:linear-gradient(135deg,#141414e6 0%,#0d0d0df2 100%);position:relative;overflow:hidden;box-shadow:0 12px 36px #0006}.vehicle-hero-card:after{content:"";background:linear-gradient(90deg, transparent, var(--accent), transparent);height:2px;position:absolute;top:0;left:0;right:0}.vh-top-grid{grid-template-columns:200px 1fr;align-items:center;gap:24px;padding:24px;display:grid}.vh-img-wrap{background:var(--bg-base);border:1px solid var(--border-subtle);border-radius:10px;width:100%;height:130px;position:relative;overflow:hidden}.vh-img{object-fit:cover;width:100%;height:100%;transition:transform .4s var(--ease)}.vehicle-hero-card:hover .vh-img{transform:scale(1.05)}.vh-details{flex-direction:column;gap:8px;display:flex}.vh-badge-row{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.badge-class{color:var(--accent);letter-spacing:.05em;text-transform:uppercase;background:#d4ff001f;border:1px solid #d4ff004d;border-radius:6px;padding:4px 10px;font-size:.72rem;font-weight:700}.badge-verified{color:var(--text-secondary);align-items:center;gap:4px;font-size:.75rem;font-weight:500;display:inline-flex}.badge-verified i{color:var(--success)}.vh-title{font-family:var(--font-display);letter-spacing:-.02em;color:var(--text-primary);font-size:1.6rem;font-weight:800}.vh-specs{flex-wrap:wrap;gap:16px;margin-top:4px;display:flex}.spec-item{color:var(--text-secondary);align-items:center;gap:6px;font-size:.8rem;display:flex}.spec-item i{color:var(--accent);font-size:.95rem}.vh-actions-bar{border-top:1px solid var(--border-subtle);background:#0000004d;justify-content:space-between;align-items:center;padding:14px 24px;display:flex}.vh-status-note{color:var(--text-secondary);align-items:center;gap:6px;font-size:.78rem;display:flex}.vh-status-note .pulse-dot{background:var(--success);width:7px;height:7px;box-shadow:0 0 8px var(--success);border-radius:50%}.btn-change-fleet{color:var(--accent);align-items:center;gap:6px;font-size:.8rem;font-weight:600;transition:color .2s;display:inline-flex}.btn-change-fleet:hover{color:#fff;text-decoration:underline}.section-panel{background:var(--bg-panel);border:1px solid var(--border-strong);border-radius:var(--border-rad);padding:30px;box-shadow:0 8px 24px #0000004d}.panel-header{border-bottom:1px solid var(--border-subtle);align-items:center;gap:12px;margin-bottom:24px;padding-bottom:16px;display:flex}.panel-icon-badge{border:1px solid var(--border-subtle);width:36px;height:36px;color:var(--accent);background:#ffffff0d;border-radius:8px;justify-content:center;align-items:center;font-size:1.15rem;display:flex}.panel-title{font-family:var(--font-display);color:var(--text-primary);font-size:1.25rem;font-weight:700}.panel-subtitle{color:var(--text-tertiary);margin-top:2px;font-size:.8rem}.form-grid{grid-template-columns:1fr 1fr;gap:18px;display:grid}.f-group{margin-bottom:18px}.f-label{color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;font-size:.78rem;font-weight:600;display:block}.input-box{align-items:center;display:flex;position:relative}.input-icon{color:var(--text-tertiary);pointer-events:none;font-size:1.1rem;transition:color .2s;position:absolute;left:14px}.f-input{background:var(--bg-base);border:1px solid var(--border-strong);width:100%;color:var(--text-primary);transition:all .2s var(--ease);border-radius:10px;outline:none;padding:13px 16px 13px 42px;font-size:.95rem}.f-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);background:#0a0a0af2}.input-box:focus-within .input-icon{color:var(--accent)}select.f-input{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-position:right 14px center;background-repeat:no-repeat;background-size:16px;padding-right:40px}.sticky-summary{flex-direction:column;gap:20px;display:flex;position:sticky;top:100px}.summary-card{background:linear-gradient(#16161cd9 0%,#0d0d10fa 100%);border:1px solid #ffffff1a;border-radius:20px;padding:28px;position:relative;box-shadow:0 20px 50px #0009,inset 0 1px #ffffff1a}.sc-header{border-bottom:1px solid var(--border-subtle);justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:16px;display:flex}.sc-title{font-family:var(--font-display);color:var(--text-primary);font-size:1.25rem;font-weight:700}.ssl-chip{color:var(--success);background:#30d1581a;border:1px solid #30d15840;border-radius:6px;align-items:center;gap:5px;padding:3px 8px;font-size:.72rem;font-weight:600;display:inline-flex}.fare-breakdown{flex-direction:column;gap:12px;margin-bottom:20px;display:flex}.sc-row{color:var(--text-secondary);justify-content:space-between;align-items:center;font-size:.9rem;display:flex}.sc-row strong{color:var(--text-primary);font-weight:600}.sc-row.discount-row{color:var(--accent);background:#d4ff0014;border:1px dashed #d4ff004d;border-radius:8px;padding:8px 12px}.promo-container{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:10px;margin-bottom:20px;padding:12px}.promo-input-wrap{align-items:stretch;gap:8px;width:100%;display:flex}.promo-input{background:var(--bg-base);border:1px solid var(--border-strong);width:0;min-width:0;color:var(--text-primary);text-transform:uppercase;letter-spacing:.05em;border-radius:8px;outline:none;flex:1;padding:10px 12px;font-size:.88rem;font-weight:600;transition:border-color .2s}.promo-input:focus{border-color:var(--accent)}.btn-apply-promo{white-space:nowrap;background:var(--text-primary);color:#000;border-radius:8px;flex:none;min-height:42px;padding:0 16px;font-size:.85rem;font-weight:700;transition:background .2s,transform .1s}.btn-apply-promo:hover{background:var(--accent);transform:translateY(-1px)}.mfs-channel-pills{flex-wrap:wrap;gap:8px;margin-bottom:10px;display:flex}.mfs-pill-btn{border:1px solid var(--border-strong);color:var(--text-secondary);cursor:pointer;background:#ffffff0a;border-radius:10px;flex:110px;justify-content:center;align-items:center;gap:6px;padding:9px 12px;font-size:.82rem;font-weight:700;transition:all .18s;display:flex}.mfs-pill-btn.active{border-color:var(--accent);color:#fff;background:#d4ff0024;box-shadow:0 0 0 1px #d4ff004d}.mfs-account-card{background:linear-gradient(135deg,#ffffff0d,#d4ff000d);border:1px solid #d4ff0047;border-radius:12px;margin-bottom:12px;padding:12px 14px}.mfs-num-row{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;display:flex}.mfs-num-val{letter-spacing:.04em;color:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.05rem;font-weight:800}.btn-copy-num{background:var(--accent);color:#000;cursor:pointer;border:none;border-radius:999px;align-items:center;gap:5px;padding:5px 11px;font-size:.74rem;font-weight:800;display:inline-flex}.promo-pills-row{flex-wrap:wrap;gap:8px;margin-top:10px;display:flex}.quick-promo{cursor:pointer;color:var(--text-secondary);border:1px solid var(--border-subtle);background:#ffffff0a;border-radius:4px;align-items:center;gap:4px;padding:3px 8px;font-size:.72rem;transition:all .2s;display:inline-flex}.quick-promo:hover{color:var(--accent);border-color:var(--accent);background:#d4ff0014}.payment-methods{margin-bottom:22px}.pm-label{color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;font-size:.78rem;font-weight:600;display:block}.pm-options{flex-direction:column;gap:8px;display:flex}.pm-option{cursor:pointer;background:var(--bg-base);border:1px solid var(--border-strong);border-radius:10px;justify-content:space-between;align-items:center;padding:12px 14px;transition:all .2s;display:flex}.pm-option.selected{border-color:var(--accent);background:#d4ff000a}.pm-left{align-items:center;gap:12px;display:flex}.pm-icon{color:var(--accent);font-size:1.25rem}.pm-title{color:var(--text-primary);font-size:.88rem;font-weight:600}.pm-sub{color:var(--text-tertiary);font-size:.72rem}.pm-radio{border:2px solid var(--border-strong);border-radius:50%;width:16px;height:16px;position:relative}.pm-option.selected .pm-radio{border-color:var(--accent);background:var(--accent)}.sc-total-box{border-top:1px solid var(--border-subtle);margin-top:12px;padding-top:18px}.sc-total-row{justify-content:space-between;align-items:baseline;margin-bottom:6px;display:flex}.total-label{font-family:var(--font-display);color:var(--text-primary);font-size:1.1rem;font-weight:700}.total-amount{font-family:var(--font-display);color:var(--accent);letter-spacing:-.03em;font-variant-numeric:tabular-nums;font-size:2rem;font-weight:800}.total-note{color:var(--text-tertiary);text-align:right;font-size:.72rem}.btn-checkout{background:var(--accent);color:#000;width:100%;font-family:var(--font-display);letter-spacing:.02em;cursor:pointer;border:1px solid #d4ff0080;border-radius:9999px;justify-content:center;align-items:center;gap:12px;margin-top:22px;padding:16px 28px;font-size:1rem;font-weight:800;transition:all .25s cubic-bezier(.16,1,.3,1);display:flex;box-shadow:0 6px 24px #d4ff0047}.btn-checkout:hover{background:#e2ff33;transform:translateY(-2px);box-shadow:0 12px 32px #d4ff006b}.btn-checkout:active{transform:scale(.98)}.btn-checkout .btn-arrow-bubble{background:#0000001f;border-radius:50%;justify-content:center;align-items:center;width:28px;height:28px;font-size:.9rem;transition:transform .2s;display:inline-flex}.btn-checkout:hover .btn-arrow-bubble{transform:translate(3px)}.trust-footer{border-top:1px solid var(--border-subtle);flex-direction:column;gap:10px;margin-top:20px;padding-top:18px;display:flex}.trust-item{color:var(--text-secondary);align-items:center;gap:8px;font-size:.75rem;display:flex}.trust-item i{color:var(--accent);font-size:.95rem}.success-overlay{-webkit-backdrop-filter:blur(20px);z-index:9999;background:#030303e0;justify-content:center;align-items:center;padding:24px;display:none;position:fixed;inset:0}.success-overlay.active{animation:modalFadeIn .3s var(--ease) forwards;display:flex}@keyframes modalFadeIn{0%{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}.confirmation-modal{border:1px solid var(--border-accent);text-align:center;background:#0d0d0d;border-radius:20px;width:100%;max-width:580px;padding:36px;position:relative;box-shadow:0 25px 70px #000c,0 0 50px #d4ff001f}.conf-status-icon{border:2px solid var(--accent);width:68px;height:68px;color:var(--accent);box-shadow:0 0 25px var(--accent-glow);background:#d4ff001f;border-radius:50%;justify-content:center;align-items:center;margin:0 auto 20px;font-size:2.2rem;display:flex}.conf-heading{font-family:var(--font-display);color:var(--text-primary);letter-spacing:-.02em;margin-bottom:8px;font-size:1.8rem;font-weight:800}.conf-desc{color:var(--text-secondary);max-width:440px;margin:0 auto 24px;font-size:.88rem}.conf-ticket{background:var(--bg-elevated);border:1px solid var(--border-strong);text-align:left;border-radius:12px;margin-bottom:24px;padding:20px}.ticket-header-row{border-bottom:1px solid var(--border-subtle);justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:12px;display:flex}.ticket-code{font-family:var(--font-display);color:var(--accent);letter-spacing:.05em;font-size:.85rem;font-weight:700}.ticket-badge{color:var(--success);text-transform:uppercase;letter-spacing:.04em;background:#30d15826;border-radius:4px;padding:3px 8px;font-size:.7rem;font-weight:700}.ticket-grid{grid-template-columns:1fr 1fr;gap:12px;font-size:.82rem;display:grid}.tg-item{flex-direction:column;gap:3px;display:flex}.tg-label{text-transform:uppercase;color:var(--text-tertiary);font-size:.7rem;font-weight:600}.tg-val{color:var(--text-primary);font-weight:600}.conf-actions{flex-direction:column;gap:10px;display:flex}.btn-conf-primary{background:var(--accent);color:#000;width:100%;font-family:var(--font-display);border-radius:8px;justify-content:center;align-items:center;gap:8px;padding:14px 20px;font-size:.95rem;font-weight:700;transition:all .2s;display:flex}.btn-conf-primary:hover{background:var(--accent-hover);transform:translateY(-1px)}.btn-conf-secondary{background:var(--bg-surface);width:100%;color:var(--text-primary);border:1px solid var(--border-strong);border-radius:8px;justify-content:center;align-items:center;gap:8px;padding:12px 20px;font-size:.9rem;font-weight:600;transition:all .2s;display:flex}.btn-conf-secondary:hover{background:var(--bg-elevated);border-color:var(--text-primary)}.conf-timer-note{color:var(--text-tertiary);margin-top:10px;font-size:.75rem}.rider-folded-card{transition:all .25s var(--ease);background:linear-gradient(135deg,#191919f2 0%,#0e0e0efa 100%);border:1px solid #d4ff0040;border-radius:12px;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px;padding:16px 20px;display:flex;box-shadow:0 4px 16px #0000004d}.rider-folded-card:hover{border-color:var(--accent);box-shadow:0 6px 20px #d4ff001a}.rfc-left{align-items:center;gap:14px;min-width:0;display:flex}.rfc-avatar{border:1.5px solid var(--accent);width:44px;height:44px;color:var(--accent);background:#d4ff001f;border-radius:50%;flex-shrink:0;justify-content:center;align-items:center;font-size:1.1rem;font-weight:800;display:flex}.rfc-details{flex-direction:column;gap:3px;min-width:0;display:flex}.rfc-name-row{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.rfc-name{color:var(--text-primary);font-size:1rem;font-weight:700}.rfc-badge{color:var(--success);background:#30d1581f;border:1px solid #30d15840;border-radius:100px;align-items:center;gap:4px;padding:2px 8px;font-size:.7rem;font-weight:600;display:inline-flex}.rfc-contact{color:var(--text-secondary);flex-wrap:wrap;gap:14px;font-size:.82rem;display:flex}.rfc-contact span{align-items:center;gap:5px;display:inline-flex}.btn-edit-profile{border:1px solid var(--border-strong);color:var(--text-primary);cursor:pointer;background:#ffffff0d;border-radius:8px;flex-shrink:0;align-items:center;gap:6px;padding:8px 14px;font-size:.82rem;font-weight:600;transition:all .2s;display:inline-flex}.btn-edit-profile:hover{background:var(--accent);color:#000;border-color:var(--accent)}.rider-form-fields{transition:all .3s var(--ease)}.rider-form-fields.collapsed{display:none}.field-header-actions{justify-content:space-between;align-items:center;margin-bottom:6px;display:flex}.btn-header-action{color:var(--text-secondary);cursor:pointer;background:#ffffff0f;border:1px solid #ffffff26;border-radius:6px;align-items:center;gap:5px;padding:4px 10px;font-size:.74rem;font-weight:700;transition:all .2s;display:inline-flex}.btn-header-action:hover{background:var(--accent);color:#000;border-color:var(--accent)}.btn-header-action.accent{color:var(--accent);background:#d4ff0014;border-color:#d4ff0059}.btn-header-action.accent:hover{background:var(--accent);color:#000;border-color:var(--accent)}.schedule-control-group{margin-bottom:18px}.schedule-header{justify-content:space-between;align-items:center;margin-bottom:8px;display:flex}.pills-scroll-row{flex-wrap:wrap;gap:8px;margin-bottom:10px;display:flex}.choice-pill{background:var(--bg-base);border:1px solid var(--border-strong);color:var(--text-secondary);cursor:pointer;transition:all .2s var(--ease);border-radius:8px;align-items:center;gap:6px;padding:9px 14px;font-size:.82rem;font-weight:600;display:inline-flex}.choice-pill:hover{border-color:var(--text-secondary);color:var(--text-primary)}.choice-pill.active{border-color:var(--accent);color:var(--accent);background:#d4ff001f;box-shadow:0 0 10px #d4ff0026}.choice-pill i{font-size:.95rem}.schedule-preview-badge{color:var(--accent);background:#d4ff0012;border:1px solid #d4ff0040;border-radius:8px;align-items:center;gap:8px;width:100%;margin-top:4px;padding:10px 14px;font-size:.82rem;font-weight:600;display:inline-flex}.btn-vouchers-hub{width:100%;color:var(--text-primary);cursor:pointer;transition:all .25s var(--ease);background:linear-gradient(135deg,#d4ff001f 0%,#141414cc 100%);border:1px solid #d4ff0059;border-radius:10px;justify-content:space-between;align-items:center;margin-bottom:14px;padding:12px 16px;display:flex}.btn-vouchers-hub:hover{border-color:var(--accent);box-shadow:0 4px 16px var(--accent-glow);transform:translateY(-1px)}.bvh-left{align-items:center;gap:10px;font-size:.88rem;font-weight:700;display:flex}.bvh-left i{color:var(--accent);font-size:1.25rem}.bvh-badge{background:var(--accent);color:#000;text-transform:uppercase;letter-spacing:.04em;border-radius:100px;padding:3px 8px;font-size:.72rem;font-weight:800}.map-modal-overlay,.voucher-modal-overlay{-webkit-backdrop-filter:blur(16px);z-index:10000;background:#030303e0;justify-content:center;align-items:center;padding:20px;display:none;position:fixed;inset:0}.map-modal-overlay.active,.voucher-modal-overlay.active{animation:modalFadeIn .25s var(--ease) forwards;display:flex}.map-modal-box{border:1px solid var(--border-strong);background:#0d0d0d;border-radius:20px;flex-direction:column;width:100%;max-width:760px;display:flex;overflow:hidden;box-shadow:0 25px 70px #000000d9}.map-modal-header{border-bottom:1px solid var(--border-subtle);background:#141414;justify-content:space-between;align-items:center;padding:18px 24px;display:flex}.mmh-title{font-family:var(--font-display);color:var(--text-primary);align-items:center;gap:8px;font-size:1.15rem;font-weight:700;display:flex}.mmh-title i{color:var(--accent)}.modal-close-btn{border:1px solid var(--border-subtle);width:32px;height:32px;color:var(--text-secondary);cursor:pointer;background:#ffffff0f;border-radius:50%;justify-content:center;align-items:center;font-size:1.1rem;transition:all .2s;display:flex}.modal-close-btn:hover{color:#fff;background:#ffffff26}.uber-search-container{border-bottom:1px solid var(--border-subtle);z-index:2000;background:#141414;padding:14px 20px;position:relative}.uber-search-box{background:var(--bg-base);border:1px solid var(--border-strong);transition:all .2s var(--ease);border-radius:12px;align-items:center;padding:0 16px;display:flex;position:relative}.uber-search-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-glow)}.uber-search-icon{color:var(--text-tertiary);flex-shrink:0;margin-right:12px;font-size:1.15rem}.uber-search-box:focus-within .uber-search-icon{color:var(--accent)}.uber-search-input{color:var(--text-primary);background:0 0;border:none;outline:none;flex:1;padding:13px 0;font-family:inherit;font-size:.92rem}.uber-search-clear{color:var(--text-tertiary);cursor:pointer;background:0 0;border:none;border-radius:50%;padding:4px;font-size:1.1rem;transition:color .2s}.uber-search-clear:hover{color:#fff}.uber-suggestions-dropdown{border:1px solid var(--border-strong);z-index:3000;background:#18181b;border-radius:12px;flex-direction:column;max-height:240px;display:flex;position:absolute;top:calc(100% + 6px);left:20px;right:20px;overflow-y:auto;box-shadow:0 12px 36px #000000d9}.uber-suggestion-item{cursor:pointer;border-bottom:1px solid #ffffff0a;align-items:center;gap:12px;padding:12px 16px;transition:background .15s;display:flex}.uber-suggestion-item:last-child{border-bottom:none}.uber-suggestion-item:hover{background:#d4ff0014}.usi-icon{width:32px;height:32px;color:var(--accent);background:#ffffff0f;border-radius:50%;flex-shrink:0;justify-content:center;align-items:center;font-size:.95rem;display:flex}.usi-text{flex-direction:column;gap:2px;min-width:0;display:flex}.usi-primary{color:var(--text-primary);white-space:nowrap;text-overflow:ellipsis;font-size:.88rem;font-weight:700;overflow:hidden}.usi-secondary{color:var(--text-tertiary);white-space:nowrap;text-overflow:ellipsis;font-size:.75rem;overflow:hidden}.map-canvas-container{background:#18181b;width:100%;height:380px;position:relative}#map-canvas{z-index:1;width:100%;height:100%;position:relative}.btn-floating-locate{border:1px solid var(--border-strong);width:44px;height:44px;color:var(--text-primary);z-index:1000;cursor:pointer;transition:all .2s var(--ease);background:#141414;border-radius:50%;justify-content:center;align-items:center;font-size:1.25rem;display:flex;position:absolute;bottom:24px;right:20px;box-shadow:0 6px 20px #0009}.btn-floating-locate:hover{background:var(--accent);color:#000;border-color:var(--accent);box-shadow:0 0 15px var(--accent-glow);transform:scale(1.06)}.btn-floating-locate.locating i{color:var(--accent);animation:1s linear infinite spin}.map-footer-bar{border-top:1px solid var(--border-subtle);background:#141414;justify-content:space-between;align-items:center;gap:16px;padding:16px 24px;display:flex}.mf-location-info{flex-direction:column;gap:2px;min-width:0;display:flex}.mf-label{text-transform:uppercase;color:var(--text-tertiary);font-size:.7rem;font-weight:700}.mf-address{color:var(--text-primary);white-space:nowrap;text-overflow:ellipsis;font-size:.92rem;font-weight:700;overflow:hidden}.btn-confirm-map{background:var(--accent);color:#000;white-space:nowrap;cursor:pointer;border-radius:8px;align-items:center;gap:6px;padding:12px 20px;font-size:.9rem;font-weight:800;transition:all .2s;display:inline-flex}.btn-confirm-map:hover{background:var(--accent-hover);transform:translateY(-1px)}.voucher-modal-box{border:1px solid var(--border-strong);background:#0d0d0d;border-radius:20px;flex-direction:column;width:100%;max-width:640px;display:flex;overflow:hidden;box-shadow:0 25px 70px #000000d9}.vouchers-list{flex-direction:column;gap:14px;max-height:520px;padding:24px;display:flex;overflow-y:auto}.voucher-card{background:var(--bg-elevated);border:1px solid var(--border-strong);border-radius:12px;justify-content:space-between;align-items:center;gap:16px;padding:16px;transition:all .2s;display:flex;position:relative;overflow:hidden}.voucher-card:hover{background:#18181be6;border-color:#d4ff0066}.vc-left{flex-direction:column;gap:4px;min-width:0;display:flex}.vc-top-row{align-items:center;gap:8px;display:flex}.vc-code{font-family:var(--font-display);color:var(--accent);letter-spacing:.05em;background:#d4ff001a;border:1px dashed #d4ff0059;border-radius:6px;padding:2px 8px;font-size:1rem;font-weight:800}.vc-badge{text-transform:uppercase;color:var(--text-secondary);background:#ffffff14;border-radius:4px;padding:2px 6px;font-size:.68rem;font-weight:700}.vc-title{color:var(--text-primary);font-size:.92rem;font-weight:700}.vc-desc{color:var(--text-tertiary);font-size:.78rem}.btn-apply-voucher-action{background:var(--accent);color:#000;white-space:nowrap;cursor:pointer;border-radius:6px;padding:9px 18px;font-size:.82rem;font-weight:800;transition:all .2s}.btn-apply-voucher-action:hover{background:var(--accent-hover);transform:translateY(-1px)}.btn-apply-voucher-action.applied{background:var(--success);color:#fff}.mfs-instructions{color:var(--text-secondary);background:#d4ff000f;border:1px dashed #d4ff004d;border-radius:8px;margin-top:10px;padding:10px 14px;font-size:.78rem;line-height:1.4;display:none}.mfs-instructions.active{animation:.2s fadeIn;display:block}.maplibregl-map{font-family:var(--font-body,"Inter", sans-serif);cursor:grab;width:100%!important;height:100%!important}.maplibregl-map:active{cursor:grabbing}.maplibregl-canvas{outline:none}.maplibregl-ctrl-group{overflow:hidden;background:#121214f2!important;border:1px solid #ffffff26!important;border-radius:8px!important;box-shadow:0 4px 16px #0009!important}.maplibregl-ctrl-group button{color:#fff!important;background:0 0!important;border:none!important;width:34px!important;height:34px!important}.maplibregl-ctrl-group button:hover{background:#ffffff1a!important}.maplibregl-ctrl-attrib{color:#fff9!important;background:#000000bf!important;border-radius:4px!important;padding:3px 8px!important;font-size:10px!important}.maplibregl-ctrl-attrib a{color:var(--accent,#d4ff00)!important}.uber-center-pin-container{pointer-events:none;z-index:100;flex-direction:column;align-items:center;transition:transform .22s cubic-bezier(.175,.885,.32,1.275);display:flex;position:absolute;top:50%;left:50%;transform:translate(-50%,-100%)}.uber-center-pin-container.moving{transform:translate(-50%,-125%)}.pin-bubble{white-space:nowrap;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:#0e0e10f2;border:1px solid #fff3;border-radius:20px;align-items:center;gap:8px;margin-bottom:8px;padding:6px 14px;animation:.2s fadeIn;display:flex;box-shadow:0 8px 24px #000000b3}.pin-bubble .bubble-dot{background:var(--accent,#d4ff00);width:8px;height:8px;box-shadow:0 0 10px var(--accent,#d4ff00);border-radius:50%}.pin-bubble .bubble-text{font-family:var(--font-body,"Inter", sans-serif);color:#fff;text-overflow:ellipsis;max-width:260px;font-size:.75rem;font-weight:700;overflow:hidden}.uber-pin-marker{flex-direction:column;align-items:center;display:flex;position:relative}.pin-head{border:3px solid var(--accent,#d4ff00);width:42px;height:42px;color:var(--accent,#d4ff00);background:#000;border-radius:50%;justify-content:center;align-items:center;font-size:20px;transition:transform .2s;display:flex;box-shadow:0 0 25px #d4ff00cc,0 6px 20px #000000e6}.pin-needle{background:var(--accent,#d4ff00);width:3px;height:12px;box-shadow:0 0 10px #d4ff00cc}.pin-shadow{filter:blur(2px);background:#00000080;border-radius:50%;width:18px;height:6px;margin-top:-3px;transition:all .22s}.uber-center-pin-container.moving .pin-shadow{opacity:.25;transform:scale(.5)}.btn-floating-pitch{color:#fff;cursor:pointer;background:#141416;border:1px solid #fff3;border-radius:8px;align-items:center;gap:6px;padding:7px 12px;font-size:.78rem;font-weight:700;transition:all .2s;display:flex;box-shadow:0 4px 16px #00000080}.btn-floating-pitch:hover{background:var(--accent);color:#000;border-color:var(--accent)}.uber-quick-location-bar{align-items:center;gap:8px;padding:8px 16px 2px;display:flex}.btn-quick-gps{color:var(--accent,#d4ff00);font-family:var(--font-body,"Inter", sans-serif);cursor:pointer;background:#d4ff0014;border:1px solid #d4ff0059;border-radius:20px;align-items:center;gap:7px;padding:6px 14px;font-size:.8rem;font-weight:700;transition:all .2s;display:inline-flex}.btn-quick-gps:hover{background:var(--accent,#d4ff00);color:#000;transform:translateY(-1px);box-shadow:0 4px 14px #d4ff0066}.usi-icon.gps-icon{color:var(--accent,#d4ff00)!important;background:#d4ff0026!important}.map-floating-controls{z-index:1000;flex-direction:row;align-items:center;gap:8px;display:flex;position:absolute;top:14px;right:14px}.btn-floating-theme{color:#fff;cursor:pointer;background:#141416;border:1px solid #fff3;border-radius:8px;align-items:center;gap:6px;padding:7px 12px;font-size:.78rem;font-weight:700;transition:all .2s;display:flex;box-shadow:0 4px 15px #00000080}.btn-floating-theme:hover{background:var(--accent);color:#000;border-color:var(--accent)}.auth-gate-modal-overlay{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);z-index:10000;background:#000000d9;justify-content:center;align-items:center;padding:20px;display:none;position:fixed;inset:0}.auth-gate-modal-overlay.active{animation:.25s fadeIn;display:flex}.auth-gate-modal-box{background:#111113;border:1px solid #ffffff1f;border-radius:16px;width:100%;max-width:440px;padding:30px;position:relative;box-shadow:0 25px 60px #000c}.agm-icon-wrap{border:1.5px solid var(--accent);width:48px;height:48px;color:var(--accent);background:#d4ff001f;border-radius:50%;justify-content:center;align-items:center;margin-bottom:12px;font-size:1.5rem;display:flex}.agm-header h3{font-family:var(--font-display);color:#fff;margin-bottom:6px;font-size:1.35rem;font-weight:800}.agm-header p{color:var(--text-secondary);margin-bottom:18px;font-size:.82rem;line-height:1.45}.agm-trip-preview{background:#ffffff08;border:1px solid #ffffff14;border-radius:10px;margin-bottom:18px;padding:12px 14px}.atp-row{justify-content:space-between;align-items:center;margin-bottom:4px;display:flex}.atp-veh{color:#fff;align-items:center;gap:6px;font-size:.9rem;font-weight:700;display:flex}.atp-fare{font-family:var(--font-display);color:var(--accent);font-size:1.05rem;font-weight:800}.atp-route{color:var(--text-tertiary);white-space:nowrap;text-overflow:ellipsis;align-items:center;gap:8px;font-size:.78rem;display:flex;overflow:hidden}.agm-tabs{border-bottom:1px solid #ffffff1a;gap:8px;margin-bottom:18px;padding-bottom:8px;display:flex}.agm-tab-btn{color:var(--text-tertiary);cursor:pointer;background:0 0;border:none;border-radius:6px;padding:6px 14px;font-size:.88rem;font-weight:700;transition:all .2s}.agm-tab-btn.active{color:var(--accent);background:#d4ff001f}.agm-tab-content{display:none}.agm-tab-content.active{display:block}.agm-field{margin-bottom:14px}.agm-field label{color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px;font-size:.76rem;font-weight:600;display:block}.agm-input{color:#fff;box-sizing:border-box;background:#18181b;border:1px solid #ffffff26;border-radius:8px;outline:none;width:100%;padding:10px 14px;font-size:.9rem;transition:border-color .2s}.agm-input:focus{border-color:var(--accent)}.agm-submit-btn{background:var(--accent);color:#000;cursor:pointer;border:none;border-radius:8px;justify-content:center;align-items:center;gap:8px;width:100%;margin-top:6px;padding:12px;font-size:.92rem;font-weight:800;transition:all .2s;display:flex}.agm-submit-btn:hover{background:var(--accent-hover);transform:translateY(-1px)}.agm-demo-box{color:var(--text-tertiary);border-top:1px solid #ffffff14;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;font-size:.78rem;display:flex}.btn-quick-demo{color:var(--text-primary);cursor:pointer;background:#ffffff0f;border:1px solid #ffffff26;border-radius:6px;padding:5px 10px;font-size:.75rem;font-weight:600;transition:all .2s}.btn-quick-demo:hover{border-color:var(--accent);color:var(--accent);background:#d4ff0026}.agm-footer-note{text-align:center;color:var(--text-tertiary);margin-top:16px;font-size:.72rem}.agm-alert{border-radius:6px;margin-bottom:14px;padding:8px 12px;font-size:.8rem}.agm-alert.error{color:#ff453a;background:#ff453a1f;border:1px solid #ff453a4d}.agm-alert.success{color:var(--success);background:#30d1581f;border:1px solid #30d1584d}.mobile-step-pill-bar,.mobile-checkout-bar{display:none}@media (width<=1024px){.checkout-wrap{grid-template-columns:1fr;gap:24px;margin-top:20px}.sticky-summary{position:static}}@media (width<=960px){body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}.checkout-wrap{margin-bottom:32px;padding:0 16px}.step-tracker{display:none}.checkout-nav{height:62px;padding:0 16px}.mobile-step-pill-bar{border-bottom:1px solid var(--border-subtle);scrollbar-width:none;background:#0d0d10f0;align-items:center;gap:8px;padding:10px 16px;display:flex;overflow-x:auto}.mobile-step-pill-bar::-webkit-scrollbar{display:none}.msp-pill{white-space:nowrap;border:1px solid var(--border-subtle);color:var(--text-tertiary);background:#ffffff0a;border-radius:9999px;align-items:center;gap:6px;padding:6px 12px;font-size:.74rem;font-weight:700;display:inline-flex}.msp-pill.done{color:var(--success);background:#30d1581a;border-color:#30d15859}.msp-pill.active{color:#000;background:var(--accent);border-color:var(--accent)}.form-grid{grid-template-columns:1fr}.vh-top-grid{grid-template-columns:1fr;gap:16px;padding:18px}.vh-img-wrap{height:180px}.vh-actions-bar{flex-wrap:wrap;gap:10px;padding:12px 18px}.section-panel,.summary-card{padding:20px 16px}.field-header-actions{flex-wrap:wrap;gap:8px}.btn-header-action,.btn-nav-back,.btn-edit-profile,.choice-pill,.btn-apply-promo,.btn-apply-voucher-action,.agm-submit-btn,.btn-confirm-map{min-height:44px}.f-input,.promo-input,.agm-input,.uber-search-input{font-size:16px!important}.mobile-checkout-bar{z-index:940;-webkit-backdrop-filter:blur(20px);padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#0c0c0ef5;border-top:1px solid #ffffff1f;justify-content:space-between;align-items:center;gap:12px;position:fixed;bottom:0;left:0;right:0;box-shadow:0 -10px 30px #0000008c;display:flex!important}.mcb-total-wrap{flex-direction:column;min-width:0;display:flex}.mcb-label{text-transform:uppercase;letter-spacing:.05em;color:var(--text-tertiary);font-size:.68rem;font-weight:700}.mcb-amount{font-family:var(--font-display);color:var(--accent);font-variant-numeric:tabular-nums;font-size:1.25rem;font-weight:800;line-height:1.15}.mcb-actions{flex-shrink:0;align-items:center;gap:8px;display:flex}.mcb-summary-btn{border:1px solid var(--border-strong);min-height:44px;color:var(--text-primary);background:#ffffff0d;border-radius:9999px;padding:0 12px;font-size:.78rem;font-weight:700}.mcb-confirm-btn{background:var(--accent);color:#000;min-height:46px;font-family:var(--font-display);white-space:nowrap;border-radius:9999px;align-items:center;gap:6px;padding:0 18px;font-size:.88rem;font-weight:800;display:inline-flex;box-shadow:0 6px 20px #d4ff0047}.map-modal-overlay{align-items:stretch!important;padding:0!important}.map-modal-box{border:none!important;border-radius:0!important;width:100%!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important}.map-modal-header{padding:calc(12px + env(safe-area-inset-top)) 16px 12px}.uber-search-container{padding:10px 14px}.uber-quick-location-bar{padding:8px 0 0}.map-canvas-container{flex:auto!important;height:auto!important;min-height:220px!important}.map-floating-controls{gap:6px;top:10px;right:10px}.btn-floating-pitch,.btn-floating-theme{min-height:38px;padding:6px 10px;font-size:.74rem}.btn-floating-locate{bottom:14px;right:14px}.map-footer-bar{padding:12px 16px calc(12px + env(safe-area-inset-bottom));flex-wrap:wrap;gap:10px}.mf-location-info{flex:180px}.btn-confirm-map{justify-content:center;width:100%}.voucher-modal-overlay,.auth-gate-modal-overlay,.success-overlay{align-items:flex-end!important;padding:0!important}.voucher-modal-box,.auth-gate-modal-box,.confirmation-modal{width:100%!important;max-width:100%!important;max-height:90dvh!important;padding:22px 16px calc(20px + env(safe-area-inset-bottom))!important;border-radius:22px 22px 0 0!important;overflow-y:auto!important}.voucher-modal-box{padding:0 0 calc(16px + env(safe-area-inset-bottom))!important}.vouchers-list{max-height:none;padding:16px}}@media (width<=480px){.checkout-nav{height:58px;padding:0 12px}.brand-badge{display:none}.btn-nav-back{padding:8px 12px;font-size:.8rem}.rider-folded-card{flex-direction:column;align-items:stretch}.btn-edit-profile{justify-content:center;width:100%}.ticket-grid{grid-template-columns:1fr}.voucher-card{flex-direction:column;align-items:stretch;gap:12px}.btn-apply-voucher-action{text-align:center;width:100%}.agm-demo-box{flex-direction:column;align-items:stretch;gap:8px}}@media (width<=440px){.ew-cat-row{grid-template-columns:1fr!important}}@media (height<=540px) and (width<=920px){.map-canvas-container{min-height:150px!important}.map-footer-bar{padding:8px 14px calc(8px + env(safe-area-inset-bottom))}.btn-confirm-map{width:auto}}</style>
+  <style>:root{--bg-base:#050505;--bg-panel:#0d0d0d;--bg-elevated:#141414;--bg-surface:#18181b;--text-primary:#f5f5f7;--text-secondary:#a1a1aa;--text-tertiary:#71717a;--accent:#d4ff00;--accent-hover:#b5d900;--accent-muted:#d4ff001f;--accent-glow:#d4ff0038;--border-subtle:#ffffff14;--border-strong:#ffffff26;--border-accent:#d4ff0066;--success:#30d158;--font-display:"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;--font-ui:"Inter", -apple-system, BlinkMacSystemFont, sans-serif;--border-rad:16px;--ease:cubic-bezier(.16, 1, .3, 1)}*{box-sizing:border-box;margin:0;padding:0}body{background-color:var(--bg-base);color:var(--text-primary);font-family:var(--font-ui);background-image:radial-gradient(circle at 85% 10%,#d4ff000a 0%,#0000 40%),radial-gradient(circle at 15% 60%,#ffffff05 0%,#0000 50%);background-attachment:fixed;min-height:100vh;line-height:1.5}a{color:inherit;text-decoration:none}button{cursor:pointer;color:inherit;background:0 0;border:none;font-family:inherit}input,select,textarea{color:inherit;font-family:inherit}.checkout-nav{-webkit-backdrop-filter:blur(16px);z-index:1000;border-bottom:1px solid var(--border-subtle);background:#060606e0;justify-content:space-between;align-items:center;width:100%;height:76px;padding:0 40px;display:flex;position:sticky;top:0}.brand-group{align-items:center;gap:12px;display:flex}.brand-logo{font-family:var(--font-display);letter-spacing:-.04em;color:var(--text-primary);font-size:1.4rem;font-weight:800}.brand-logo sup{color:var(--accent);font-size:.55em;top:-.8em}.brand-badge{background:var(--bg-elevated);border:1px solid var(--border-subtle);color:var(--text-secondary);letter-spacing:.04em;text-transform:uppercase;border-radius:100px;padding:3px 10px;font-size:.72rem;font-weight:600}.step-tracker{align-items:center;gap:24px;display:flex}.step-item{color:var(--text-tertiary);letter-spacing:.02em;align-items:center;gap:8px;font-size:.82rem;font-weight:600;display:flex}.step-item.completed{color:var(--text-secondary)}.step-item.completed .step-dot{color:var(--accent);border-color:var(--accent);background:#d4ff0033}.step-item.active{color:var(--text-primary)}.step-item.active .step-dot{background:var(--accent);color:#000;border-color:var(--accent);box-shadow:0 0 12px var(--accent-glow)}.step-dot{border:1px solid var(--border-strong);width:22px;height:22px;transition:all .2s var(--ease);border-radius:50%;justify-content:center;align-items:center;font-size:.72rem;font-weight:700;display:flex}.step-arrow{color:var(--text-tertiary);font-size:.75rem}.nav-actions{align-items:center;gap:16px;display:flex}.btn-nav-back{color:var(--text-secondary);border:1px solid var(--border-subtle);background:var(--bg-elevated);border-radius:8px;align-items:center;gap:8px;padding:8px 16px;font-size:.85rem;font-weight:600;transition:all .2s;display:inline-flex}.btn-nav-back:hover{color:var(--text-primary);border-color:var(--border-strong);background:var(--bg-surface)}.checkout-wrap{grid-template-columns:1.35fr 1fr;align-items:start;gap:32px;max-width:1240px;margin:36px auto 80px;padding:0 24px;display:grid}.form-column{flex-direction:column;gap:24px;display:flex}.vehicle-hero-card{border:1px solid var(--border-strong);border-radius:var(--border-rad);background:linear-gradient(135deg,#141414e6 0%,#0d0d0df2 100%);position:relative;overflow:hidden;box-shadow:0 12px 36px #0006}.vehicle-hero-card:after{content:"";background:linear-gradient(90deg, transparent, var(--accent), transparent);height:2px;position:absolute;top:0;left:0;right:0}.vh-top-grid{grid-template-columns:200px 1fr;align-items:center;gap:24px;padding:24px;display:grid}.vh-img-wrap{background:var(--bg-base);border:1px solid var(--border-subtle);border-radius:10px;width:100%;height:130px;position:relative;overflow:hidden}.vh-img{object-fit:cover;width:100%;height:100%;transition:transform .4s var(--ease)}.vehicle-hero-card:hover .vh-img{transform:scale(1.05)}.vh-details{flex-direction:column;gap:8px;display:flex}.vh-badge-row{flex-wrap:wrap;align-items:center;gap:10px;display:flex}.badge-class{color:var(--accent);letter-spacing:.05em;text-transform:uppercase;background:#d4ff001f;border:1px solid #d4ff004d;border-radius:6px;padding:4px 10px;font-size:.72rem;font-weight:700}.badge-verified{color:var(--text-secondary);align-items:center;gap:4px;font-size:.75rem;font-weight:500;display:inline-flex}.badge-verified i{color:var(--success)}.vh-title{font-family:var(--font-display);letter-spacing:-.02em;color:var(--text-primary);font-size:1.6rem;font-weight:800}.vh-specs{flex-wrap:wrap;gap:16px;margin-top:4px;display:flex}.spec-item{color:var(--text-secondary);align-items:center;gap:6px;font-size:.8rem;display:flex}.spec-item i{color:var(--accent);font-size:.95rem}.vh-actions-bar{border-top:1px solid var(--border-subtle);background:#0000004d;justify-content:space-between;align-items:center;padding:14px 24px;display:flex}.vh-status-note{color:var(--text-secondary);align-items:center;gap:6px;font-size:.78rem;display:flex}.vh-status-note .pulse-dot{background:var(--success);width:7px;height:7px;box-shadow:0 0 8px var(--success);border-radius:50%}.btn-change-fleet{color:var(--accent);align-items:center;gap:6px;font-size:.8rem;font-weight:600;transition:color .2s;display:inline-flex}.btn-change-fleet:hover{color:#fff;text-decoration:underline}.section-panel{background:var(--bg-panel);border:1px solid var(--border-strong);border-radius:var(--border-rad);padding:30px;box-shadow:0 8px 24px #0000004d}.panel-header{border-bottom:1px solid var(--border-subtle);align-items:center;gap:12px;margin-bottom:24px;padding-bottom:16px;display:flex}.panel-icon-badge{border:1px solid var(--border-subtle);width:36px;height:36px;color:var(--accent);background:#ffffff0d;border-radius:8px;justify-content:center;align-items:center;font-size:1.15rem;display:flex}.panel-title{font-family:var(--font-display);color:var(--text-primary);font-size:1.25rem;font-weight:700}.panel-subtitle{color:var(--text-tertiary);margin-top:2px;font-size:.8rem}.form-grid{grid-template-columns:1fr 1fr;gap:18px;display:grid}.f-group{margin-bottom:18px}.f-label{color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;font-size:.78rem;font-weight:600;display:block}.input-box{align-items:center;display:flex;position:relative}.input-icon{color:var(--text-tertiary);pointer-events:none;font-size:1.1rem;transition:color .2s;position:absolute;left:14px}.f-input{background:var(--bg-base);border:1px solid var(--border-strong);width:100%;color:var(--text-primary);--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;transition:all .2s var(--ease);border-radius:10px;outline:none;padding:13px 16px 13px 44px;font-size:.95rem}.f-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);background:#0a0a0af2}.input-box:focus-within .input-icon{color:var(--accent)}select.f-input{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-position:right 14px center;background-repeat:no-repeat;background-size:16px;padding-right:40px}.sticky-summary{flex-direction:column;gap:20px;display:flex;position:sticky;top:100px}.summary-card{background:linear-gradient(#16161cd9 0%,#0d0d10fa 100%);border:1px solid #ffffff1a;border-radius:20px;padding:28px;position:relative;box-shadow:0 20px 50px #0009,inset 0 1px #ffffff1a}.sc-header{border-bottom:1px solid var(--border-subtle);justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:16px;display:flex}.sc-title{font-family:var(--font-display);color:var(--text-primary);font-size:1.25rem;font-weight:700}.ssl-chip{color:var(--success);background:#30d1581a;border:1px solid #30d15840;border-radius:6px;align-items:center;gap:5px;padding:3px 8px;font-size:.72rem;font-weight:600;display:inline-flex}.fare-breakdown{flex-direction:column;gap:12px;margin-bottom:20px;display:flex}.sc-row{color:var(--text-secondary);justify-content:space-between;align-items:center;font-size:.9rem;display:flex}.sc-row strong{color:var(--text-primary);font-weight:600}.sc-row.discount-row{color:var(--accent);background:#d4ff0014;border:1px dashed #d4ff004d;border-radius:8px;padding:8px 12px}.promo-container{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:10px;margin-bottom:20px;padding:12px}.promo-input-wrap{align-items:stretch;gap:8px;width:100%;display:flex}.promo-input{background:var(--bg-base);border:1px solid var(--border-strong);width:0;min-width:0;color:var(--text-primary);text-transform:uppercase;letter-spacing:.05em;border-radius:8px;outline:none;flex:1;padding:10px 12px;font-size:.88rem;font-weight:600;transition:border-color .2s}.promo-input:focus{border-color:var(--accent)}.btn-apply-promo{white-space:nowrap;background:var(--text-primary);color:#000;border-radius:8px;flex:none;min-height:42px;padding:0 16px;font-size:.85rem;font-weight:700;transition:background .2s,transform .1s}.btn-apply-promo:hover{background:var(--accent);transform:translateY(-1px)}.mfs-channel-pills{flex-wrap:wrap;gap:8px;margin-bottom:10px;display:flex}.mfs-pill-btn{border:1px solid var(--border-strong);color:var(--text-secondary);cursor:pointer;background:#ffffff0a;border-radius:10px;flex:110px;justify-content:center;align-items:center;gap:6px;padding:9px 12px;font-size:.82rem;font-weight:700;transition:all .18s;display:flex}.mfs-pill-btn.active{border-color:var(--accent);color:#fff;background:#d4ff0024;box-shadow:0 0 0 1px #d4ff004d}.mfs-account-card{background:linear-gradient(135deg,#ffffff0d,#d4ff000d);border:1px solid #d4ff0047;border-radius:12px;margin-bottom:12px;padding:12px 14px}.mfs-num-row{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;display:flex}.mfs-num-val{letter-spacing:.04em;color:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.05rem;font-weight:800}.btn-copy-num{background:var(--accent);color:#000;cursor:pointer;border:none;border-radius:999px;align-items:center;gap:5px;padding:5px 11px;font-size:.74rem;font-weight:800;display:inline-flex}.promo-pills-row{flex-wrap:wrap;gap:8px;margin-top:10px;display:flex}.quick-promo{cursor:pointer;color:var(--text-secondary);border:1px solid var(--border-subtle);background:#ffffff0a;border-radius:4px;align-items:center;gap:4px;padding:3px 8px;font-size:.72rem;transition:all .2s;display:inline-flex}.quick-promo:hover{color:var(--accent);border-color:var(--accent);background:#d4ff0014}.payment-methods{margin-bottom:22px}.pm-label{color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;font-size:.78rem;font-weight:600;display:block}.pm-options{flex-direction:column;gap:8px;display:flex}.pm-option{cursor:pointer;background:var(--bg-base);border:1px solid var(--border-strong);border-radius:10px;justify-content:space-between;align-items:center;padding:12px 14px;transition:all .2s;display:flex}.pm-option.selected{border-color:var(--accent);background:#d4ff000a}.pm-left{align-items:center;gap:12px;display:flex}.pm-icon{color:var(--accent);font-size:1.25rem}.pm-title{color:var(--text-primary);font-size:.88rem;font-weight:600}.pm-sub{color:var(--text-tertiary);font-size:.72rem}.pm-radio{border:2px solid var(--border-strong);border-radius:50%;width:16px;height:16px;position:relative}.pm-option.selected .pm-radio{border-color:var(--accent);background:var(--accent)}.sc-total-box{border-top:1px solid var(--border-subtle);margin-top:12px;padding-top:18px}.sc-total-row{justify-content:space-between;align-items:baseline;margin-bottom:6px;display:flex}.total-label{font-family:var(--font-display);color:var(--text-primary);font-size:1.1rem;font-weight:700}.total-amount{font-family:var(--font-display);color:var(--accent);letter-spacing:-.03em;font-variant-numeric:tabular-nums;font-size:2rem;font-weight:800}.total-note{color:var(--text-tertiary);text-align:right;font-size:.72rem}.btn-checkout{background:var(--accent);color:#000;width:100%;font-family:var(--font-display);letter-spacing:.02em;cursor:pointer;border:1px solid #d4ff0080;border-radius:9999px;justify-content:center;align-items:center;gap:12px;margin-top:22px;padding:16px 28px;font-size:1rem;font-weight:800;transition:all .25s cubic-bezier(.16,1,.3,1);display:flex;box-shadow:0 6px 24px #d4ff0047}.btn-checkout:hover{background:#e2ff33;transform:translateY(-2px);box-shadow:0 12px 32px #d4ff006b}.btn-checkout:active{transform:scale(.98)}.btn-checkout .btn-arrow-bubble{background:#0000001f;border-radius:50%;justify-content:center;align-items:center;width:28px;height:28px;font-size:.9rem;transition:transform .2s;display:inline-flex}.btn-checkout:hover .btn-arrow-bubble{transform:translate(3px)}.trust-footer{border-top:1px solid var(--border-subtle);flex-direction:column;gap:10px;margin-top:20px;padding-top:18px;display:flex}.trust-item{color:var(--text-secondary);align-items:center;gap:8px;font-size:.75rem;display:flex}.trust-item i{color:var(--accent);font-size:.95rem}.success-overlay{-webkit-backdrop-filter:blur(20px);z-index:9999;background:#030303e0;justify-content:center;align-items:center;padding:24px;display:none;position:fixed;inset:0}.success-overlay.active{animation:modalFadeIn .3s var(--ease) forwards;display:flex}@keyframes modalFadeIn{0%{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}.confirmation-modal{border:1px solid var(--border-accent);text-align:center;background:#0d0d0d;border-radius:20px;width:100%;max-width:580px;padding:36px;position:relative;box-shadow:0 25px 70px #000c,0 0 50px #d4ff001f}.conf-status-icon{border:2px solid var(--accent);width:68px;height:68px;color:var(--accent);box-shadow:0 0 25px var(--accent-glow);background:#d4ff001f;border-radius:50%;justify-content:center;align-items:center;margin:0 auto 20px;font-size:2.2rem;display:flex}.conf-heading{font-family:var(--font-display);color:var(--text-primary);letter-spacing:-.02em;margin-bottom:8px;font-size:1.8rem;font-weight:800}.conf-desc{color:var(--text-secondary);max-width:440px;margin:0 auto 24px;font-size:.88rem}.conf-ticket{background:var(--bg-elevated);border:1px solid var(--border-strong);text-align:left;border-radius:12px;margin-bottom:24px;padding:20px}.ticket-header-row{border-bottom:1px solid var(--border-subtle);justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:12px;display:flex}.ticket-code{font-family:var(--font-display);color:var(--accent);letter-spacing:.05em;font-size:.85rem;font-weight:700}.ticket-badge{color:var(--success);text-transform:uppercase;letter-spacing:.04em;background:#30d15826;border-radius:4px;padding:3px 8px;font-size:.7rem;font-weight:700}.ticket-grid{grid-template-columns:1fr 1fr;gap:12px;font-size:.82rem;display:grid}.tg-item{flex-direction:column;gap:3px;display:flex}.tg-label{text-transform:uppercase;color:var(--text-tertiary);font-size:.7rem;font-weight:600}.tg-val{color:var(--text-primary);font-weight:600}.conf-actions{flex-direction:column;gap:10px;display:flex}.btn-conf-primary{background:var(--accent);color:#000;width:100%;font-family:var(--font-display);border-radius:8px;justify-content:center;align-items:center;gap:8px;padding:14px 20px;font-size:.95rem;font-weight:700;transition:all .2s;display:flex}.btn-conf-primary:hover{background:var(--accent-hover);transform:translateY(-1px)}.btn-conf-secondary{background:var(--bg-surface);width:100%;color:var(--text-primary);border:1px solid var(--border-strong);border-radius:8px;justify-content:center;align-items:center;gap:8px;padding:12px 20px;font-size:.9rem;font-weight:600;transition:all .2s;display:flex}.btn-conf-secondary:hover{background:var(--bg-elevated);border-color:var(--text-primary)}.conf-timer-note{color:var(--text-tertiary);margin-top:10px;font-size:.75rem}.rider-folded-card{transition:all .25s var(--ease);background:linear-gradient(135deg,#191919f2 0%,#0e0e0efa 100%);border:1px solid #d4ff0040;border-radius:12px;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px;padding:16px 20px;display:flex;box-shadow:0 4px 16px #0000004d}.rider-folded-card:hover{border-color:var(--accent);box-shadow:0 6px 20px #d4ff001a}.rfc-left{align-items:center;gap:14px;min-width:0;display:flex}.rfc-avatar{border:1.5px solid var(--accent);width:44px;height:44px;color:var(--accent);background:#d4ff001f;border-radius:50%;flex-shrink:0;justify-content:center;align-items:center;font-size:1.1rem;font-weight:800;display:flex}.rfc-details{flex-direction:column;gap:3px;min-width:0;display:flex}.rfc-name-row{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.rfc-name{color:var(--text-primary);font-size:1rem;font-weight:700}.rfc-badge{color:var(--success);background:#30d1581f;border:1px solid #30d15840;border-radius:100px;align-items:center;gap:4px;padding:2px 8px;font-size:.7rem;font-weight:600;display:inline-flex}.rfc-contact{color:var(--text-secondary);flex-wrap:wrap;gap:14px;font-size:.82rem;display:flex}.rfc-contact span{align-items:center;gap:5px;display:inline-flex}.btn-edit-profile{border:1px solid var(--border-strong);color:var(--text-primary);cursor:pointer;background:#ffffff0d;border-radius:8px;flex-shrink:0;align-items:center;gap:6px;padding:8px 14px;font-size:.82rem;font-weight:600;transition:all .2s;display:inline-flex}.btn-edit-profile:hover{background:var(--accent);color:#000;border-color:var(--accent)}.rider-form-fields{transition:all .3s var(--ease)}.rider-form-fields.collapsed{display:none}.field-header-actions{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;display:flex}.btn-header-action{color:var(--text-secondary);cursor:pointer;white-space:nowrap;background:#ffffff0f;border:1px solid #ffffff26;border-radius:6px;flex-shrink:0;align-items:center;gap:5px;padding:4px 10px;font-size:.74rem;font-weight:700;transition:all .2s;display:inline-flex}.btn-header-action:hover{background:var(--accent);color:#000;border-color:var(--accent)}.btn-header-action.accent{color:var(--accent);background:#d4ff0014;border-color:#d4ff0059}.btn-header-action.accent:hover{background:var(--accent);color:#000;border-color:var(--accent)}.schedule-control-group{margin-bottom:18px}.schedule-header{justify-content:space-between;align-items:center;margin-bottom:8px;display:flex}.pills-scroll-row{flex-wrap:wrap;gap:8px;margin-bottom:10px;display:flex}.choice-pill{background:var(--bg-base);border:1px solid var(--border-strong);color:var(--text-secondary);cursor:pointer;transition:all .2s var(--ease);border-radius:8px;align-items:center;gap:6px;padding:9px 14px;font-size:.82rem;font-weight:600;display:inline-flex}.choice-pill:hover{border-color:var(--text-secondary);color:var(--text-primary)}.choice-pill.active{border-color:var(--accent);color:var(--accent);background:#d4ff001f;box-shadow:0 0 10px #d4ff0026}.choice-pill i{font-size:.95rem}.schedule-preview-badge{color:var(--accent);background:#d4ff0012;border:1px solid #d4ff0040;border-radius:8px;align-items:center;gap:8px;width:100%;margin-top:4px;padding:10px 14px;font-size:.82rem;font-weight:600;display:inline-flex}.btn-vouchers-hub{width:100%;color:var(--text-primary);cursor:pointer;transition:all .25s var(--ease);background:linear-gradient(135deg,#d4ff001f 0%,#141414cc 100%);border:1px solid #d4ff0059;border-radius:10px;justify-content:space-between;align-items:center;margin-bottom:14px;padding:12px 16px;display:flex}.btn-vouchers-hub:hover{border-color:var(--accent);box-shadow:0 4px 16px var(--accent-glow);transform:translateY(-1px)}.bvh-left{align-items:center;gap:10px;font-size:.88rem;font-weight:700;display:flex}.bvh-left i{color:var(--accent);font-size:1.25rem}.bvh-badge{background:var(--accent);color:#000;text-transform:uppercase;letter-spacing:.04em;border-radius:100px;padding:3px 8px;font-size:.72rem;font-weight:800}.map-modal-overlay,.voucher-modal-overlay{-webkit-backdrop-filter:blur(16px);z-index:10000;background:#030303e0;justify-content:center;align-items:center;padding:20px;display:none;position:fixed;inset:0}.map-modal-overlay.active,.voucher-modal-overlay.active{animation:modalFadeIn .25s var(--ease) forwards;display:flex}.map-modal-box{border:1px solid var(--border-strong);background:#0d0d0d;border-radius:20px;flex-direction:column;width:100%;max-width:760px;display:flex;overflow:hidden;box-shadow:0 25px 70px #000000d9}.map-modal-header{border-bottom:1px solid var(--border-subtle);background:#141414;justify-content:space-between;align-items:center;padding:18px 24px;display:flex}.mmh-title{font-family:var(--font-display);color:var(--text-primary);align-items:center;gap:8px;font-size:1.15rem;font-weight:700;display:flex}.mmh-title i{color:var(--accent)}.modal-close-btn{border:1px solid var(--border-subtle);width:32px;height:32px;color:var(--text-secondary);cursor:pointer;background:#ffffff0f;border-radius:50%;justify-content:center;align-items:center;font-size:1.1rem;transition:all .2s;display:flex}.modal-close-btn:hover{color:#fff;background:#ffffff26}.uber-search-container{border-bottom:1px solid var(--border-subtle);z-index:2000;background:#141414;padding:14px 20px;position:relative}.uber-search-box{background:var(--bg-base);border:1px solid var(--border-strong);transition:all .2s var(--ease);border-radius:12px;align-items:center;padding:0 16px;display:flex;position:relative}.uber-search-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-glow)}.uber-search-icon{color:var(--text-tertiary);flex-shrink:0;margin-right:12px;font-size:1.15rem}.uber-search-box:focus-within .uber-search-icon{color:var(--accent)}.uber-search-input{color:var(--text-primary);background:0 0;border:none;outline:none;flex:1;padding:13px 0;font-family:inherit;font-size:.92rem}.uber-search-clear{color:var(--text-tertiary);cursor:pointer;background:0 0;border:none;border-radius:50%;padding:4px;font-size:1.1rem;transition:color .2s}.uber-search-clear:hover{color:#fff}.uber-suggestions-dropdown{border:1px solid var(--border-strong);z-index:3000;background:#18181b;border-radius:12px;flex-direction:column;max-height:240px;display:flex;position:absolute;top:calc(100% + 6px);left:20px;right:20px;overflow-y:auto;box-shadow:0 12px 36px #000000d9}.uber-suggestion-item{cursor:pointer;border-bottom:1px solid #ffffff0a;align-items:center;gap:12px;padding:12px 16px;transition:background .15s;display:flex}.uber-suggestion-item:last-child{border-bottom:none}.uber-suggestion-item:hover{background:#d4ff0014}.usi-icon{width:32px;height:32px;color:var(--accent);background:#ffffff0f;border-radius:50%;flex-shrink:0;justify-content:center;align-items:center;font-size:.95rem;display:flex}.usi-text{flex-direction:column;gap:2px;min-width:0;display:flex}.usi-primary{color:var(--text-primary);white-space:nowrap;text-overflow:ellipsis;font-size:.88rem;font-weight:700;overflow:hidden}.usi-secondary{color:var(--text-tertiary);white-space:nowrap;text-overflow:ellipsis;font-size:.75rem;overflow:hidden}.map-canvas-container{background:#18181b;width:100%;height:380px;position:relative}#map-canvas{z-index:1;width:100%;height:100%;position:relative}.btn-floating-locate{border:1px solid var(--border-strong);width:44px;height:44px;color:var(--text-primary);z-index:1000;cursor:pointer;transition:all .2s var(--ease);background:#141414;border-radius:50%;justify-content:center;align-items:center;font-size:1.25rem;display:flex;position:absolute;bottom:24px;right:20px;box-shadow:0 6px 20px #0009}.btn-floating-locate:hover{background:var(--accent);color:#000;border-color:var(--accent);box-shadow:0 0 15px var(--accent-glow);transform:scale(1.06)}.btn-floating-locate.locating i{color:var(--accent);animation:1s linear infinite spin}.map-footer-bar{border-top:1px solid var(--border-subtle);background:#141414;justify-content:space-between;align-items:center;gap:16px;padding:16px 24px;display:flex}.mf-location-info{flex-direction:column;gap:2px;min-width:0;display:flex}.mf-label{text-transform:uppercase;color:var(--text-tertiary);font-size:.7rem;font-weight:700}.mf-address{color:var(--text-primary);white-space:nowrap;text-overflow:ellipsis;font-size:.92rem;font-weight:700;overflow:hidden}.btn-confirm-map{background:var(--accent);color:#000;white-space:nowrap;cursor:pointer;border-radius:8px;align-items:center;gap:6px;padding:12px 20px;font-size:.9rem;font-weight:800;transition:all .2s;display:inline-flex}.btn-confirm-map:hover{background:var(--accent-hover);transform:translateY(-1px)}.voucher-modal-box{border:1px solid var(--border-strong);background:#0d0d0d;border-radius:20px;flex-direction:column;width:100%;max-width:640px;display:flex;overflow:hidden;box-shadow:0 25px 70px #000000d9}.vouchers-list{flex-direction:column;gap:14px;max-height:520px;padding:24px;display:flex;overflow-y:auto}.voucher-card{background:var(--bg-elevated);border:1px solid var(--border-strong);border-radius:12px;justify-content:space-between;align-items:center;gap:16px;padding:16px;transition:all .2s;display:flex;position:relative;overflow:hidden}.voucher-card:hover{background:#18181be6;border-color:#d4ff0066}.vc-left{flex-direction:column;gap:4px;min-width:0;display:flex}.vc-top-row{align-items:center;gap:8px;display:flex}.vc-code{font-family:var(--font-display);color:var(--accent);letter-spacing:.05em;background:#d4ff001a;border:1px dashed #d4ff0059;border-radius:6px;padding:2px 8px;font-size:1rem;font-weight:800}.vc-badge{text-transform:uppercase;color:var(--text-secondary);background:#ffffff14;border-radius:4px;padding:2px 6px;font-size:.68rem;font-weight:700}.vc-title{color:var(--text-primary);font-size:.92rem;font-weight:700}.vc-desc{color:var(--text-tertiary);font-size:.78rem}.btn-apply-voucher-action{background:var(--accent);color:#000;white-space:nowrap;cursor:pointer;border-radius:6px;padding:9px 18px;font-size:.82rem;font-weight:800;transition:all .2s}.btn-apply-voucher-action:hover{background:var(--accent-hover);transform:translateY(-1px)}.btn-apply-voucher-action.applied{background:var(--success);color:#fff}.mfs-instructions{color:var(--text-secondary);background:#d4ff000f;border:1px dashed #d4ff004d;border-radius:8px;margin-top:10px;padding:10px 14px;font-size:.78rem;line-height:1.4;display:none}.mfs-instructions.active{animation:.2s fadeIn;display:block}.maplibregl-map{font-family:var(--font-body,"Inter", sans-serif);cursor:grab;width:100%!important;height:100%!important}.maplibregl-map:active{cursor:grabbing}.maplibregl-canvas{outline:none}.maplibregl-ctrl-group{overflow:hidden;background:#121214f2!important;border:1px solid #ffffff26!important;border-radius:8px!important;box-shadow:0 4px 16px #0009!important}.maplibregl-ctrl-group button{color:#fff!important;background:0 0!important;border:none!important;width:34px!important;height:34px!important}.maplibregl-ctrl-group button:hover{background:#ffffff1a!important}.maplibregl-ctrl-attrib{color:#fff9!important;background:#000000bf!important;border-radius:4px!important;padding:3px 8px!important;font-size:10px!important}.maplibregl-ctrl-attrib a{color:var(--accent,#d4ff00)!important}.uber-center-pin-container{pointer-events:none;z-index:100;flex-direction:column;align-items:center;transition:transform .22s cubic-bezier(.175,.885,.32,1.275);display:flex;position:absolute;top:50%;left:50%;transform:translate(-50%,-100%)}.uber-center-pin-container.moving{transform:translate(-50%,-125%)}.pin-bubble{white-space:nowrap;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:#0e0e10f2;border:1px solid #fff3;border-radius:20px;align-items:center;gap:8px;margin-bottom:8px;padding:6px 14px;animation:.2s fadeIn;display:flex;box-shadow:0 8px 24px #000000b3}.pin-bubble .bubble-dot{background:var(--accent,#d4ff00);width:8px;height:8px;box-shadow:0 0 10px var(--accent,#d4ff00);border-radius:50%}.pin-bubble .bubble-text{font-family:var(--font-body,"Inter", sans-serif);color:#fff;text-overflow:ellipsis;max-width:260px;font-size:.75rem;font-weight:700;overflow:hidden}.uber-pin-marker{flex-direction:column;align-items:center;display:flex;position:relative}.pin-head{border:3px solid var(--accent,#d4ff00);width:42px;height:42px;color:var(--accent,#d4ff00);background:#000;border-radius:50%;justify-content:center;align-items:center;font-size:20px;transition:transform .2s;display:flex;box-shadow:0 0 25px #d4ff00cc,0 6px 20px #000000e6}.pin-needle{background:var(--accent,#d4ff00);width:3px;height:12px;box-shadow:0 0 10px #d4ff00cc}.pin-shadow{filter:blur(2px);background:#00000080;border-radius:50%;width:18px;height:6px;margin-top:-3px;transition:all .22s}.uber-center-pin-container.moving .pin-shadow{opacity:.25;transform:scale(.5)}.btn-floating-pitch{color:#fff;cursor:pointer;background:#141416;border:1px solid #fff3;border-radius:8px;align-items:center;gap:6px;padding:7px 12px;font-size:.78rem;font-weight:700;transition:all .2s;display:flex;box-shadow:0 4px 16px #00000080}.btn-floating-pitch:hover{background:var(--accent);color:#000;border-color:var(--accent)}.uber-quick-location-bar{align-items:center;gap:8px;padding:8px 16px 2px;display:flex}.btn-quick-gps{color:var(--accent,#d4ff00);font-family:var(--font-body,"Inter", sans-serif);cursor:pointer;background:#d4ff0014;border:1px solid #d4ff0059;border-radius:20px;align-items:center;gap:7px;padding:6px 14px;font-size:.8rem;font-weight:700;transition:all .2s;display:inline-flex}.btn-quick-gps:hover{background:var(--accent,#d4ff00);color:#000;transform:translateY(-1px);box-shadow:0 4px 14px #d4ff0066}.usi-icon.gps-icon{color:var(--accent,#d4ff00)!important;background:#d4ff0026!important}.map-floating-controls{z-index:1000;flex-direction:row;align-items:center;gap:8px;display:flex;position:absolute;top:14px;right:14px}.btn-floating-theme{color:#fff;cursor:pointer;background:#141416;border:1px solid #fff3;border-radius:8px;align-items:center;gap:6px;padding:7px 12px;font-size:.78rem;font-weight:700;transition:all .2s;display:flex;box-shadow:0 4px 15px #00000080}.btn-floating-theme:hover{background:var(--accent);color:#000;border-color:var(--accent)}.auth-gate-modal-overlay{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);z-index:10000;background:#000000d9;justify-content:center;align-items:center;padding:20px;display:none;position:fixed;inset:0}.auth-gate-modal-overlay.active{animation:.25s fadeIn;display:flex}.auth-gate-modal-box{background:#111113;border:1px solid #ffffff1f;border-radius:16px;width:100%;max-width:440px;padding:30px;position:relative;box-shadow:0 25px 60px #000c}.agm-icon-wrap{border:1.5px solid var(--accent);width:48px;height:48px;color:var(--accent);background:#d4ff001f;border-radius:50%;justify-content:center;align-items:center;margin-bottom:12px;font-size:1.5rem;display:flex}.agm-header h3{font-family:var(--font-display);color:#fff;margin-bottom:6px;font-size:1.35rem;font-weight:800}.agm-header p{color:var(--text-secondary);margin-bottom:18px;font-size:.82rem;line-height:1.45}.agm-trip-preview{background:#ffffff08;border:1px solid #ffffff14;border-radius:10px;margin-bottom:18px;padding:12px 14px}.atp-row{justify-content:space-between;align-items:center;margin-bottom:4px;display:flex}.atp-veh{color:#fff;align-items:center;gap:6px;font-size:.9rem;font-weight:700;display:flex}.atp-fare{font-family:var(--font-display);color:var(--accent);font-size:1.05rem;font-weight:800}.atp-route{color:var(--text-tertiary);white-space:nowrap;text-overflow:ellipsis;align-items:center;gap:8px;font-size:.78rem;display:flex;overflow:hidden}.agm-tabs{border-bottom:1px solid #ffffff1a;gap:8px;margin-bottom:18px;padding-bottom:8px;display:flex}.agm-tab-btn{color:var(--text-tertiary);cursor:pointer;background:0 0;border:none;border-radius:6px;padding:6px 14px;font-size:.88rem;font-weight:700;transition:all .2s}.agm-tab-btn.active{color:var(--accent);background:#d4ff001f}.agm-tab-content{display:none}.agm-tab-content.active{display:block}.agm-field{margin-bottom:14px}.agm-field label{color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px;font-size:.76rem;font-weight:600;display:block}.agm-input{color:#fff;box-sizing:border-box;background:#18181b;border:1px solid #ffffff26;border-radius:8px;outline:none;width:100%;padding:10px 14px;font-size:.9rem;transition:border-color .2s}.agm-input:focus{border-color:var(--accent)}.agm-submit-btn{background:var(--accent);color:#000;cursor:pointer;border:none;border-radius:8px;justify-content:center;align-items:center;gap:8px;width:100%;margin-top:6px;padding:12px;font-size:.92rem;font-weight:800;transition:all .2s;display:flex}.agm-submit-btn:hover{background:var(--accent-hover);transform:translateY(-1px)}.agm-demo-box{color:var(--text-tertiary);border-top:1px solid #ffffff14;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;font-size:.78rem;display:flex}.btn-quick-demo{color:var(--text-primary);cursor:pointer;background:#ffffff0f;border:1px solid #ffffff26;border-radius:6px;padding:5px 10px;font-size:.75rem;font-weight:600;transition:all .2s}.btn-quick-demo:hover{border-color:var(--accent);color:var(--accent);background:#d4ff0026}.agm-footer-note{text-align:center;color:var(--text-tertiary);margin-top:16px;font-size:.72rem}.agm-alert{border-radius:6px;margin-bottom:14px;padding:8px 12px;font-size:.8rem}.agm-alert.error{color:#ff453a;background:#ff453a1f;border:1px solid #ff453a4d}.agm-alert.success{color:var(--success);background:#30d1581f;border:1px solid #30d1584d}.mobile-step-pill-bar,.mobile-checkout-bar{display:none}@media (width<=1024px){.checkout-wrap{grid-template-columns:1fr;gap:24px;margin-top:20px}.sticky-summary{position:static}}@media (width<=960px){body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}.checkout-wrap{margin-bottom:32px;padding:0 16px}.step-tracker{display:none}.checkout-nav{height:62px;padding:0 16px}.mobile-step-pill-bar{border-bottom:1px solid var(--border-subtle);scrollbar-width:none;background:#0d0d10f0;align-items:center;gap:8px;padding:10px 16px;display:flex;overflow-x:auto}.mobile-step-pill-bar::-webkit-scrollbar{display:none}.msp-pill{white-space:nowrap;border:1px solid var(--border-subtle);color:var(--text-tertiary);background:#ffffff0a;border-radius:9999px;align-items:center;gap:6px;padding:6px 12px;font-size:.74rem;font-weight:700;display:inline-flex}.msp-pill.done{color:var(--success);background:#30d1581a;border-color:#30d15859}.msp-pill.active{color:#000;background:var(--accent);border-color:var(--accent)}.form-grid{grid-template-columns:1fr}.vh-top-grid{grid-template-columns:1fr;gap:16px;padding:18px}.vh-img-wrap{height:180px}.vh-actions-bar{flex-wrap:wrap;gap:10px;padding:12px 18px}.section-panel,.summary-card{padding:20px 16px}.field-header-actions{flex-wrap:wrap;gap:8px}.btn-header-action,.btn-nav-back,.btn-edit-profile,.choice-pill,.btn-apply-promo,.btn-apply-voucher-action,.agm-submit-btn,.btn-confirm-map{min-height:44px}.f-input,.promo-input,.agm-input,.uber-search-input{font-size:16px!important}.input-box .f-input,.input-box select.f-input{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;padding-left:44px!important}.input-box select.f-input{padding-right:40px!important}#btn-submit-booking{display:none!important}.mobile-checkout-bar{z-index:940;-webkit-backdrop-filter:blur(20px);padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#0c0c0ef5;border-top:1px solid #ffffff1f;justify-content:space-between;align-items:center;gap:12px;position:fixed;bottom:0;left:0;right:0;box-shadow:0 -10px 30px #0000008c;display:flex!important}.mcb-total-wrap{flex-direction:column;min-width:0;display:flex}.mcb-label{text-transform:uppercase;letter-spacing:.05em;color:var(--text-tertiary);font-size:.68rem;font-weight:700}.mcb-amount{font-family:var(--font-display);color:var(--accent);font-variant-numeric:tabular-nums;font-size:1.25rem;font-weight:800;line-height:1.15}.mcb-actions{flex-shrink:0;align-items:center;gap:8px;display:flex}.mcb-summary-btn{border:1px solid var(--border-strong);min-height:44px;color:var(--text-primary);background:#ffffff0d;border-radius:9999px;padding:0 12px;font-size:.78rem;font-weight:700}.mcb-confirm-btn{background:var(--accent);color:#000;min-height:46px;font-family:var(--font-display);white-space:nowrap;border-radius:9999px;align-items:center;gap:6px;padding:0 18px;font-size:.88rem;font-weight:800;display:inline-flex;box-shadow:0 6px 20px #d4ff0047}.map-modal-overlay{align-items:stretch!important;padding:0!important}.map-modal-box{border:none!important;border-radius:0!important;width:100%!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important}.map-modal-header{padding:calc(12px + env(safe-area-inset-top)) 16px 12px}.uber-search-container{padding:10px 14px}.uber-quick-location-bar{padding:8px 0 0}.map-canvas-container{flex:auto!important;height:auto!important;min-height:220px!important}.map-floating-controls{gap:6px;top:10px;right:10px}.btn-floating-pitch,.btn-floating-theme{min-height:38px;padding:6px 10px;font-size:.74rem}.btn-floating-locate{bottom:14px;right:14px}.map-footer-bar{padding:12px 16px calc(12px + env(safe-area-inset-bottom));flex-wrap:wrap;gap:10px}.mf-location-info{flex:180px}.btn-confirm-map{justify-content:center;width:100%}.voucher-modal-overlay,.auth-gate-modal-overlay,.success-overlay{align-items:flex-end!important;padding:0!important}.voucher-modal-box,.auth-gate-modal-box,.confirmation-modal{width:100%!important;max-width:100%!important;max-height:90dvh!important;padding:22px 16px calc(20px + env(safe-area-inset-bottom))!important;border-radius:22px 22px 0 0!important;overflow-y:auto!important}.voucher-modal-box{padding:0 0 calc(16px + env(safe-area-inset-bottom))!important}.vouchers-list{max-height:none;padding:16px}}@media (width<=480px){.checkout-nav{height:58px;padding:0 12px}.brand-badge{display:none}.btn-nav-back{padding:8px 12px;font-size:.8rem}.rider-folded-card{flex-direction:column;align-items:stretch}.btn-edit-profile{justify-content:center;width:100%}.ticket-grid{grid-template-columns:1fr}.voucher-card{flex-direction:column;align-items:stretch;gap:12px}.btn-apply-voucher-action{text-align:center;width:100%}.agm-demo-box{flex-direction:column;align-items:stretch;gap:8px}}@media (width<=440px){.ew-cat-row{grid-template-columns:1fr!important}}@media (height<=540px) and (width<=920px){.map-canvas-container{min-height:150px!important}.map-footer-bar{padding:8px 14px calc(8px + env(safe-area-inset-bottom))}.btn-confirm-map{width:auto}}</style>
+  <link rel="icon" type="image/png" href="/assets/rownaa-logo.XXdoLoq1.png" />
   <script type="module" crossorigin src="/assets/modulepreload-polyfill.axk1WA_r.js"></script>
   <link rel="stylesheet" crossorigin href="/assets/checkout.B8UBeR3g.css">
-  <link rel="stylesheet" crossorigin href="/assets/mobile-app.CGFEaiVb.css">
+  <link rel="stylesheet" crossorigin href="/assets/mobile-app.CuDMtuzf.css">
 </head>
 
 <body>
@@ -365,10 +369,31 @@
               <div class="input-box">
                 <i class="ph ph-flag-pennant input-icon"></i>
                 <input type="text" class="f-input" id="c-dropoff"
-                  placeholder="e.g. Hazrat Shahjalal Airport / As Directed" oninput="onCheckoutLocationChange()"
+                  placeholder="Airport / Destination (or As Directed)" oninput="onCheckoutLocationChange()"
                   onchange="onCheckoutLocationChange()" />
               </div>
             </div>
+          </div>
+
+          <!-- Embedded Uber-Style Live Route & Distance Preview -->
+          <div id="checkout-inline-route-card" style="margin:6px 0 18px;border:1px solid var(--border-subtle);border-radius:14px;overflow:hidden;background:#0e1118;">
+            <div style="position:relative;height:205px;width:100%;background:#131722;">
+              <div id="checkout-inline-map-canvas" style="width:100%;height:100%;"></div>
+              <div style="position:absolute;left:12px;right:12px;bottom:10px;z-index:500;background:rgba(9,9,11,0.92);backdrop-filter:blur(10px);border:1px solid rgba(212,255,0,0.4);border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.78rem;color:#fff;">
+                <span id="checkout-inline-route-metrics" style="font-weight:700;color:var(--accent);">Enter Pickup &amp; Dropoff to see exact route &amp; distance</span>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <button type="button" class="btn-header-action" style="min-height:26px;padding:3px 9px;font-size:0.72rem;" onclick="swapCheckoutLocations()" title="Swap Pickup &amp; Dropoff">
+                    <i class="ph-bold ph-arrows-left-right"></i> Swap A⇄B
+                  </button>
+                  <button type="button" class="btn-header-action accent" style="min-height:26px;padding:3px 9px;font-size:0.72rem;" onclick="openMapModal('pickup')">
+                    <i class="ph-bold ph-arrows-out-simple"></i> Expand Map
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="checkout-map-disabled-notice" style="display:none;margin:6px 0 18px;padding:10px 14px;border-radius:10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#fbbf24;font-size:0.8rem;font-weight:600;">
+            <i class="ph-fill ph-info"></i> Interactive map view is disabled by administrator. Enter pickup and destination addresses manually.
           </div>
 
           <!-- User-Controlled Travel Date & Pickup Time -->
@@ -716,9 +741,19 @@
           <i class="ph-fill ph-map-pin" id="map-target-icon"></i>
           <span id="map-target-title">Select Pickup Point on Map</span>
         </div>
-        <button type="button" class="modal-close-btn" onclick="closeMapModal()">
-          <i class="ph ph-x"></i>
-        </button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" id="map-role-tab-pickup" onclick="openMapModal('pickup')"
+            style="border:none;border-radius:8px;padding:5px 11px;font-size:0.74rem;font-weight:800;cursor:pointer;background:var(--accent);color:#09090b;">
+            A · Pickup
+          </button>
+          <button type="button" id="map-role-tab-dropoff" onclick="openMapModal('dropoff')"
+            style="border:none;border-radius:8px;padding:5px 11px;font-size:0.74rem;font-weight:800;cursor:pointer;background:rgba(255,255,255,0.08);color:#e4e4e7;">
+            B · Dropoff
+          </button>
+          <button type="button" class="modal-close-btn" onclick="closeMapModal()" style="margin-left:4px;">
+            <i class="ph ph-x"></i>
+          </button>
+        </div>
       </div>
 
       <!-- Uber-Style Instant Location Search Bar -->
@@ -763,14 +798,19 @@
           <div class="pin-shadow"></div>
         </div>
 
+        <div id="map-route-live-pill"
+          style="display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:960;background:rgba(10,12,18,0.92);backdrop-filter:blur(12px);border:1px solid rgba(204,255,0,0.4);color:#f8fafc;padding:6px 14px;border-radius:999px;font-size:0.75rem;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,0.5);">
+        </div>
+
         <div class="map-floating-controls">
           <button type="button" class="btn-floating-pitch" id="btn-floating-pitch" onclick="toggleMapPitch()"
-            title="Toggle 3D / 2D Perspective">
-            <i class="ph-bold ph-cube"></i> <span id="pitch-toggle-label">3D</span>
+            title="Show Nearby Fleet Cars on Map">
+            <i class="ph-bold ph-car"></i> <span id="pitch-toggle-label">Cars</span>
           </button>
           <button type="button" class="btn-floating-theme" id="btn-floating-theme" onclick="toggleMapTheme()"
-            title="Switch Map Theme (Voyager / Dark / Positron)">
-            <i class="ph-bold ph-sun" id="theme-toggle-icon"></i> <span id="theme-toggle-label">Voyager</span>
+            title="Switch Map Layer (Google Streets / Satellite / OSM / Dark)">
+            <i class="ph-bold ph-map-trifold" id="theme-toggle-icon"></i> <span id="theme-toggle-label">Google
+              Streets</span>
           </button>
         </div>
 
@@ -874,10 +914,16 @@
         <button type="button" class="agm-submit-btn" id="btn-agm-login" onclick="submitAuthGateLogin()">
           <i class="ph-bold ph-lock-key"></i> Sign In &amp; Confirm Reservation
         </button>
+        <div id="agm-google-wrap" style="display:none;margin-top:10px;">
+          <button type="button" id="btn-agm-google" onclick="startCheckoutGoogleAuth()" style="width:100%;height:42px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:#ffffff;color:#111315;font-weight:600;font-size:0.86rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+            <span>Continue with Google</span>
+          </button>
+        </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:0.78rem;">
           <a id="agm-login-link" href="login-sliding.html?redirect=checkout.html"
             onclick="this.href='login-sliding.html?redirect=' + encodeURIComponent(window.location.pathname.split('/').pop() + window.location.search)"
-            style="color:var(--accent);text-decoration:underline;">Forgot password / Google Sign-In?</a>
+            style="color:var(--accent);text-decoration:underline;">Forgot password / full login page?</a>
         </div>
       </div>
 
@@ -939,10 +985,12 @@
     let activeMapTarget = 'pickup';
     let mapInstance = null;
     let mapMarker = null;
+    let checkoutGeoCoords = { pickup: null, dropoff: null };
     let selectedMapLocation = {
       name: 'Gulshan 2 Circle, Dhaka',
       lat: 23.7936,
-      lng: 90.4137
+      lng: 90.4137,
+      zone: 'Gulshan 2'
     };
 
     // Landmark Geo-Coordinates Database
@@ -1625,7 +1673,14 @@
     async function searchNominatim(query) {
       const dropdown = document.getElementById('uber-suggestions');
       try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ', Bangladesh')}&limit=4&addressdetails=1`, {
+        if (window.RownaaGeo) {
+          const results = await window.RownaaGeo.geocode(query, selectedMapLocation.lat, selectedMapLocation.lng);
+          if (results && results.length > 0) {
+            renderSearchSuggestions(results);
+            return;
+          }
+        }
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ', Bangladesh')}&limit=6&addressdetails=1`, {
           headers: { 'Accept-Language': 'en' }
         });
         if (res.ok) {
@@ -1646,25 +1701,24 @@
     }
 
     function selectSearchResult(idx, lat, lng, name) {
-      selectedMapLocation = { name, lat, lng };
+      selectedMapLocation = { name, lat, lng, zone: selectedMapLocation.zone };
       const searchInput = document.getElementById('map-search-input');
       if (searchInput) searchInput.value = name;
 
       document.getElementById('map-display-address').textContent = name;
-      document.getElementById('map-display-coords').textContent = `${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E (Selected Location)`;
+      document.getElementById('map-display-coords').textContent = `${lat.toFixed(5)}° N, ${lng.toFixed(5)}° E (Exact Selected Location)`;
 
       const dropdown = document.getElementById('uber-suggestions');
       if (dropdown) dropdown.style.display = 'none';
 
       if (mapInstance) {
-        if (typeof mapInstance.flyTo === 'function') {
-          mapInstance.flyTo({ center: [lng, lat], zoom: 15, duration: 800 });
-        }
-        if (mapMarker) {
-          if (typeof mapMarker.setLngLat === 'function') mapMarker.setLngLat([lng, lat]);
-          else if (typeof mapMarker.setLatLng === 'function') mapMarker.setLatLng([lat, lng]);
+        if (typeof mapInstance.setView === 'function') {
+          mapInstance.setView([lat, lng], 16);
+        } else if (typeof mapInstance.flyTo === 'function') {
+          mapInstance.flyTo({ center: [lng, lat], zoom: 16, duration: 700 });
         }
       }
+      refreshCheckoutMapOverlays();
     }
 
     function clearMapSearch() {
@@ -1724,44 +1778,35 @@
     }
 
     async function reverseGeocodeCoordinates(lat, lng) {
-      let closest = null;
-      let minDistance = Infinity;
-
-      for (const item of LOCATION_DATABASE) {
-        const d = Math.hypot(item.lat - lat, item.lng - lng);
-        if (d < minDistance) {
-          minDistance = d;
-          closest = item;
-        }
+      if (window.RownaaGeo) {
+        try {
+          const loc = await window.RownaaGeo.reverse(lat, lng);
+          if (loc && loc.name) {
+            selectedMapLocation.name = loc.name;
+            selectedMapLocation.zone = loc.zone || selectedMapLocation.zone;
+            document.getElementById('map-display-address').textContent = loc.name;
+            document.getElementById('map-display-coords').textContent = `${lat.toFixed(5)}° N, ${lng.toFixed(5)}° E · Zone: ${loc.zone || 'Dhaka'}`;
+            const bubble = document.getElementById('pin-bubble-text');
+            if (bubble) bubble.textContent = loc.shortName || loc.name;
+            return;
+          }
+        } catch (_) { }
       }
 
+      let closest = null;
+      let minDistance = Infinity;
+      for (const item of LOCATION_DATABASE) {
+        const d = Math.hypot(item.lat - lat, item.lng - lng);
+        if (d < minDistance) { minDistance = d; closest = item; }
+      }
       if (minDistance < 0.012 && closest) {
         selectedMapLocation.name = closest.name;
         document.getElementById('map-display-address').textContent = closest.name;
-        document.getElementById('map-display-coords').textContent = `${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E (Near ${closest.name})`;
+        document.getElementById('map-display-coords').textContent = `${lat.toFixed(5)}° N, ${lng.toFixed(5)}° E (Near ${closest.name})`;
         const bubble = document.getElementById('pin-bubble-text');
         if (bubble) bubble.textContent = closest.name;
         return;
       }
-
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`, {
-          headers: { 'Accept-Language': 'en' }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.display_name) {
-            const parts = data.display_name.split(', ');
-            const shortName = parts.slice(0, 3).join(', ');
-            selectedMapLocation.name = shortName;
-            document.getElementById('map-display-address').textContent = shortName;
-            document.getElementById('map-display-coords').textContent = `${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E (GPS Pinned)`;
-            const bubble = document.getElementById('pin-bubble-text');
-            if (bubble) bubble.textContent = shortName;
-            return;
-          }
-        }
-      } catch (e) { }
 
       selectedMapLocation.name = `Location (${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E), Dhaka`;
       document.getElementById('map-display-address').textContent = selectedMapLocation.name;
@@ -1773,58 +1818,115 @@
       if (!inp) return;
 
       const prevPlaceholder = inp.placeholder;
-      inp.placeholder = 'Detecting current GPS location...';
+      inp.placeholder = 'Detecting exact GPS location...';
 
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
-          (pos) => {
+          async (pos) => {
             const lat = pos.coords.latitude;
             const lng = pos.coords.longitude;
             selectedMapLocation.lat = lat;
             selectedMapLocation.lng = lng;
-
-            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`, { headers: { 'Accept-Language': 'en' } })
-              .then(r => r.json())
-              .then(data => {
-                const addr = data.display_name || `${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E`;
-                inp.value = addr;
-                inp.placeholder = prevPlaceholder;
-                if (typeof updatePrice === 'function') updatePrice();
-              })
-              .catch(() => {
-                inp.value = 'Gulshan 2 Circle, Dhaka';
-                inp.placeholder = prevPlaceholder;
-                if (typeof updatePrice === 'function') updatePrice();
-              });
+            const loc = window.RownaaGeo ? await window.RownaaGeo.reverse(lat, lng) : null;
+            const addr = loc?.name || `${lat.toFixed(5)}° N, ${lng.toFixed(5)}° E`;
+            inp.value = addr;
+            inp.dataset.lat = String(lat);
+            inp.dataset.lng = String(lng);
+            inp.dataset.zone = loc?.zone || '';
+            if (inp.id === 'c-pickup') checkoutGeoCoords.pickup = { name: addr, lat, lng, zone: loc?.zone };
+            if (inp.id === 'c-dropoff') checkoutGeoCoords.dropoff = { name: addr, lat, lng, zone: loc?.zone };
+            inp.placeholder = prevPlaceholder;
+            if (typeof onCheckoutLocationChange === 'function') onCheckoutLocationChange();
           },
           () => {
             inp.value = 'Gulshan 2 Circle, Dhaka (GPS Auto-Detected)';
             inp.placeholder = prevPlaceholder;
-            if (typeof updatePrice === 'function') updatePrice();
+            if (typeof onCheckoutLocationChange === 'function') onCheckoutLocationChange();
           },
-          { timeout: 5000 }
+          { timeout: 6500, enableHighAccuracy: true }
         );
       } else {
         inp.value = 'Gulshan 2 Circle, Dhaka';
-        if (typeof updatePrice === 'function') updatePrice();
+        if (typeof onCheckoutLocationChange === 'function') onCheckoutLocationChange();
       }
     }
     window.quickFillCurrentLocation = quickFillCurrentLocation;
 
+    function applyCheckoutMapPolicyUI() {
+      if (!window.RownaaGeo) return;
+      const role = window.RownaaGeo.detectCurrentRole();
+      const enabled = window.RownaaGeo.isMapEnabledForRole(role);
+      const allowGps = window.RownaaGeo.hasFeature('gpsCurrentLocation', role);
+      const allowPin = window.RownaaGeo.hasFeature('tapToPinOnMap', role);
+      const allowSat = window.RownaaGeo.hasFeature('satelliteHybridView', role);
+
+      const inlineCard = document.getElementById('checkout-inline-route-card');
+      const notice = document.getElementById('checkout-map-disabled-notice');
+      if (inlineCard) inlineCard.style.display = enabled ? 'block' : 'none';
+      if (notice) notice.style.display = enabled ? 'none' : 'block';
+
+      document.querySelectorAll('.btn-header-action').forEach(btn => {
+        const oc = btn.getAttribute('onclick') || '';
+        if (oc.includes('quickFillCurrentLocation')) btn.style.display = (enabled && allowGps) ? '' : 'none';
+        else if (oc.includes('openMapModal')) btn.style.display = (enabled && allowPin) ? '' : 'none';
+      });
+      if (!allowSat && activeMapTheme === 'google_hybrid') activeMapTheme = 'google_streets';
+      if (enabled) renderCheckoutInlineRouteMap();
+    }
+    window.addEventListener('rownaa:mapPolicyLoaded', applyCheckoutMapPolicyUI);
+
+    function swapCheckoutLocations() {
+      const pEl = document.getElementById('c-pickup');
+      const dEl = document.getElementById('c-dropoff');
+      if (!pEl || !dEl) return;
+      const tv = pEl.value; pEl.value = dEl.value; dEl.value = tv;
+      const tLat = pEl.dataset.lat || '', tLng = pEl.dataset.lng || '', tZ = pEl.dataset.zone || '';
+      if (dEl.dataset.lat) pEl.dataset.lat = dEl.dataset.lat; else delete pEl.dataset.lat;
+      if (dEl.dataset.lng) pEl.dataset.lng = dEl.dataset.lng; else delete pEl.dataset.lng;
+      if (dEl.dataset.zone) pEl.dataset.zone = dEl.dataset.zone; else delete pEl.dataset.zone;
+      if (tLat) dEl.dataset.lat = tLat; else delete dEl.dataset.lat;
+      if (tLng) dEl.dataset.lng = tLng; else delete dEl.dataset.lng;
+      if (tZ) dEl.dataset.zone = tZ; else delete dEl.dataset.zone;
+      const tc = checkoutGeoCoords.pickup;
+      checkoutGeoCoords.pickup = checkoutGeoCoords.dropoff;
+      checkoutGeoCoords.dropoff = tc;
+      onCheckoutLocationChange();
+    }
+    window.swapCheckoutLocations = swapCheckoutLocations;
+
     function openMapModal(target) {
+      if (window.RownaaGeo) {
+        const role = window.RownaaGeo.detectCurrentRole();
+        if (!window.RownaaGeo.isMapEnabledForRole(role) || !window.RownaaGeo.hasFeature('tapToPinOnMap', role)) {
+          alert('Map selection is currently disabled by administrator.');
+          return;
+        }
+      }
       activeMapTarget = target;
       const titleEl = document.getElementById('map-target-title');
       const iconEl = document.getElementById('map-target-icon');
       const labelEl = document.getElementById('map-selection-type-label');
+      const tabP = document.getElementById('map-role-tab-pickup');
+      const tabD = document.getElementById('map-role-tab-dropoff');
+
+      if (tabP) { tabP.style.background = target === 'pickup' ? 'var(--accent)' : 'rgba(255,255,255,0.08)'; tabP.style.color = target === 'pickup' ? '#09090b' : '#e4e4e7'; }
+      if (tabD) { tabD.style.background = target === 'dropoff' ? '#f59e0b' : 'rgba(255,255,255,0.08)'; tabD.style.color = target === 'dropoff' ? '#09090b' : '#e4e4e7'; }
 
       if (target === 'pickup') {
-        titleEl.textContent = 'Select Pickup Point on Map';
+        titleEl.textContent = 'Select Pickup Point (A) on Map';
         iconEl.className = 'ph-fill ph-map-pin';
         labelEl.textContent = 'Selected Pickup Point';
       } else {
-        titleEl.textContent = 'Select Drop-off Destination on Map';
+        titleEl.textContent = 'Select Drop-off Destination (B) on Map';
         iconEl.className = 'ph-fill ph-flag-pennant';
         labelEl.textContent = 'Selected Drop-off Destination';
+      }
+
+      const existing = checkoutGeoCoords[target === 'pickup' ? 'pickup' : 'dropoff'];
+      if (existing && existing.lat && existing.lng) {
+        selectedMapLocation = { ...existing };
+      } else if (target === 'pickup') {
+        locateUserCurrentPosition(true);
       }
 
       clearMapSearch();
@@ -1832,10 +1934,6 @@
       document.body.classList.add('modal-open');
       document.body.style.overflow = 'hidden';
 
-      // Auto-detect user current location on open
-      locateUserCurrentPosition(true);
-
-      // Initialize or resize map
       setTimeout(() => {
         initOrRefreshMap();
       }, 120);
@@ -1848,195 +1946,182 @@
     }
 
     // =========================================================
-    // PATHAO & UBER GRADE MAPLIBRE GL VECTOR MAPPING ENGINE
+    // GOOGLE-DETAIL INTERACTIVE MAP + LIVE FLEET & ROUTE ENGINE
     // =========================================================
-    let activeMapTheme = 'voyager';
-    let isMap3D = false;
-    let currentTileLayer = null; // Backwards-compatible reference for tests
-    const CARTO_VECTOR_STYLES = {
-      voyager: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
-      dark: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-      light: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json'
-    };
-    const CARTO_RASTER_FALLBACK = {
-      voyager: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-      dark: 'https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png',
-      light: 'https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png'
-    };
+    let activeMapTheme = 'google_streets';
+    let currentTileLayer = null;
+    let mapOverlayLayer = null;
+    let showCarsOnMap = true;
+
+    async function refreshCheckoutMapOverlays() {
+      if (!mapInstance || typeof window.L === 'undefined' || !window.RownaaGeo) return;
+      if (!mapOverlayLayer) {
+        mapOverlayLayer = L.layerGroup().addTo(mapInstance);
+      }
+      mapOverlayLayer.clearLayers();
+
+      const pill = document.getElementById('map-route-live-pill');
+      const pills = [];
+
+      // 1. Show Pickup + Dropoff + OSRM Route Polyline if available
+      const pCoords = activeMapTarget === 'pickup'
+        ? { lat: selectedMapLocation.lat, lng: selectedMapLocation.lng, name: selectedMapLocation.name }
+        : (checkoutGeoCoords.pickup || null);
+      const dCoords = activeMapTarget === 'dropoff'
+        ? { lat: selectedMapLocation.lat, lng: selectedMapLocation.lng, name: selectedMapLocation.name }
+        : (checkoutGeoCoords.dropoff || null);
+
+      if (pCoords && pCoords.lat && pCoords.lng) {
+        L.circleMarker([pCoords.lat, pCoords.lng], {
+          radius: 7, color: '#ffffff', weight: 2, fillColor: '#0ea5e9', fillOpacity: 1
+        }).bindPopup(`<strong>Pickup / Customer</strong><br>${escHtml(pCoords.name || '')}`).addTo(mapOverlayLayer);
+      }
+      if (dCoords && dCoords.lat && dCoords.lng) {
+        L.circleMarker([dCoords.lat, dCoords.lng], {
+          radius: 7, color: '#ffffff', weight: 2, fillColor: '#f59e0b', fillOpacity: 1
+        }).bindPopup(`<strong>Drop-off Destination</strong><br>${escHtml(dCoords.name || '')}`).addTo(mapOverlayLayer);
+      }
+      if (pCoords && dCoords && (Math.abs(pCoords.lat - dCoords.lat) > 0.001 || Math.abs(pCoords.lng - dCoords.lng) > 0.001)) {
+        const rt = await window.RownaaGeo.computeRoute(pCoords.lat, pCoords.lng, dCoords.lat, dCoords.lng, pCoords.name, dCoords.name);
+        if (rt && Array.isArray(rt.polyline) && rt.polyline.length >= 2) {
+          L.polyline(rt.polyline, { color: '#ccff00', weight: 4.5, opacity: 0.92 }).addTo(mapOverlayLayer);
+        }
+        if (rt?.distanceKm) {
+          pills.push(`Route: ${rt.distanceKm} km (~${rt.estimatedMinutes} min)`);
+        }
+      }
+
+      // 2. Show Live Nearby Cars relative to Customer location
+      if (showCarsOnMap) {
+        const refLat = selectedMapLocation.lat || 23.7936;
+        const refLng = selectedMapLocation.lng || 90.4137;
+        const nearby = await window.RownaaGeo.fetchNearbyCars(refLat, refLng, selectedMapLocation.name, currentCarClass);
+        const cars = nearby?.fleet || [];
+        cars.forEach(car => {
+          if (!car.lat || !car.lng) return;
+          const icon = L.divIcon({
+            className: '',
+            html: '<div class="rownaa-car-marker" title="Live Vehicle"><i class="ph-fill ph-car"></i></div>',
+            iconSize: [32, 32],
+            iconAnchor: [16, 16]
+          });
+          L.marker([car.lat, car.lng], { icon })
+            .bindPopup(`<strong>${escHtml(car.name)}</strong><br>${escHtml(car.category || '')}<br><span style="color:#4ade80;">${car.roadDistanceKm || car.distanceKm} km from customer · ~${car.etaMinutes} min</span>`)
+            .addTo(mapOverlayLayer);
+        });
+        if (cars[0]) {
+          pills.push(`Nearest Car: ${cars[0].name} (${cars[0].roadDistanceKm || cars[0].distanceKm} km · ~${cars[0].etaMinutes} min)`);
+        }
+      }
+
+      if (pill) {
+        if (pills.length > 0) {
+          pill.textContent = pills.join('  ·  ');
+          pill.style.display = 'block';
+        } else {
+          pill.style.display = 'none';
+        }
+      }
+    }
 
     function initOrRefreshMap() {
       const container = document.getElementById('map-canvas');
       if (!container) return;
 
-      if (typeof maplibregl === 'undefined' && typeof window.L === 'undefined') {
+      if (typeof window.L === 'undefined') {
         container.innerHTML = `
         <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;color:var(--text-secondary);">
           <i class="ph ph-map-pin" style="font-size:3rem;color:var(--accent);margin-bottom:10px;"></i>
-          <h4 style="color:#fff;margin-bottom:6px;">Interactive Vector Map Active</h4>
-          <p style="font-size:0.85rem;max-width:380px;">Type in the search bar above or pan the map to set your exact location.</p>
+          <h4 style="color:#fff;margin-bottom:6px;">Interactive Map Loading</h4>
+          <p style="font-size:0.85rem;max-width:380px;">Type in the search bar above to select any exact street or landmark.</p>
         </div>
       `;
         return;
       }
 
       if (!mapInstance) {
-        let mapLibreSuccess = false;
-        const canUseMapLibre = typeof maplibregl !== 'undefined' && (typeof maplibregl.supported === 'function' ? maplibregl.supported() : true);
+        mapInstance = L.map('map-canvas', {
+          center: [selectedMapLocation.lat, selectedMapLocation.lng],
+          zoom: 16,
+          zoomControl: false,
+          attributionControl: false
+        });
+        L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(mapInstance);
+        L.control.zoom({ position: 'topleft' }).addTo(mapInstance);
+        currentTileLayer = window.RownaaGeo
+          ? window.RownaaGeo.createTileLayer(L, activeMapTheme).addTo(mapInstance)
+          : L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}', { subdomains: '0123', maxZoom: 21 }).addTo(mapInstance);
 
-        if (canUseMapLibre) {
-          try {
-            // High-Performance Vector Map (Pathao & Uber Engine)
-            mapInstance = new maplibregl.Map({
-              container: 'map-canvas',
-              style: CARTO_VECTOR_STYLES[activeMapTheme] || CARTO_VECTOR_STYLES.voyager,
-              center: [selectedMapLocation.lng, selectedMapLocation.lat],
-              zoom: 15,
-              pitch: isMap3D ? 45 : 0,
-              bearing: isMap3D ? -12 : 0,
-              attributionControl: false
-            });
+        mapInstance.on('movestart', () => {
+          const pinEl = document.getElementById('uber-center-pin');
+          if (pinEl) pinEl.classList.add('moving');
+          const bubbleText = document.getElementById('pin-bubble-text');
+          if (bubbleText) bubbleText.textContent = 'Locating exact address...';
+        });
 
-            // Top-left Navigation Controls (Zoom In/Out + Reset Bearing)
-            mapInstance.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), 'top-left');
-            mapInstance.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+        mapInstance.on('moveend', () => {
+          const pinEl = document.getElementById('uber-center-pin');
+          if (pinEl) pinEl.classList.remove('moving');
+          const center = mapInstance.getCenter();
+          selectedMapLocation.lat = center.lat;
+          selectedMapLocation.lng = center.lng;
+          reverseGeocodeCoordinates(center.lat, center.lng);
+          refreshCheckoutMapOverlays();
+        });
 
-            // Initial pin bubble text sync
-            const bubble = document.getElementById('pin-bubble-text');
-            if (bubble) bubble.textContent = selectedMapLocation.name;
+        mapInstance.on('click', (e) => {
+          if (e?.latlng) mapInstance.panTo([e.latlng.lat, e.latlng.lng], { animate: true });
+        });
 
-            // Signature Uber / Pathao Center Pin Interaction
-            mapInstance.on('movestart', () => {
-              const pinEl = document.getElementById('uber-center-pin');
-              if (pinEl) pinEl.classList.add('moving');
-              const bubbleText = document.getElementById('pin-bubble-text');
-              if (bubbleText) bubbleText.textContent = 'Locating pickup point...';
-            });
-
-            mapInstance.on('moveend', () => {
-              const pinEl = document.getElementById('uber-center-pin');
-              if (pinEl) pinEl.classList.remove('moving');
-
-              const center = mapInstance.getCenter();
-              selectedMapLocation.lat = center.lat;
-              selectedMapLocation.lng = center.lng;
-              reverseGeocodeCoordinates(center.lat, center.lng);
-            });
-
-            // Click to center map and pin
-            mapInstance.on('click', (e) => {
-              const { lng, lat } = e.lngLat;
-              mapInstance.flyTo({ center: [lng, lat], duration: 500, essential: true });
-            });
-
-            mapLibreSuccess = true;
-          } catch (e) {
-            console.warn('[Map Engine] MapLibre WebGL unavailable, falling back to Leaflet raster engine:', e);
-            mapLibreSuccess = false;
-            mapInstance = null;
-          }
-        }
-
-        if (!mapLibreSuccess && typeof window.L !== 'undefined') {
-          // Fallback for headless environments or software rasterizer
-          mapInstance = L.map('map-canvas', {
-            center: [selectedMapLocation.lat, selectedMapLocation.lng],
-            zoom: 14,
-            zoomControl: false,
-            attributionControl: false
-          });
-          L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(mapInstance);
-          L.control.zoom({ position: 'topleft' }).addTo(mapInstance);
-          currentTileLayer = L.tileLayer(CARTO_RASTER_FALLBACK[activeMapTheme] || CARTO_RASTER_FALLBACK.voyager, {
-            attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-            maxZoom: 20
-          }).addTo(mapInstance);
-
-          setTimeout(() => {
-            if (mapInstance && typeof mapInstance.invalidateSize === 'function') {
-              mapInstance.invalidateSize();
-            }
-          }, 150);
-          setTimeout(() => {
-            if (mapInstance && typeof mapInstance.invalidateSize === 'function') {
-              mapInstance.invalidateSize();
-            }
-          }, 350);
-        }
+        setTimeout(() => { if (mapInstance) mapInstance.invalidateSize(); }, 150);
+        setTimeout(() => { if (mapInstance) mapInstance.invalidateSize(); refreshCheckoutMapOverlays(); }, 350);
       } else {
-        if (typeof mapInstance.resize === 'function') {
-          mapInstance.resize();
-        } else if (typeof mapInstance.invalidateSize === 'function') {
-          mapInstance.invalidateSize();
-        }
-
-        if (typeof mapInstance.flyTo === 'function') {
-          mapInstance.flyTo({
-            center: [selectedMapLocation.lng, selectedMapLocation.lat],
-            zoom: 15,
-            pitch: isMap3D ? 45 : 0,
-            duration: 400
-          });
-        } else if (typeof mapInstance.setView === 'function') {
-          mapInstance.setView([selectedMapLocation.lat, selectedMapLocation.lng], 14);
-        }
-
+        if (typeof mapInstance.invalidateSize === 'function') mapInstance.invalidateSize();
+        mapInstance.setView([selectedMapLocation.lat, selectedMapLocation.lng], 16);
         const bubble = document.getElementById('pin-bubble-text');
         if (bubble) bubble.textContent = selectedMapLocation.name;
+        refreshCheckoutMapOverlays();
       }
     }
 
-    // Toggle 3D Perspective (Uber & Google Maps Tilt Angle)
     function toggleMapPitch() {
-      if (!mapInstance || typeof mapInstance.easeTo !== 'function') return;
-      isMap3D = !isMap3D;
-      mapInstance.easeTo({
-        pitch: isMap3D ? 45 : 0,
-        bearing: isMap3D ? -15 : 0,
-        duration: 800
-      });
+      showCarsOnMap = !showCarsOnMap;
       const label = document.getElementById('pitch-toggle-label');
-      if (label) label.textContent = isMap3D ? '2D' : '3D';
+      if (label) label.textContent = showCarsOnMap ? 'Cars On' : 'Cars Off';
+      refreshCheckoutMapOverlays();
     }
 
-    // Toggle Theme: Voyager (Pathao Day) -> Dark Matter (Uber Black) -> Positron (Google Clean)
-    const THEME_CYCLE = ['voyager', 'dark', 'light'];
+    const THEME_CYCLE = ['google_streets', 'google_hybrid', 'osm_detail', 'dark'];
     function toggleMapTheme() {
-      if (!mapInstance) return;
+      if (!mapInstance || typeof window.L === 'undefined') return;
       const currentIdx = THEME_CYCLE.indexOf(activeMapTheme);
       activeMapTheme = THEME_CYCLE[(currentIdx + 1) % THEME_CYCLE.length];
 
-      if (typeof mapInstance.setStyle === 'function') {
-        mapInstance.setStyle(CARTO_VECTOR_STYLES[activeMapTheme]);
-      } else if (currentTileLayer && typeof window.L !== 'undefined') {
-        mapInstance.removeLayer(currentTileLayer);
-        currentTileLayer = L.tileLayer(CARTO_RASTER_FALLBACK[activeMapTheme] || CARTO_RASTER_FALLBACK.voyager, {
-          attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-          maxZoom: 20
-        }).addTo(mapInstance);
-      }
+      if (currentTileLayer) mapInstance.removeLayer(currentTileLayer);
+      currentTileLayer = window.RownaaGeo
+        ? window.RownaaGeo.createTileLayer(L, activeMapTheme).addTo(mapInstance)
+        : L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(mapInstance);
 
-      const themeIcon = document.getElementById('theme-toggle-icon');
       const themeLabel = document.getElementById('theme-toggle-label');
-
-      if (themeLabel) {
-        if (activeMapTheme === 'voyager') themeLabel.textContent = 'Voyager';
-        else if (activeMapTheme === 'dark') themeLabel.textContent = 'Dark';
-        else themeLabel.textContent = 'Positron';
-      }
-
-      if (themeIcon) {
-        if (activeMapTheme === 'dark') themeIcon.className = 'ph-bold ph-moon';
-        else if (activeMapTheme === 'voyager') themeIcon.className = 'ph-bold ph-sun';
-        else themeIcon.className = 'ph-bold ph-map-trifold';
-      }
+      const preset = window.RownaaGeo?.LAYER_PRESETS?.[activeMapTheme];
+      if (themeLabel && preset) themeLabel.textContent = preset.label;
     }
 
     function confirmMapLocation() {
-      if (activeMapTarget === 'pickup') {
-        document.getElementById('c-pickup').value = selectedMapLocation.name;
-      } else {
-        document.getElementById('c-dropoff').value = selectedMapLocation.name;
+      const targetId = activeMapTarget === 'pickup' ? 'c-pickup' : 'c-dropoff';
+      const inp = document.getElementById(targetId);
+      if (inp) {
+        inp.value = selectedMapLocation.name;
+        inp.dataset.lat = String(selectedMapLocation.lat);
+        inp.dataset.lng = String(selectedMapLocation.lng);
+        inp.dataset.zone = selectedMapLocation.zone || '';
       }
+      checkoutGeoCoords[activeMapTarget === 'pickup' ? 'pickup' : 'dropoff'] = {
+        name: selectedMapLocation.name,
+        lat: selectedMapLocation.lat,
+        lng: selectedMapLocation.lng,
+        zone: selectedMapLocation.zone || ''
+      };
       closeMapModal();
       onCheckoutLocationChange();
     }
@@ -2096,10 +2181,84 @@
       return 15;
     }
 
+    let checkoutInlineMapInst = null;
+    let checkoutInlineMapOverlay = null;
+    async function renderCheckoutInlineRouteMap(routeObj = null) {
+      if (!window.RownaaGeo) return;
+      const role = window.RownaaGeo.detectCurrentRole();
+      if (!window.RownaaGeo.isMapEnabledForRole(role)) return;
+      const container = document.getElementById('checkout-inline-map-canvas');
+      if (!container) return;
+      const loaded = await window.RownaaGeo.ensureLeafletLoaded();
+      if (!loaded || typeof window.L === 'undefined') return;
+
+      if (!checkoutInlineMapInst) {
+        checkoutInlineMapInst = L.map('checkout-inline-map-canvas', {
+          center: [23.7936, 90.4137],
+          zoom: 12,
+          zoomControl: false,
+          attributionControl: false
+        });
+        window.RownaaGeo.createTileLayer(L, activeMapTheme).addTo(checkoutInlineMapInst);
+        checkoutInlineMapOverlay = L.layerGroup().addTo(checkoutInlineMapInst);
+        setTimeout(() => checkoutInlineMapInst && checkoutInlineMapInst.invalidateSize(), 180);
+      }
+
+      checkoutInlineMapOverlay.clearLayers();
+      const pickupText = document.getElementById('c-pickup')?.value?.trim() || '';
+      const dropoffText = document.getElementById('c-dropoff')?.value?.trim() || '';
+      const pc = checkoutGeoCoords.pickup;
+      const dc = checkoutGeoCoords.dropoff;
+      const metricEl = document.getElementById('checkout-inline-route-metrics');
+
+      let rt = routeObj;
+      if (!rt && pickupText && dropoffText) {
+        rt = await window.RownaaGeo.computeRoute(pc?.lat, pc?.lng, dc?.lat, dc?.lng, pickupText, dropoffText);
+      }
+      const pk = rt?.pickup || (pc?.lat ? pc : null);
+      const dp = rt?.dropoff || (dc?.lat ? dc : null);
+      const bounds = [];
+      const hasDropPin = Boolean(dp?.lat && dp?.lng && dropoffText && !/^(as directed|hourly|tour|charter|local|tbd)$/i.test(dropoffText));
+      const sameSpot = Boolean(pk?.lat && hasDropPin && Math.abs(Number(pk.lat) - Number(dp.lat)) < 0.0012 && Math.abs(Number(pk.lng) - Number(dp.lng)) < 0.0012);
+      if (pk?.lat && pk?.lng) {
+        L.marker([pk.lat, pk.lng], { icon: window.RownaaGeo.buildPinIcon(L, 'A', pk.name || pickupText || 'Pickup', { side: sameSpot ? 'left' : '' }), zIndexOffset: 700 }).addTo(checkoutInlineMapOverlay);
+        bounds.push([pk.lat, pk.lng]);
+      }
+      if (hasDropPin) {
+        L.marker([dp.lat, dp.lng], { icon: window.RownaaGeo.buildPinIcon(L, 'B', dp.name || dropoffText || 'Dropoff', { roleLabel: sameSpot ? 'B · SAME ZONE' : 'B · DROPOFF', side: sameSpot ? 'right' : '' }), zIndexOffset: 650 }).addTo(checkoutInlineMapOverlay);
+        bounds.push([dp.lat, dp.lng]);
+      }
+      if (Array.isArray(rt?.polyline) && rt.polyline.length >= 2 && !sameSpot && hasDropPin) {
+        L.polyline(rt.polyline, { color: '#09090b', weight: 7, opacity: 0.55 }).addTo(checkoutInlineMapOverlay);
+        L.polyline(rt.polyline, { color: '#ccff00', weight: 4.5, opacity: 0.96 }).addTo(checkoutInlineMapOverlay);
+      }
+      if (metricEl) {
+        if (rt?.distanceKm && hasDropPin && !sameSpot) {
+          metricEl.textContent = `Road Distance: ${rt.distanceKm} km · Est. Drive: ~${rt.estimatedMinutes || Math.max(10, Math.round(rt.distanceKm * 2.2))} min`;
+        } else if (pk?.lat) {
+          metricEl.textContent = dropoffText ? (sameSpot ? 'Pickup & Dropoff in same area' : 'Resolving destination...') : 'Add Dropoff destination to view route & distance';
+        }
+      }
+      if (bounds.length === 2) {
+        checkoutInlineMapInst.fitBounds(bounds, { padding: [56, 56], maxZoom: 14 });
+      } else if (bounds.length === 1) {
+        checkoutInlineMapInst.setView(bounds[0], 13);
+      }
+      setTimeout(() => checkoutInlineMapInst && checkoutInlineMapInst.invalidateSize(), 120);
+    }
+
     async function refreshEstimatedDistance() {
-      const pickup = document.getElementById('c-pickup')?.value.trim() || '';
-      const dropoff = document.getElementById('c-dropoff')?.value.trim() || '';
+      const pEl = document.getElementById('c-pickup');
+      const dEl = document.getElementById('c-dropoff');
+      const pickup = pEl?.value.trim() || '';
+      const dropoff = dEl?.value.trim() || '';
+      const pLat = pEl?.dataset?.lat ? parseFloat(pEl.dataset.lat) : (checkoutGeoCoords.pickup?.lat ?? null);
+      const pLng = pEl?.dataset?.lng ? parseFloat(pEl.dataset.lng) : (checkoutGeoCoords.pickup?.lng ?? null);
+      const dLat = dEl?.dataset?.lat ? parseFloat(dEl.dataset.lat) : (checkoutGeoCoords.dropoff?.lat ?? null);
+      const dLng = dEl?.dataset?.lng ? parseFloat(dEl.dataset.lng) : (checkoutGeoCoords.dropoff?.lng ?? null);
+
       estimatedRouteKm = _computeLocalFallbackDistance(pickup, dropoff);
+      let resolvedRoute = null;
 
       if (typeof window !== 'undefined' && window.location && window.location.protocol !== 'file:' && pickup && dropoff) {
         try {
@@ -2107,12 +2266,27 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
-            body: JSON.stringify({ pickupLocation: pickup, dropoffLocation: dropoff, service: 'intercity' })
+            body: JSON.stringify({
+              pickupLocation: pickup,
+              dropoffLocation: dropoff,
+              pickupLat: Number.isFinite(pLat) ? pLat : undefined,
+              pickupLng: Number.isFinite(pLng) ? pLng : undefined,
+              dropoffLat: Number.isFinite(dLat) ? dLat : undefined,
+              dropoffLng: Number.isFinite(dLng) ? dLng : undefined,
+              service: document.getElementById('c-service')?.value || 'intercity'
+            })
           });
           if (res.ok) {
             const data = await res.json();
             if (data?.route?.distanceKm) {
+              resolvedRoute = data.route;
               estimatedRouteKm = Math.max(1, Math.round(data.route.distanceKm));
+              if (data.route.pickup?.lat && data.route.pickup?.lng) {
+                checkoutGeoCoords.pickup = { name: pickup, lat: data.route.pickup.lat, lng: data.route.pickup.lng, zone: data.route.pickup.zone };
+              }
+              if (data.route.dropoff?.lat && data.route.dropoff?.lng) {
+                checkoutGeoCoords.dropoff = { name: dropoff, lat: data.route.dropoff.lat, lng: data.route.dropoff.lng, zone: data.route.dropoff.zone };
+              }
             }
           }
         } catch (e) { }
@@ -2120,9 +2294,25 @@
 
       const distBadge = document.getElementById('c-amb-dist-info');
       if (distBadge) {
-        distBadge.textContent = `Estimated Route Distance: ${estimatedRouteKm} km`;
+        distBadge.textContent = `Estimated Road Distance: ${estimatedRouteKm} km`;
       }
+      renderCheckoutInlineRouteMap(resolvedRoute);
     }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.RownaaGeo) {
+        const pEl = document.getElementById('c-pickup');
+        const dEl = document.getElementById('c-dropoff');
+        if (pEl) window.RownaaGeo.attachAutocomplete(pEl, (item) => {
+          checkoutGeoCoords.pickup = item;
+          onCheckoutLocationChange();
+        });
+        if (dEl) window.RownaaGeo.attachAutocomplete(dEl, (item) => {
+          checkoutGeoCoords.dropoff = item;
+          onCheckoutLocationChange();
+        });
+      }
+    });
 
     function populateCheckoutAmbulanceCategories() {
       const sel = document.getElementById('c-amb-category');
@@ -2618,6 +2808,20 @@
 
       modal.classList.add('active');
       document.body.style.overflow = 'hidden';
+      if (window.RownaaTracker) {
+        window.RownaaTracker.track({
+          stage: 'auth_gate',
+          section: 'checkout_auth_gate',
+          eventType: 'auth_gate_open',
+          leadName: name,
+          leadPhone: phone,
+          vehicleInterest: vehicle,
+          pickupInterest: pickup,
+          dropoffInterest: dropoff,
+          estimatedFare: price,
+          label: 'Opened Checkout Auth Gate'
+        });
+      }
     }
 
     function closeAuthGateModal() {
@@ -2704,6 +2908,15 @@
             document.getElementById('agm-otp-box').style.display = 'block';
           }
           setAgmAlert(data.message || data.error || 'Invalid credentials. Please verify your credentials.');
+          if (window.RownaaTracker) {
+            window.RownaaTracker.track({
+              stage: 'auth_gate',
+              section: 'checkout_auth_gate_signin',
+              eventType: 'error',
+              lastError: data.message || data.error || 'Auth gate login failed',
+              label: 'Checkout Auth Gate login error'
+            });
+          }
           btn.disabled = false;
           btn.innerHTML = '<i class="ph-bold ph-lock-key"></i> Sign In &amp; Confirm Reservation';
         }
@@ -2751,6 +2964,17 @@
         const data = await res.json();
 
         if (res.ok && data.requiresEmailVerification) {
+          if (window.RownaaTracker) {
+            window.RownaaTracker.track({
+              stage: 'auth_gate',
+              section: 'checkout_auth_gate_otp',
+              eventType: 'step_advance',
+              leadName: name,
+              leadEmail: email,
+              leadPhone: phone,
+              label: 'Checkout Auth Gate OTP verification'
+            });
+          }
           document.getElementById('agm-verify-email').value = email;
           document.getElementById('agm-otp-box').style.display = 'block';
           setAgmAlert(
@@ -2782,6 +3006,18 @@
             await executeAuthenticatedBooking(user);
           }, 600);
         } else {
+          if (window.RownaaTracker) {
+            window.RownaaTracker.track({
+              stage: 'auth_gate',
+              section: 'checkout_auth_gate_register',
+              eventType: 'error',
+              leadName: name,
+              leadEmail: email,
+              leadPhone: phone,
+              lastError: data.message || data.error || 'Auth gate registration failed',
+              label: 'Checkout Auth Gate registration error'
+            });
+          }
           setAgmAlert(data.message || data.error || 'Registration failed. Email or username may already exist.');
           btn.disabled = false;
           btn.innerHTML = '<i class="ph-bold ph-user-plus"></i> Create Account &amp; Confirm Reservation';
@@ -2878,6 +3114,49 @@
         if ((service === 'ambulance' || service === 'event_wedding') && !dropoff) {
           document.getElementById('c-dropoff')?.focus();
         }
+        if (window.RownaaTracker) {
+          window.RownaaTracker.track({
+            stage: 'checkout_details',
+            section: 'checkout_validation_error',
+            eventType: 'error',
+            leadName: name,
+            leadPhone: phone,
+            leadEmail: email,
+            pickupInterest: pickup,
+            dropoffInterest: dropoff,
+            serviceInterest: service,
+            lastError: msg,
+            label: 'Checkout missing fields'
+          });
+        }
+        return;
+      }
+
+      const bdPhoneRegex = /^(?:\+?880|0)?1[3-9]\d{8}$/;
+      if (!bdPhoneRegex.test(phone.replace(/[\s-]/g, ''))) {
+        const msg = "Please enter a valid contact phone number (e.g. 01711000000 or +8801711000000).";
+        if (errorBanner) {
+          errorBanner.style.background = 'rgba(255,69,58,0.12)';
+          errorBanner.style.border = '1px solid rgba(255,69,58,0.3)';
+          errorBanner.style.color = '#ff453a';
+          errorBanner.textContent = msg;
+          errorBanner.style.display = 'block';
+        } else {
+          alert(msg);
+        }
+        document.getElementById('c-phone')?.focus();
+        if (window.RownaaTracker) {
+          window.RownaaTracker.track({
+            stage: 'checkout_details',
+            section: 'checkout_validation_error',
+            eventType: 'error',
+            leadName: name,
+            leadPhone: phone,
+            leadEmail: email,
+            lastError: msg,
+            label: 'Checkout invalid phone'
+          });
+        }
         return;
       }
 
@@ -2926,12 +3205,30 @@
       if (paymentMode === 'mfs' && window.location.protocol !== 'file:') {
         if (!manualSender || manualSender.length < 6) {
           if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = 'Confirm Booking'; }
+          if (window.RownaaTracker) {
+            window.RownaaTracker.track({
+              stage: 'checkout_payment',
+              section: 'checkout_payment_method',
+              eventType: 'error',
+              lastError: 'Missing MFS sender phone number',
+              label: 'MFS sender phone missing'
+            });
+          }
           alert('Please enter your Sender Phone Number / Bank Account for manual payment verification.');
           document.getElementById('c-manual-sender')?.focus();
           return;
         }
         if (!manualTrxId || manualTrxId.length < 4) {
           if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = 'Confirm Booking'; }
+          if (window.RownaaTracker) {
+            window.RownaaTracker.track({
+              stage: 'checkout_payment',
+              section: 'checkout_payment_method',
+              eventType: 'error',
+              lastError: 'Missing MFS Transaction ID (TrxID)',
+              label: 'MFS TrxID missing'
+            });
+          }
           alert('Please enter the Transaction ID (TrxID) or Bank Reference for manual verification.');
           document.getElementById('c-manual-trxid')?.focus();
           return;
@@ -2956,6 +3253,13 @@
 
       const customerId = user ? (user.id || user.userId || '') : '';
       const scheduledDateTime = `${date} ${time}`;
+      const pickupEl = document.getElementById('c-pickup');
+      const dropoffEl = document.getElementById('c-dropoff');
+      const pLat = pickupEl?.dataset?.lat ? parseFloat(pickupEl.dataset.lat) : (checkoutGeoCoords.pickup?.lat ?? undefined);
+      const pLng = pickupEl?.dataset?.lng ? parseFloat(pickupEl.dataset.lng) : (checkoutGeoCoords.pickup?.lng ?? undefined);
+      const dLat = dropoffEl?.dataset?.lat ? parseFloat(dropoffEl.dataset.lat) : (checkoutGeoCoords.dropoff?.lat ?? undefined);
+      const dLng = dropoffEl?.dataset?.lng ? parseFloat(dropoffEl.dataset.lng) : (checkoutGeoCoords.dropoff?.lng ?? undefined);
+
       let bookingPayload = {
         customerId: customerId || undefined,
         ownerId: ownerId || undefined,
@@ -2965,10 +3269,14 @@
         customerPhone: phone || user?.phone || '',
         pickupLocation: pickup,
         dropoffLocation: (service === 'ambulance' || service === 'event_wedding') ? dropoff : (dropoff || 'As Directed'),
+        pickupLat: Number.isFinite(pLat) ? pLat : undefined,
+        pickupLng: Number.isFinite(pLng) ? pLng : undefined,
+        dropoffLat: Number.isFinite(dLat) ? dLat : undefined,
+        dropoffLng: Number.isFinite(dLng) ? dLng : undefined,
         vehicle: vehicleName,
         service: service,
         category: currentCarClass || undefined,
-        zone: (window.PricingEngine && pickup) ? window.PricingEngine._normalizeZone(pickup) : undefined,
+        zone: checkoutGeoCoords.pickup?.zone || ((window.PricingEngine && pickup) ? window.PricingEngine._normalizeZone(pickup) : undefined),
         distance: estimatedRouteKm || undefined,
         distanceKm: estimatedRouteKm || undefined,
         dateTime: scheduledDateTime,
@@ -3067,6 +3375,23 @@
       }
 
       const isQuotePending = service === 'event_wedding' && getCheckoutEwTotalCars() >= 2;
+      if (window.RownaaTracker) {
+        window.RownaaTracker.track({
+          stage: 'order_placed',
+          section: 'checkout_confirmed',
+          eventType: 'conversion',
+          bookingId: newBookingId,
+          leadName: name,
+          leadPhone: phone,
+          leadEmail: email,
+          serviceInterest: service,
+          vehicleInterest: vehicleName,
+          pickupInterest: pickup,
+          dropoffInterest: dropoff,
+          estimatedFare: priceText,
+          label: 'Booking confirmed: ' + newBookingId
+        });
+      }
 
       // Submit payment record / gateway session after booking exists on server
       let paymentOutcomeNote = '';
@@ -3424,6 +3749,19 @@
       refreshEstimatedDistance().then(() => {
         onCheckoutServiceChange();
       });
+      if (window.RownaaGeo) {
+        window.RownaaGeo.loadMapPolicy().then(() => applyCheckoutMapPolicyUI());
+        const cp = document.getElementById('c-pickup');
+        const cd = document.getElementById('c-dropoff');
+        if (cp) window.RownaaGeo.attachAutocomplete(cp, (item) => {
+          checkoutGeoCoords.pickup = { name: item.name, lat: item.lat, lng: item.lng, zone: item.zone || '' };
+          onCheckoutLocationChange();
+        }, { onMapPick: () => openMapModal('pickup') });
+        if (cd) window.RownaaGeo.attachAutocomplete(cd, (item) => {
+          checkoutGeoCoords.dropoff = { name: item.name, lat: item.lat, lng: item.lng, zone: item.zone || '' };
+          onCheckoutLocationChange();
+        }, { onMapPick: () => openMapModal('dropoff') });
+      }
     });
 
     // Global Exports for DOM attributes
@@ -3457,6 +3795,28 @@
     window.openAuthGateModal = openAuthGateModal;
     window.closeAuthGateModal = closeAuthGateModal;
     window.switchAuthGateTab = switchAuthGateTab;
+        window.startCheckoutGoogleAuth = function() {
+      const red = (window.location.pathname.split('/').pop() || 'checkout.html') + window.location.search;
+      window.location.href = `/api/auth/google/start?role=customer&source=checkout.html&redirect=${encodeURIComponent(red)}`;
+    };
+    (async function initCheckoutGoogleOption() {
+      if (window.location.protocol === 'file:') return;
+      try {
+        const up = new URLSearchParams(window.location.search);
+        const oauthErr = up.get('oauthError');
+        if (oauthErr && typeof setAgmAlert === 'function') {
+          setAgmAlert(oauthErr, 'error');
+        }
+        const res = await fetch('/api/auth/providers');
+        if (!res.ok) return;
+        const p = await res.json();
+        const gw = document.getElementById('agm-google-wrap');
+        if (gw && p.googleEnabled && p.googleOAuthCodeEnabled) {
+          gw.style.display = 'block';
+        }
+      } catch (_) {}
+    })();
+
     window.submitAuthGateLogin = submitAuthGateLogin;
     window.submitAuthGateRegister = submitAuthGateRegister;
     window.submitAgmOtpVerify = submitAgmOtpVerify;
@@ -3496,6 +3856,7 @@
           class="ph-bold ph-arrow-right"></i></button>
     </div>
   </div>
+  <script src="js/site-media.js" defer></script>
 </body>
 
 </html>

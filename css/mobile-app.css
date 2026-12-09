@@ -2927,11 +2927,14 @@ body {
     border-color: rgba(212, 255, 0, 0.3) !important;
   }
 
-  /* Car card image: proper aspect ratio */
+  /* Car card image: proper aspect ratio without height squeeze */
   .car-img,
   .fleet-img,
   .cc-img {
     width: 100% !important;
+    height: auto !important;
+    min-height: 165px !important;
+    max-height: 220px !important;
     aspect-ratio: 16/9 !important;
     object-fit: cover !important;
     display: block !important;
@@ -3344,25 +3347,44 @@ body {
     line-height: 1 !important;
   }
 
-  /* ── 14. Notification Dot: Always Visible ── */
+  /* ── 14. Notification Dot: Always Visible inside Topbar Bounds (when non-zero) ── */
   .notif-badge,
   .badge-dot,
   #notif-badge {
     position: absolute !important;
     top: -4px !important;
     right: -4px !important;
-    min-width: 18px !important;
-    height: 18px !important;
+    min-width: 17px !important;
+    width: auto !important;
+    height: 17px !important;
     border-radius: 999px !important;
     background: #ef4444 !important;
     color: #fff !important;
     font-size: 0.6rem !important;
     font-weight: 800 !important;
-    display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     z-index: 10 !important;
-    padding: 0 3px !important;
+    padding: 0 4px !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+
+  .notif-badge:empty,
+  .notif-badge[data-count="0"],
+  .badge-dot:empty,
+  .badge-dot[data-count="0"],
+  #notif-badge:empty,
+  #notif-badge[data-count="0"] {
+    display: none !important;
+  }
+
+  body.corbel-admin .top-header {
+    flex-shrink: 0 !important;
+  }
+
+  body.corbel-admin .panel {
+    padding-top: 16px !important;
   }
 
   /* ── 15. Admin Quick Hub Buttons: 2-col action grid ── */

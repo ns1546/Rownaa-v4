@@ -1,18 +1,39 @@
 const authService = require('./auth.service');
 const { getCookieOptions } = require('../../utils/cookieOptions');
 
-function sanitizeSafeRedirect(raw) {
+function sanitizeSafeRedirect(raw, role = null) {
     if (!raw || typeof raw !== 'string') return null;
-    if (/^[a-z0-9_-]+\.html(\?[^#]*)?(#.*)?$/i.test(raw) && !raw.includes('admin') && !raw.includes('owner')) {
+    if (!/^[a-z0-9_-]+\.html(\?[^#]*)?(#.*)?$/i.test(raw)) return null;
+    if (!role) {
+        if (raw.includes('admin') || raw.includes('owner') || raw.includes('driver-panel')) return null;
         return raw;
     }
-    return null;
+    const isPartnerOrAdmin = role === 'owner' || role === 'driver' || role === 'admin';
+    if (raw.includes('admin') && role !== 'admin') return null;
+    if (raw.includes('owner') && !isPartnerOrAdmin) return null;
+    if (raw.includes('driver-panel') && !isPartnerOrAdmin) return null;
+    return raw;
+}
+
+function sanitizeSourcePage(raw) {
+    if (!raw || typeof raw !== 'string') return 'login-sliding.html';
+    const allowed = ['login-sliding.html', 'login.html', 'register.html', 'login-cinematic.html', 'checkout.html'];
+    const clean = raw.split('?')[0].split('#')[0].trim();
+    return allowed.includes(clean) ? raw : 'login-sliding.html';
+}
+
+function extractRequestOrigin(req) {
+    const host = req.get && req.get('host');
+    if (!host) return null;
+    const xfProto = String(req.headers?.['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+    const proto = xfProto || (req.secure ? 'https' : (req.protocol || 'http'));
+    return `${proto}://${host}`;
 }
 
 class AuthController {
     async providers(req, res, next) {
         try {
-            const info = await authService.getAuthProviders();
+            const info = await authService.getAuthProviders(extractRequestOrigin(req));
             res.json({ success: true, ...info });
         } catch (err) {
             next(err);
@@ -97,6 +118,40 @@ class AuthController {
                     error: err.message
                 });
             }
+            if (err.code === 'LOGIN_CODE_REQUIRED') {
+                return res.status(403).json({
+                    success: false,
+                    requiresLoginCode: true,
+                    code: 'LOGIN_CODE_REQUIRED',
+                    email: err.email || null,
+                    error: err.message
+                });
+            }
+            next(err);
+        }
+    }
+
+    async requestLoginCode(req, res, next) {
+        try {
+            const result = await authService.requestLoginCode(req.body.identifier);
+            res.json(result);
+        } catch (err) {
+            next(err);
+        }
+    }
+
+    async verifyLoginCode(req, res, next) {
+        try {
+            const { user, token } = await authService.verifyLoginCode(req.body);
+            res.cookie('token', token, getCookieOptions(req));
+            res.json({
+                success: true,
+                message: 'Signed in via Email Verification Code',
+                role: user.role,
+                user,
+                token
+            });
+        } catch (err) {
             next(err);
         }
     }
@@ -119,14 +174,29 @@ class AuthController {
     }
 
     async googleOAuthStart(req, res, next) {
+        const sourcePage = sanitizeSourcePage(req.query.source);
         try {
-            const role = req.query.role === 'owner' ? 'owner' : 'customer';
-            const redirectPage = sanitizeSafeRedirect(req.query.redirect) || '';
-            const { authUrl, signedState } = await authService.buildGoogleOAuthStartUrl({ role, redirectPage });
+            const rawRole = String(req.query.role || 'customer').toLowerCase();
+            const role = rawRole === 'owner' ? 'owner' : (rawRole === 'driver' ? 'driver' : 'customer');
+            const redirectPage = (req.query.redirect && /^[a-z0-9_-]+\.html(\?[^#]*)?(#.*)?$/i.test(String(req.query.redirect)))
+                ? String(req.query.redirect)
+                : '';
+            const reqOrigin = extractRequestOrigin(req);
+            const { authUrl, signedState } = await authService.buildGoogleOAuthStartUrl({
+                role,
+                redirectPage,
+                sourcePage: sourcePage.split('?')[0],
+                reqOrigin
+            });
             res.cookie('oauth_state', signedState, getCookieOptions(req, 10 * 60 * 1000));
             res.redirect(302, authUrl);
         } catch (err) {
-            next(err);
+            const msg = err?.message || 'Google Sign-In is unavailable.';
+            if (req.headers.accept && req.headers.accept.includes('application/json') && !req.headers.accept.includes('text/html')) {
+                return next(err);
+            }
+            const sep = sourcePage.includes('?') ? '&' : '?';
+            res.redirect(302, `/${sourcePage}${sep}oauthError=${encodeURIComponent(msg)}`);
         }
     }
 
@@ -142,22 +212,24 @@ class AuthController {
             const { user, token, redirectPage } = await authService.completeGoogleOAuthCallback({
                 code: req.query.code,
                 state: req.query.state,
-                expectedState
+                expectedState,
+                oauthError: req.query.error,
+                oauthErrorDesc: req.query.error_description,
+                reqOrigin: extractRequestOrigin(req)
             });
             res.cookie('token', token, getCookieOptions(req));
-            const fallback = user.role === 'owner'
+            const fallback = (user.role === 'owner' || user.role === 'driver')
                 ? 'owner-panel.html'
-                : (user.role === 'admin'
-                    ? 'admin-panel.html'
-                    : (user.role === 'driver' ? 'driver-panel.html' : 'customer-panel.html'));
-            const dest = sanitizeSafeRedirect(redirectPage) || fallback;
+                : ((user.role === 'admin' || user.role === 'staff') ? 'admin-panel.html' : 'customer-panel.html');
+            const dest = sanitizeSafeRedirect(redirectPage, user.role) || fallback;
             res.redirect(302, `/${dest}`);
         } catch (err) {
             console.error('[Auth] Google OAuth callback failed:', err?.message || err);
+            const targetPage = sanitizeSourcePage(err?.sourcePage || 'login-sliding.html').split('?')[0];
             const safeReason = err.statusCode && err.statusCode < 500
-                ? 'Google sign-in failed. Please verify your account or try again.'
+                ? (err.message || 'Google sign-in failed. Please verify your account or try again.')
                 : 'Google sign-in service is temporarily unavailable.';
-            res.redirect(302, `/login-sliding.html?oauthError=${encodeURIComponent(safeReason)}`);
+            res.redirect(302, `/${targetPage}?oauthError=${encodeURIComponent(safeReason)}`);
         }
     }
 

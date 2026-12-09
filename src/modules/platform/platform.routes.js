@@ -1,13 +1,15 @@
 const express = require('express');
 const platformController = require('./platform.controller');
-const { authGuard, requireRole } = require('../../middlewares/authGuard');
+const { authGuard, optionalAuth, requireRole } = require('../../middlewares/authGuard');
 const { validate } = require('../../middlewares/validator');
 const {
     wipeOperationalDataSchema,
     uploadRestoreSchema,
     createPlanSchema,
     updatePlanSchema,
-    markPaidSchema
+    markPaidSchema,
+    customerPosterCreateSchema,
+    customerPosterUpdateSchema
 } = require('../../../shared/validations');
 
 function createSubscriptionsRouter() {
@@ -37,12 +39,16 @@ function createSettingsRouter() {
     router.get('/db/backups/:id/download', authGuard, requireRole('admin'), (req, res, next) => platformController.downloadDatabaseBackup(req, res, next));
     router.get('/audit-logs', authGuard, requireRole('admin'), (req, res, next) => platformController.listAuditLogs(req, res, next));
     router.post('/site-photos', express.json({ limit: '15mb' }), authGuard, requireRole('admin'), (req, res, next) => platformController.uploadSitePhoto(req, res, next));
+    router.get('/posters', optionalAuth, (req, res, next) => platformController.listCustomerPosters(req, res, next));
+    router.post('/posters', express.json({ limit: '15mb' }), authGuard, requireRole('admin'), validate(customerPosterCreateSchema), (req, res, next) => platformController.createCustomerPoster(req, res, next));
+    router.put('/posters/:id', express.json({ limit: '15mb' }), authGuard, requireRole('admin'), validate(customerPosterUpdateSchema), (req, res, next) => platformController.updateCustomerPoster(req, res, next));
+    router.delete('/posters/:id', authGuard, requireRole('admin'), (req, res, next) => platformController.deleteCustomerPoster(req, res, next));
     return router;
 }
 
 function createPayoutsRouter() {
     const router = express.Router();
-    router.get('/', authGuard, requireRole('admin', 'owner'), (req, res, next) => platformController.listPayouts(req, res, next));
+    router.get('/', authGuard, requireRole('admin', 'owner', 'driver'), (req, res, next) => platformController.listPayouts(req, res, next));
     router.post('/:bookingId/mark-paid', authGuard, requireRole('admin'), validate(markPaidSchema), (req, res, next) => platformController.markBookingPaid(req, res, next));
     return router;
 }

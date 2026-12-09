@@ -64,7 +64,7 @@
     
     .ambient-bg {
       position: absolute; inset: 0;
-      background-image: url('assets/car2.jpg');
+      background-image: url('assets/real/hero-cars-lineup.png');
       background-size: cover; background-position: center;
       opacity: 0.15; filter: grayscale(100%) contrast(120%);
       transition: all 1s ease;
@@ -278,6 +278,8 @@
 
   </style>
   <script src="js/auth.js"></script>
+  <script src="js/customer-tracker.js" defer></script>
+  <link rel="icon" type="image/png" href="assets/rownaa-logo.png" />
 </head>
 <body>
 
@@ -321,6 +323,13 @@
           <span id="btnText">EXECUTE HANDSHAKE</span>
           <i class="ph ph-terminal-window"></i>
         </button>
+
+        <div id="cinematic-google-wrap" style="display:none;margin-top:12px;width:100%;">
+          <button type="button" onclick="startCinematicGoogle()" style="width:100%;height:42px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:#ffffff;color:#111315;font-weight:600;font-size:0.86rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+            <span>Continue with Google</span>
+          </button>
+        </div>
 
         <div class="switch-link" onclick="flipCard()">
           No access clearance? <span>Request Override</span>
@@ -515,8 +524,7 @@
                   window.location.href = redir;
                 } else if (role === 'admin') window.location.href = 'admin-panel.html';
                 else if (role === 'customer') window.location.href = 'customer-panel.html';
-                else if (role === 'owner') window.location.href = 'owner-panel.html';
-                else if (role === 'driver') window.location.href = 'driver-panel.html';
+                else if (role === 'owner' || role === 'driver') window.location.href = 'owner-panel.html';
                 else window.location.href = 'index.html';
               }, 1500);
             }, 500);
@@ -600,7 +608,42 @@
     style.innerHTML = `@keyframes spin { 100% { transform: rotate(360deg); } }`;
     document.head.appendChild(style);
   
-// Auto-injected to fix Vite module scoping
+    let cinematicProvidersCache = null;
+    window.startCinematicGoogle = function() {
+      if (!cinematicProvidersCache || !cinematicProvidersCache.googleEnabled) {
+        const termOut = document.getElementById('termOut');
+        if (termOut) {
+          termOut.classList.add('visible');
+          termOut.innerHTML = '> ERROR: Google Sign-In is not configured on this server.';
+        }
+        return;
+      }
+      const red = new URLSearchParams(window.location.search).get('redirect') || '';
+      window.location.href = `/api/auth/google/start?role=customer&source=login-cinematic.html&redirect=${encodeURIComponent(red)}`;
+    };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const oauthErr = new URLSearchParams(window.location.search).get('oauthError');
+      if (oauthErr) {
+        const termOut = document.getElementById('termOut');
+        if (termOut) {
+          termOut.classList.add('visible');
+          termOut.textContent = '> GOOGLE_AUTH_ERROR: ' + oauthErr;
+        }
+      }
+      if (window.location.protocol === 'file:') return;
+      try {
+        const r = await fetch('/api/auth/providers');
+        if (!r.ok) return;
+        cinematicProvidersCache = await r.json();
+        const wrap = document.getElementById('cinematic-google-wrap');
+        if (wrap && cinematicProvidersCache.googleEnabled && cinematicProvidersCache.googleOAuthCodeEnabled) {
+          wrap.style.display = 'block';
+        }
+      } catch (_) {}
+    });
+
+    // Auto-injected to fix Vite module scoping
 window.flipCard = flipCard;
 window.updateTyping = updateTyping;
 window.createRipple = createRipple;

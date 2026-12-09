@@ -9,6 +9,7 @@ const { AppError } = require('../../middlewares/errorHandler');
 const { sanitizePlainText } = require('../../utils/sanitize');
 const customerActivityService = require('../users/customerActivity.service');
 const emailService = require('../../infrastructure/emailService');
+const emailEngineService = require('../email/email.service');
 const smsService = require('../sms/sms.service');
 const platformService = require('../platform/platform.service');
 const notificationsService = require('../notifications/notifications.service');
@@ -25,6 +26,7 @@ const BCRYPT_COST = env.NODE_ENV === 'production' ? 12 : 10;
 const DUMMY_BCRYPT_HASH = '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy';
 const loginFailuresMap = new Map();
 const consumedOAuthNonces = new Map();
+const completedOAuthResults = new Map();
 
 function markOAuthNonceConsumed(nonce, expMs) {
     if (!nonce) return false;
@@ -32,9 +34,31 @@ function markOAuthNonceConsumed(nonce, expMs) {
     for (const [k, exp] of consumedOAuthNonces.entries()) {
         if (now > exp) consumedOAuthNonces.delete(k);
     }
+    for (const [k, entry] of completedOAuthResults.entries()) {
+        if (now > entry.cacheUntil) completedOAuthResults.delete(k);
+    }
     if (consumedOAuthNonces.has(nonce)) return false;
     consumedOAuthNonces.set(nonce, Number(expMs) || (now + 10 * 60 * 1000));
     return true;
+}
+
+function cacheCompletedOAuthResult(nonce, result) {
+    if (!nonce || !result) return;
+    completedOAuthResults.set(nonce, {
+        result,
+        cacheUntil: Date.now() + 30 * 1000
+    });
+}
+
+function getCachedCompletedOAuthResult(nonce) {
+    if (!nonce) return null;
+    const entry = completedOAuthResults.get(nonce);
+    if (!entry) return null;
+    if (Date.now() > entry.cacheUntil) {
+        completedOAuthResults.delete(nonce);
+        return null;
+    }
+    return entry.result;
 }
 
 function getLoginLockState(identifier) {
@@ -115,7 +139,34 @@ function isEmailFormat(val) {
 }
 
 class AuthService {
-    async getAuthProviders() {
+    _resolveAppOrigin(reqOrigin = null) {
+        const fallback = String(env.APP_URL || 'http://localhost:3000').replace(/\/$/, '');
+        if (!reqOrigin || typeof reqOrigin !== 'string') return fallback;
+        try {
+            const parsed = new URL(reqOrigin.trim());
+            const origin = parsed.origin;
+            // Never use a public bare IPv4 origin for Google OAuth redirects when APP_URL is a domain
+            // (allow 127.0.0.1 in non-production for local dev/test)
+            const isLoopbackIp = /^https?:\/\/127\.0\.0\.1(:\d+)?$/i.test(origin);
+            if (/^https?:\/\/\d+\.\d+\.\d+\.\d+(:\d+)?$/i.test(origin) && !(env.NODE_ENV !== 'production' && isLoopbackIp) && !/^https?:\/\/\d+\.\d+\.\d+\.\d+/i.test(fallback)) {
+                return fallback;
+            }
+            const allowed = Array.isArray(env.ALLOWED_ORIGINS) ? env.ALLOWED_ORIGINS.map(o => String(o).trim().replace(/\/$/, '')) : [];
+            if (allowed.includes(origin)) return origin;
+            if (env.NODE_ENV !== 'production' && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
+                return origin;
+            }
+            return fallback;
+        } catch (_) {
+            return fallback;
+        }
+    }
+
+    _resolveGoogleCallbackUrl(reqOrigin = null) {
+        return `${this._resolveAppOrigin(reqOrigin)}/api/auth/google/callback`;
+    }
+
+    async getAuthProviders(reqOrigin = null) {
         const settings = await platformService.getSettings();
         const authCfg = settings.auth || {};
         const googleConfigured = Boolean(env.GOOGLE_AUTH.clientId);
@@ -124,6 +175,7 @@ class AuthService {
             googleConfigured,
             googleClientId: env.GOOGLE_AUTH.clientId || null,
             googleOAuthCodeEnabled: Boolean(env.GOOGLE_AUTH.clientId && env.GOOGLE_AUTH.clientSecret) && authCfg.googleSignInEnabled !== false,
+            expectedOAuthCallbackUrl: this._resolveGoogleCallbackUrl(reqOrigin),
             emailVerificationEnabled: authCfg.requireEmailVerification !== false,
             smtpConfigured: emailService.isConfigured(),
             smsConfigured: smsService.isConfigured()
@@ -156,8 +208,8 @@ class AuthService {
         let delivery = { sent: false, smtpConfigured: emailService.isConfigured() };
         if (cleanEmail && isEmailFormat(cleanEmail)) {
             delivery = purpose === 'password_reset'
-                ? await emailService.sendPasswordResetCode({ email: cleanEmail, name, code })
-                : await emailService.sendVerificationCode({ email: cleanEmail, name, code });
+                ? await emailEngineService.sendPasswordResetTemplate({ user: { id: userId, email: cleanEmail, name }, code })
+                : await emailService.sendVerificationCode({ email: cleanEmail, name, code, userId });
         }
 
         // Send 6-digit OTP via SMS strictly for Customer role (never Admin or Fleet Owner)
@@ -269,12 +321,12 @@ class AuthService {
                 userId: user.id,
                 role: user.role,
                 email: resolvedEmail,
-                phone,
+                phone: (resolvedEmail && isEmailFormat(resolvedEmail)) ? null : phone,
                 name: safeName,
                 purpose: 'email_verification'
             });
-            if (!delivery.sent && !delivery.smsSent) {
-                // External SMTP/SMS delivery failed or unconfigured — keep registration unblocked with immediate session
+            if (env.NODE_ENV !== 'test' && !delivery.sent && !delivery.smsSent) {
+                // External SMTP delivery unconfigured in dev — issue direct session unless Admin configures SMTP
                 console.warn('[Auth] OTP delivery unavailable during registration; issuing direct session for user:', user.id);
                 await db.execute('UPDATE users SET emailVerified = 1 WHERE id = ?', [user.id]).catch(() => { });
                 await db.execute('DELETE FROM otp_codes WHERE userId = ?', [user.id]).catch(() => { });
@@ -309,6 +361,7 @@ class AuthService {
 
         await this._verifyOtpOrThrow(targetEmail, 'email_verification', code);
         const verifiedUser = await authRepo.markEmailVerified(user.id, targetEmail);
+        await cache.del(`auth:user:${verifiedUser.id}`);
 
         await customerActivityService.recordActivity({
             customerId: user.id,
@@ -320,6 +373,7 @@ class AuthService {
             actorRole: user.role
         });
 
+        await emailEngineService.sendFirstTimeWelcomeIfNeeded(verifiedUser).catch(() => {});
         const token = this.generateToken(verifiedUser);
         return { user: verifiedUser, token };
     }
@@ -372,33 +426,54 @@ class AuthService {
         const lockoutMs = lockoutMinutes * 60 * 1000;
 
         const cleanId = String(username || '').trim();
-        const user = await authRepo.findByIdentifier(cleanId);
-        const lockKey = user?.id ? `user:${user.id}` : cleanId;
-        const lockState = getLoginLockState(lockKey) || getLoginLockState(cleanId);
+        const candidates = typeof authRepo.findAllByIdentifier === 'function'
+            ? await authRepo.findAllByIdentifier(cleanId)
+            : [await authRepo.findByIdentifier(cleanId)].filter(Boolean);
+        const primaryCandidate = candidates[0] || null;
+        const primaryLockKey = primaryCandidate?.id ? `user:${primaryCandidate.id}` : cleanId;
+        const lockState = getLoginLockState(cleanId) || getLoginLockState(primaryLockKey);
         if (lockState && lockState.lockUntil && Date.now() < lockState.lockUntil) {
             const minsLeft = Math.max(1, Math.ceil((lockState.lockUntil - Date.now()) / 60000));
             throw new AppError(`Too many failed login attempts (${maxLoginAttempts} max). Account restricted for ${minsLeft} minute(s).`, 429);
         }
 
-        if (!user) {
+        if (candidates.length === 0) {
             await bcrypt.compare(String(password || ''), DUMMY_BCRYPT_HASH);
             recordFailedLogin(cleanId, maxLoginAttempts, lockoutMs, { identifier: cleanId });
             throw new AppError('Invalid credentials', 400);
         }
 
-        const isValid = await bcrypt.compare(password, user.password);
-        if (!isValid) {
-            recordFailedLogin(lockKey, maxLoginAttempts, lockoutMs, {
-                identifier: user.email || user.username || cleanId,
-                userId: user.id,
-                name: user.name,
-                email: user.email,
-                role: user.role
+        let user = null;
+        for (const cand of candidates) {
+            const cLock = cand.id ? getLoginLockState(`user:${cand.id}`) : null;
+            if (cLock && cLock.lockUntil && Date.now() < cLock.lockUntil) {
+                const minsLeft = Math.max(1, Math.ceil((cLock.lockUntil - Date.now()) / 60000));
+                throw new AppError(`Too many failed login attempts (${maxLoginAttempts} max). Account restricted for ${minsLeft} minute(s).`, 429);
+            }
+            if (!cand.password) continue;
+            if (await bcrypt.compare(password, cand.password)) {
+                user = cand;
+                break;
+            }
+        }
+
+        if (!user) {
+            const target = primaryCandidate;
+            if (candidates.length === 1 && !target.password) {
+                throw new AppError('This account does not have a local password yet. Please click "Continue with Google" or reset your password via OTP.', 400);
+            }
+            recordFailedLogin(primaryLockKey, maxLoginAttempts, lockoutMs, {
+                identifier: target.email || target.username || cleanId,
+                userId: target.id,
+                name: target.name,
+                email: target.email,
+                role: target.role
             });
             throw new AppError('Invalid credentials', 400);
         }
 
-        clearFailedLogins(lockKey);
+        clearFailedLogins(primaryLockKey);
+        clearFailedLogins(`user:${user.id}`);
         clearFailedLogins(cleanId);
         if (user.username) clearFailedLogins(user.username);
         if (user.email) clearFailedLogins(user.email);
@@ -438,6 +513,103 @@ class AuthService {
             payoutMethods
         };
 
+        const token = this.generateToken(safeUser);
+        const emailFlags = await emailEngineService.getAuthBehaviorFlags().catch(() => ({ enabled: true, loginCodeEnabled: false, requireLoginCodeGate: false }));
+        if (emailFlags.requireLoginCodeGate && targetEmail) {
+            await this._issueEmailLoginCodeOnly({ ...safeUser, email: targetEmail });
+            const err = new AppError('Enter the 6-digit login verification code sent to your email address.', 403);
+            err.code = 'LOGIN_CODE_REQUIRED';
+            err.email = targetEmail;
+            throw err;
+        }
+        if (emailFlags.enabled) {
+            await emailEngineService.sendFirstTimeWelcomeIfNeeded(safeUser).catch(() => {});
+        }
+        return { user: safeUser, token };
+    }
+
+    async _issueEmailLoginCodeOnly(user) {
+        const cleanEmail = user?.email || (isEmailFormat(user?.username) ? user.username : null);
+        if (!cleanEmail || !isEmailFormat(cleanEmail)) {
+            return { dispatched: false, reason: 'no_user_email' };
+        }
+        const code = generateNumericCode();
+        const now = new Date();
+        const expiresAt = new Date(now.getTime() + OTP_TTL_MS).toISOString();
+        await authRepo.createOtp({
+            id: `otp-${randomUUID().slice(0, 10)}`,
+            userId: user.id || null,
+            email: cleanEmail.toLowerCase(),
+            purpose: 'login_code',
+            codeHash: hashOtp(cleanEmail.toLowerCase(), 'login_code', code),
+            expiresAt,
+            createdAt: now.toISOString()
+        });
+        const delivery = await emailEngineService.sendSignInCodeEmail({ user: { ...user, email: cleanEmail }, code });
+        return { dispatched: true, email: cleanEmail, delivery, expiresAt };
+    }
+
+    async requestLoginCode(identifier) {
+        const clean = String(identifier || '').trim();
+        if (!clean) throw new AppError('Please provide your email address or username.', 400);
+        const user = await authRepo.findByIdentifier(clean);
+        if (user) {
+            const st = String(user.status || '').toLowerCase();
+            if (st === 'deactivated' || st === 'suspended' || st === 'rejected') {
+                throw new AppError('Your account has been deactivated. Please contact an administrator.', 403);
+            }
+            const targetEmail = user.email || (isEmailFormat(user.username) ? user.username : null);
+            if (!targetEmail || !isEmailFormat(targetEmail)) {
+                throw new AppError('This account does not have a valid email address configured for email login codes.', 400);
+            }
+            const latest = await authRepo.findLatestActiveOtp(targetEmail.toLowerCase(), 'login_code');
+            if (latest && (Date.now() - new Date(latest.createdAt).getTime()) < OTP_RESEND_COOLDOWN_MS) {
+                throw new AppError('Please wait 45 seconds before requesting another email login code.', 429);
+            }
+            await this._issueEmailLoginCodeOnly({ ...user, email: targetEmail });
+        }
+        return {
+            success: true,
+            message: 'If your account has a registered email, a 6-digit login code has been sent cleanly to your inbox.'
+        };
+    }
+
+    async verifyLoginCode({ identifier, code }) {
+        const user = await authRepo.findByIdentifier(String(identifier || '').trim());
+        if (!user) throw new AppError('Invalid email or login verification code.', 400);
+        const st = String(user.status || '').toLowerCase();
+        if (st === 'deactivated' || st === 'suspended' || st === 'rejected') {
+            throw new AppError('Your account has been deactivated. Please contact an administrator.', 403);
+        }
+        const targetEmail = user.email || (isEmailFormat(user.username) ? user.username : null);
+        if (!targetEmail || !isEmailFormat(targetEmail)) {
+            throw new AppError('Invalid email or login verification code.', 400);
+        }
+        await this._verifyOtpOrThrow(targetEmail.toLowerCase(), 'login_code', code);
+        if (user.emailVerified === 0 || user.emailVerified === false) {
+            await db.execute('UPDATE users SET emailVerified = 1 WHERE id = ?', [user.id]);
+            await cache.del(`auth:user:${user.id}`);
+        }
+        let payoutMethods = [];
+        if (user.payoutMethodsJson) {
+            try { payoutMethods = JSON.parse(user.payoutMethodsJson); } catch (_) { payoutMethods = []; }
+        }
+        const safeUser = {
+            id: user.id,
+            name: user.name,
+            username: user.username,
+            email: targetEmail,
+            emailVerified: true,
+            authProvider: user.authProvider || 'local',
+            role: user.role,
+            status: user.status,
+            phone: user.phone || null,
+            zones: user.zones || 'Dhaka',
+            avatar: user.avatar || null,
+            tokenVersion: Number(user.tokenVersion || 1),
+            payoutMethods
+        };
+        await emailEngineService.sendFirstTimeWelcomeIfNeeded(safeUser).catch(() => {});
         const token = this.generateToken(safeUser);
         return { user: safeUser, token };
     }
@@ -485,7 +657,7 @@ class AuthService {
                     userId: user.id,
                     role: user.role,
                     email: targetEmail,
-                    phone: targetPhone,
+                    phone: (targetEmail && isEmailFormat(targetEmail)) ? null : targetPhone,
                     name: user.name,
                     purpose: 'password_reset'
                 });
@@ -580,12 +752,39 @@ class AuthService {
                 }
             }
             const safeUser = await authRepo.linkGoogleAccount(user.id, profile.sub, profile.email);
+            await cache.del(`auth:user:${user.id}`);
             return { user: safeUser, isNewUser: false };
         }
 
-        const role = requestedRole === 'owner' ? 'owner' : 'customer';
-        const id = role === 'owner' ? `biz-${randomUUID().slice(0, 8)}` : `cust-${randomUUID().slice(0, 8)}`;
-        const status = role === 'owner' ? 'pending' : 'approved';
+        let resolvedRole = requestedRole === 'owner' ? 'owner' : (requestedRole === 'driver' ? 'driver' : 'customer');
+        // Check if user is an active Admin/Staff member in staff_members who hasn't linked a users row yet
+        try {
+            const staffRow = await db.queryOne(
+                'SELECT id, name, email, role, status FROM staff_members WHERE LOWER(email) = LOWER(?) LIMIT 1',
+                [profile.email]
+            );
+            if (staffRow) {
+                const stStatus = String(staffRow.status || 'Active').toLowerCase();
+                if (stStatus === 'inactive' || stStatus === 'suspended' || stStatus === 'deactivated') {
+                    throw new AppError('Your staff account is inactive. Please contact an administrator.', 403);
+                }
+                const settings = await platformService.getSettings();
+                if (settings.auth?.googleAdminSignInEnabled === false) {
+                    throw new AppError('Google Sign-In for Admin/Staff accounts is disabled in Admin Settings.', 403);
+                }
+                resolvedRole = 'admin';
+            }
+        } catch (err) {
+            if (err instanceof AppError) throw err;
+        }
+
+        const role = resolvedRole;
+        const id = role === 'admin'
+            ? `adm-${randomUUID().slice(0, 8)}`
+            : (role === 'owner' ? `biz-${randomUUID().slice(0, 8)}` : (role === 'driver' ? `drv-${randomUUID().slice(0, 8)}` : `cust-${randomUUID().slice(0, 8)}`));
+        const status = role === 'admin'
+            ? 'approved'
+            : ((role === 'owner' || role === 'driver') ? 'pending' : 'approved');
         const randomPassHash = await bcrypt.hash(randomUUID() + crypto.randomBytes(16).toString('hex'), BCRYPT_COST);
 
         const created = await authRepo.create({
@@ -629,11 +828,12 @@ class AuthService {
         }
         const profile = await this._verifyGoogleIdToken(credential);
         const { user, isNewUser } = await this._findOrProvisionGoogleUser(profile, role);
+        await emailEngineService.sendFirstTimeWelcomeIfNeeded(user).catch(() => {});
         const token = this.generateToken(user);
         return { user, token, isNewUser };
     }
 
-    async buildGoogleOAuthStartUrl({ role = 'customer', redirectPage = '' }) {
+    async buildGoogleOAuthStartUrl({ role = 'customer', redirectPage = '', sourcePage = 'login-sliding.html', reqOrigin = null }) {
         const settings = await platformService.getSettings();
         if (settings.auth?.googleSignInEnabled === false) {
             throw new AppError('Google Sign-In is currently disabled by administrator.', 403);
@@ -641,12 +841,21 @@ class AuthService {
         if (!env.GOOGLE_AUTH.clientId || !env.GOOGLE_AUTH.clientSecret) {
             throw new AppError('Google OAuth redirect requires both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env.', 503);
         }
-        const appBase = String(env.APP_URL || 'http://localhost:3000').replace(/\/$/, '');
+        const appBase = this._resolveAppOrigin(reqOrigin);
         const redirectUri = `${appBase}/api/auth/google/callback`;
         const nonce = crypto.randomBytes(12).toString('hex');
         const iat = Date.now();
         const exp = iat + 10 * 60 * 1000;
-        const statePayload = JSON.stringify({ role: role === 'owner' ? 'owner' : 'customer', redirectPage, nonce, iat, exp });
+        const statePayload = JSON.stringify({
+            role: role === 'owner' ? 'owner' : (role === 'driver' ? 'driver' : 'customer'),
+            redirectPage,
+            sourcePage: sourcePage || 'login-sliding.html',
+            redirectUri,
+            origin: appBase,
+            nonce,
+            iat,
+            exp
+        });
         const stateB64 = Buffer.from(statePayload).toString('base64url');
         const sig = crypto.createHmac('sha256', env.JWT_SECRET).update(stateB64).digest('base64url');
         const signedState = `${stateB64}.${sig}`;
@@ -663,7 +872,8 @@ class AuthService {
 
         return {
             authUrl: `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`,
-            signedState
+            signedState,
+            redirectUri
         };
     }
 
@@ -693,40 +903,70 @@ class AuthService {
         }
     }
 
-    async completeGoogleOAuthCallback({ code, state, expectedState }) {
+    async completeGoogleOAuthCallback({ code, state, expectedState, oauthError = null, oauthErrorDesc = null, reqOrigin = null }) {
         if (!env.GOOGLE_AUTH.clientId || !env.GOOGLE_AUTH.clientSecret) {
             throw new AppError('Google OAuth is not configured on this server.', 503);
         }
+        let parsedState = null;
+        if (state && String(state).includes('.')) {
+            const [stateB64, sig] = String(state).split('.');
+            const expectedSig = crypto.createHmac('sha256', env.JWT_SECRET).update(stateB64 || '').digest('base64url');
+            if (sig && sig.length === expectedSig.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))) {
+                try {
+                    parsedState = JSON.parse(Buffer.from(stateB64, 'base64url').toString('utf8'));
+                } catch (_) {
+                    parsedState = null;
+                }
+            }
+        }
+        if (oauthError) {
+            const errCode = String(oauthError).trim();
+            const desc = oauthErrorDesc ? String(oauthErrorDesc).trim() : '';
+            const err = new AppError(
+                errCode === 'access_denied'
+                    ? 'Google Sign-In was cancelled.'
+                    : (errCode === 'redirect_uri_mismatch'
+                        ? `Google OAuth callback URL is not authorized in Google Cloud Console (${this._resolveGoogleCallbackUrl(reqOrigin)}).`
+                        : `Google Sign-In error (${errCode})${desc ? ': ' + desc : ''}`),
+                400
+            );
+            err.sourcePage = parsedState?.sourcePage || 'login-sliding.html';
+            err.redirectPage = parsedState?.redirectPage || '';
+            throw err;
+        }
         if (!code || !state) {
-            throw new AppError('Invalid OAuth state parameter.', 400);
+            const err = new AppError('Invalid OAuth state parameter.', 400);
+            err.sourcePage = parsedState?.sourcePage || 'login-sliding.html';
+            throw err;
         }
         // If browser returned the oauth_state cookie, enforce exact match; if first-visit 302 dropped cookie, verify HMAC + exp + single-use nonce
         if (expectedState && state !== expectedState) {
-            throw new AppError('Invalid OAuth state parameter.', 400);
+            const err = new AppError('Invalid OAuth state parameter.', 400);
+            err.sourcePage = parsedState?.sourcePage || 'login-sliding.html';
+            throw err;
         }
-        const [stateB64, sig] = String(state).split('.');
-        const expectedSig = crypto.createHmac('sha256', env.JWT_SECRET).update(stateB64 || '').digest('base64url');
-        if (!sig || sig.length !== expectedSig.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))) {
+        if (!parsedState) {
             throw new AppError('Tampered OAuth state signature.', 401);
         }
-        let parsedState = null;
-        try {
-            parsedState = JSON.parse(Buffer.from(stateB64, 'base64url').toString('utf8'));
-        } catch (_) {
-            throw new AppError('Invalid OAuth state payload.', 400);
-        }
         if (parsedState.exp && Date.now() > Number(parsedState.exp)) {
-            throw new AppError('OAuth login session expired. Please try again.', 401);
+            const err = new AppError('OAuth login session expired. Please try again.', 401);
+            err.sourcePage = parsedState.sourcePage || 'login-sliding.html';
+            throw err;
         }
         if (parsedState.nonce && !markOAuthNonceConsumed(parsedState.nonce, parsedState.exp)) {
-            throw new AppError('OAuth login token already used. Please sign in again.', 401);
+            const cachedResult = getCachedCompletedOAuthResult(parsedState.nonce);
+            if (cachedResult) {
+                return cachedResult;
+            }
+            const err = new AppError('OAuth login token already used. Please sign in again.', 401);
+            err.sourcePage = parsedState.sourcePage || 'login-sliding.html';
+            throw err;
         }
         const settings = await platformService.getSettings();
         if (settings.auth?.googleSignInEnabled === false) {
             throw new AppError('Google Sign-In is currently disabled by administrator.', 403);
         }
-        const appBase = String(env.APP_URL || 'http://localhost:3000').replace(/\/$/, '');
-        const redirectUri = `${appBase}/api/auth/google/callback`;
+        const redirectUri = parsedState.redirectUri || this._resolveGoogleCallbackUrl(reqOrigin);
 
         const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
             method: 'POST',
@@ -742,14 +982,27 @@ class AuthService {
         });
         const tokenData = await tokenRes.json().catch(() => ({}));
         if (!tokenRes.ok || !tokenData.id_token) {
-            throw new AppError(tokenData.error_description || 'Failed to exchange Google authorization code.', 401);
+            const err = new AppError(tokenData.error_description || 'Failed to exchange Google authorization code.', 401);
+            err.sourcePage = parsedState.sourcePage || 'login-sliding.html';
+            throw err;
         }
 
         const profile = this._decodeVerifiedTokenFromGoogleExchange(tokenData.id_token)
             || await this._verifyGoogleIdToken(tokenData.id_token);
         const { user } = await this._findOrProvisionGoogleUser(profile, parsedState.role || 'customer');
+        await emailEngineService.sendFirstTimeWelcomeIfNeeded(user).catch(() => {});
         const token = this.generateToken(user);
-        return { user, token, redirectPage: parsedState.redirectPage || '' };
+        const finalResult = {
+            user,
+            token,
+            redirectPage: parsedState.redirectPage || '',
+            sourcePage: parsedState.sourcePage || 'login-sliding.html',
+            origin: parsedState.origin || null
+        };
+        if (parsedState.nonce) {
+            cacheCompletedOAuthResult(parsedState.nonce, finalResult);
+        }
+        return finalResult;
     }
 
     async getProfile(userId) {

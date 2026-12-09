@@ -263,19 +263,22 @@ class DispatchService {
         }
 
         const existing = await inventoryService.getCarById(vehicleId, user);
-        const isAllowedDriver = user?.role === 'driver' && (
+        const isPartnerRole = user?.role === 'owner' || user?.role === 'driver';
+        const isAllowedDriver = isPartnerRole && (
             existing.assignedDriverId === user.userId ||
             existing.driverId === user.userId
         );
         if (user && user.role !== 'admin' && existing.ownerId !== user.userId && !isAllowedDriver) {
-            // Also check active/confirmed booking assignment for this driver
             let driverAssignedOnBooking = false;
-            if (user.role === 'driver') {
+            if (isPartnerRole) {
+                const drvRows = await db.queryAll('SELECT id FROM drivers WHERE userId = ?', [user.userId]).catch(() => []);
+                const drvIds = [user.userId, ...drvRows.map(r => r.id)];
+                const ph = drvIds.map(() => '?').join(', ');
                 const row = await db.queryOne(
-                    `SELECT id FROM bookings WHERE vehicleId = ? AND driverId = ? AND status IN ('Confirmed','Ongoing','In Progress') LIMIT 1`,
-                    [vehicleId, user.userId]
+                    `SELECT id FROM bookings WHERE vehicleId = ? AND driverId IN (${ph}) AND status IN ('Confirmed','Ongoing','In Progress') LIMIT 1`,
+                    [vehicleId, ...drvIds]
                 );
-                driverAssignedOnBooking = Boolean(row);
+                driverAssignedOnBooking = Boolean(row) || (existing.primaryDriverId && drvIds.includes(existing.primaryDriverId));
             }
             if (!driverAssignedOnBooking) {
                 throw new AppError('Forbidden: You can only send telemetry for your assigned vehicles.', 403);
@@ -324,9 +327,17 @@ class DispatchService {
         const maps = await this._assertMapPolicy(user);
         const showCars = !(maps.features && maps.features.liveCarMarkers === false && user?.role !== 'admin');
         const fleet = showCars ? await inventoryService.getInventory({ includeDeleted: false }) : [];
+        const isPartner = user?.role === 'owner' || user?.role === 'driver';
+        let partnerDriverIds = [];
+        if (isPartner && user?.userId) {
+            const drvRows = await db.queryAll('SELECT id FROM drivers WHERE userId = ?', [user.userId]).catch(() => []);
+            partnerDriverIds = [...new Set([user.userId, ...drvRows.map(r => r.id)])];
+        }
         const vehicles = fleet
             .filter(c => {
-                if (user?.role === 'owner') return c.ownerId === user.userId;
+                if (isPartner) {
+                    return c.ownerId === user.userId || (c.primaryDriverId && partnerDriverIds.includes(c.primaryDriverId)) || c.driverId === user.userId;
+                }
                 return true;
             })
             .map(car => {
@@ -359,12 +370,10 @@ class DispatchService {
                 bookingSql += ' AND customerId = ?';
                 params.push(user.userId);
             }
-        } else if (user?.role === 'owner') {
-            bookingSql += ' AND ownerId = ?';
-            params.push(user.userId);
-        } else if (user?.role === 'driver') {
-            bookingSql += ' AND driverId = ?';
-            params.push(user.userId);
+        } else if (isPartner) {
+            const drvPh = partnerDriverIds.map(() => '?').join(', ');
+            bookingSql += ` AND (ownerId = ? OR driverId IN (${drvPh}))`;
+            params.push(user.userId, ...partnerDriverIds);
         }
         bookingSql += ' ORDER BY createdAt DESC LIMIT 50';
 
@@ -388,7 +397,7 @@ class DispatchService {
             return {
                 id: b.id,
                 customerName: user?.role === 'admin' || user?.role === 'customer' ? b.customerName : 'Passenger',
-                customerPhone: (user?.role === 'admin' || user?.role === 'driver' || user?.role === 'customer') ? (b.customerPhone || '') : '',
+                customerPhone: (user?.role === 'admin' || isPartner || user?.role === 'customer') ? (b.customerPhone || '') : '',
                 pickupLocation: b.pickupLocation,
                 dropoffLocation: b.dropoffLocation,
                 isAsDirected,

@@ -69,7 +69,7 @@ function redactBookingForRole(booking, role, requesterUserId = null, isCustomerO
         delete out.decorationCharge;
         delete out.customerTotalPrice;
         delete out.advanceAmount;
-        if (role !== 'driver') {
+        if (role !== 'driver' && role !== 'owner') {
             delete out.driverBalance;
         }
         delete out.advancePercent;
@@ -92,7 +92,7 @@ function redactBookingForRole(booking, role, requesterUserId = null, isCustomerO
             }
         }
 
-        if (role === 'owner' && requesterUserId && Array.isArray(out.assignments)) {
+        if ((role === 'owner' || role === 'driver') && requesterUserId && Array.isArray(out.assignments)) {
             const allOwnerIds = new Set(booking.assignments.map(a => a.ownerId).filter(Boolean));
             const firstAssign = booking.assignments[0];
             if (firstAssign && firstAssign.ownerId && firstAssign.ownerId !== requesterUserId) {
@@ -140,19 +140,14 @@ class BookingsService {
         return Array.from(ids);
     }
 
-    async _assertDriverAccess(booking, user) {
+    async _assertPartnerAccess(booking, user) {
+        const matchesOwnerHeader = booking.ownerId === user.userId;
+        const matchesOwnerAssign = Array.isArray(booking.assignments) && booking.assignments.some(a => a.ownerId === user.userId);
+        if (matchesOwnerHeader || matchesOwnerAssign) return;
         const driverIds = await this._resolveDriverIdsForUser(user);
-        const matchesHeader = booking.driverId && driverIds.includes(booking.driverId);
-        const matchesAssign = Array.isArray(booking.assignments) && booking.assignments.some(a => a.driverId && driverIds.includes(a.driverId));
-        if (!matchesHeader && !matchesAssign) {
-            throw new AppError('Forbidden: Access denied to this booking', 403);
-        }
-    }
-
-    async _assertOwnerAccess(booking, user) {
-        const matchesHeader = booking.ownerId === user.userId;
-        const matchesAssign = Array.isArray(booking.assignments) && booking.assignments.some(a => a.ownerId === user.userId);
-        if (!matchesHeader && !matchesAssign) {
+        const matchesDriverHeader = booking.driverId && driverIds.includes(booking.driverId);
+        const matchesDriverAssign = Array.isArray(booking.assignments) && booking.assignments.some(a => a.driverId && driverIds.includes(a.driverId));
+        if (!matchesDriverHeader && !matchesDriverAssign) {
             throw new AppError('Forbidden: Access denied to this booking', 403);
         }
     }
@@ -168,9 +163,8 @@ class BookingsService {
             const dbUser = await db.queryOne('SELECT id, phone FROM users WHERE id = ?', [user.userId]).catch(() => null);
             const phones = buildPhoneVariants(dbUser?.phone);
             targetCustomerId = phones.length > 0 ? { id: user.userId, phones } : user.userId;
-        } else if (user.role === 'owner') {
+        } else if (user.role === 'owner' || user.role === 'driver') {
             targetOwnerId = user.userId;
-        } else if (user.role === 'driver') {
             targetDriverIds = await this._resolveDriverIdsForUser(user);
         }
 
@@ -225,11 +219,8 @@ class BookingsService {
         if (user && user.role === 'customer' && !customerOwner) {
             throw new AppError('Forbidden: Access denied to this booking', 403);
         }
-        if (user && user.role === 'owner') {
-            await this._assertOwnerAccess(booking, user);
-        }
-        if (user && user.role === 'driver') {
-            await this._assertDriverAccess(booking, user);
+        if (user && (user.role === 'owner' || user.role === 'driver')) {
+            await this._assertPartnerAccess(booking, user);
         }
 
         return redactBookingForRole(booking, user?.role || 'public', user?.userId || null, customerOwner);
@@ -312,7 +303,7 @@ class BookingsService {
         }
         const resolvedCustomerPhone = rawCustomerPhone || (dbUser?.phone ? String(dbUser.phone).trim() : '');
         if (dbUser && (!dbUser.phone || !String(dbUser.phone).trim()) && resolvedCustomerPhone) {
-            await db.execute('UPDATE users SET phone = ? WHERE id = ?', [resolvedCustomerPhone, dbUser.id]).catch(() => {});
+            await db.execute('UPDATE users SET phone = ? WHERE id = ?', [resolvedCustomerPhone, dbUser.id]).catch(() => { });
         }
         bookingData = { ...bookingData, customerPhone: resolvedCustomerPhone };
         const targetDateTime = bookingData.dateTime || 'Immediate Dispatch';
@@ -1212,11 +1203,8 @@ class BookingsService {
         if (user.role === 'customer' && !(await this._isCustomerOwner(existing, user))) {
             throw new AppError('Forbidden: You can only update your own bookings.', 403);
         }
-        if (user.role === 'owner') {
-            await this._assertOwnerAccess(existing, user);
-        }
-        if (user.role === 'driver') {
-            await this._assertDriverAccess(existing, user);
+        if (user.role === 'owner' || user.role === 'driver') {
+            await this._assertPartnerAccess(existing, user);
         }
 
         const isObjectPayload = typeof newStatus === 'object' && newStatus !== null;
@@ -1244,9 +1232,6 @@ class BookingsService {
 
         if (user.role === 'customer' && statusStr !== 'Cancelled') {
             throw new AppError('Forbidden: Customers can only cancel their own bookings.', 403);
-        }
-        if (user.role === 'driver' && !['In Progress', 'Ongoing', 'Completed'].includes(statusStr)) {
-            throw new AppError('Forbidden: Drivers can only update active trip progress or completion.', 403);
         }
 
         const allowedTransitions = {

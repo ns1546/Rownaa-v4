@@ -172,6 +172,7 @@
       .btn-print, .inv-mobile-bar { display: none !important; }
     }
   </style>
+  <link rel="icon" type="image/png" href="assets/rownaa-logo.png" />
 </head>
 <body class="uber-theme inv-body">
 
@@ -246,6 +247,8 @@
     const id = urlParams.get('id') || urlParams.get('bookingId');
 
     if (!id || !window.BookingsManager) {
+      const mBar = document.getElementById('inv-mobile-bar');
+      if (mBar) mBar.style.setProperty('display', 'none', 'important');
       document.getElementById('invoiceArea').innerHTML = `
         <div style="text-align:center; padding: 32px 16px;">
           <h2 style="margin-bottom: 6px; font-size:1.35rem;">Invoice lookup</h2>
@@ -271,6 +274,8 @@
 
     const b = await window.BookingsManager.getById(id);
     if (!b) {
+      const mBar = document.getElementById('inv-mobile-bar');
+      if (mBar) mBar.style.setProperty('display', 'none', 'important');
       const errStatus = window.BookingsManager.lastErrorStatus;
       const isAuthRequired = errStatus === 401 || errStatus === 403;
       const isServerOrNetErr = errStatus === 0 || (errStatus >= 500);

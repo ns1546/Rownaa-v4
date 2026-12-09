@@ -107,7 +107,7 @@ window.AppState = window.AppState || { user: null, inventory: [] };
     // Role Switching Helper — ONLY permitted in offline file:// or explicit ?demo=1 preview
     window.switchUserSession = function (role, redirect = false) {
         if (!isDemoModeAllowed()) {
-            const target = role === 'admin' ? 'admin-panel.html' : (role === 'owner' ? 'owner-panel.html' : 'customer-panel.html');
+            const target = role === 'admin' ? 'admin-panel.html' : ((role === 'owner' || role === 'driver') ? 'owner-panel.html' : 'customer-panel.html');
             window.location.href = `login-sliding.html?redirect=${encodeURIComponent(target)}`;
             return;
         }
@@ -116,6 +116,8 @@ window.AppState = window.AppState || { user: null, inventory: [] };
             userObj = { id: 'admin-1', name: 'System Admin', username: 'admin', role: 'admin', status: 'approved' };
         } else if (role === 'owner') {
             userObj = { id: 'biz-001', name: 'Apex Fleet Logistics', username: 'owner', role: 'owner', phone: '01888999000', status: 'approved', zones: 'Dhaka, Chittagong' };
+        } else if (role === 'driver') {
+            userObj = { id: 'drv-001', name: 'Kamal Hossain', username: 'driver', role: 'driver', phone: '+880 1711 223344', status: 'approved' };
         } else {
             userObj = { id: 'cust-1', name: 'Tanvir Ahmed', username: 'customer', role: 'customer', phone: '01711223344', status: 'approved' };
         }
@@ -129,7 +131,7 @@ window.AppState = window.AppState || { user: null, inventory: [] };
         if (redirect) {
             const suffix = window.location.protocol === 'file:' ? '' : '?demo=1';
             if (role === 'admin') window.location.href = 'admin-panel.html' + suffix;
-            else if (role === 'owner') window.location.href = 'owner-panel.html' + suffix;
+            else if (role === 'owner' || role === 'driver') window.location.href = 'owner-panel.html' + suffix;
             else window.location.href = 'customer-panel.html' + suffix;
         }
     };
@@ -142,19 +144,18 @@ window.AppState = window.AppState || { user: null, inventory: [] };
             const name = window.rownaaSession.name || 'Member';
             const targetPanel = role === 'admin'
                 ? 'admin-panel.html'
-                : (role === 'owner'
-                    ? 'owner-panel.html'
-                    : (role === 'driver' ? 'driver-panel.html' : 'customer-panel.html'));
+                : ((role === 'owner' || role === 'driver') ? 'owner-panel.html' : 'customer-panel.html');
 
             const signInBtns = document.querySelectorAll('a[href="login-sliding.html"], a[href="login-cinematic.html"], a[href="login.html"]');
-            const getStartedBtns = document.querySelectorAll('a[href="register.html"]');
+            const getStartedBtns = document.querySelectorAll('a[href="register.html"], a[href="login-sliding.html?mode=signup"]');
 
             signInBtns.forEach((btn) => {
                 if (btn.closest('#m-nav') || btn.closest('.footer') || btn.closest('footer')) return;
                 const isHeroPwh = btn.classList.contains('pwh-btn-ghost') || btn.classList.contains('pwh-btn-text');
+                const panelLabel = role === 'customer' ? 'Customer Panel' : ((role === 'driver' || role === 'owner') ? 'Partner & Chauffeur Portal' : 'Dashboard');
                 btn.innerHTML = isHeroPwh
-                    ? `${role === 'customer' ? 'Customer Panel' : 'Dashboard'}`
-                    : `<i class="ph-bold ph-squares-four"></i> ${role === 'customer' ? 'Customer Panel' : 'Dashboard'}`;
+                    ? `${panelLabel}`
+                    : `<i class="ph-bold ph-squares-four"></i> ${panelLabel}`;
                 btn.href = targetPanel;
             });
             getStartedBtns.forEach((btn) => {
@@ -168,15 +169,28 @@ window.AppState = window.AppState || { user: null, inventory: [] };
                 });
             });
 
-            // Sync Find-Cars Header (XSS-safe)
+            // Sync Find-Cars Header (XSS-safe + preserve mobile hamburger button)
             const fcAuthNav = document.getElementById('fc-auth-nav');
             if (fcAuthNav) {
                 const safeFirst = escAuthHtml(String(name).split(' ')[0]);
                 const safeRole = escAuthHtml(role === 'customer' ? 'Panel' : role);
+                const burgerBtn = fcAuthNav.querySelector('#rn-menu-btn');
+                const burgerHtml = burgerBtn ? burgerBtn.outerHTML : '';
                 fcAuthNav.innerHTML = `
-                    <a href="${targetPanel}" class="nav-link" style="color:var(--accent);font-weight:700;"><i class="ph-bold ph-user"></i> ${safeFirst} (${safeRole})</a>
-                    <a href="javascript:void(0)" onclick="rownaaLogout()" class="nav-link" style="color:var(--text-tertiary);" title="Sign Out"><i class="ph ph-sign-out"></i></a>
+                    <a href="${targetPanel}" class="rn-subnav-ghost" style="color:#0a6847;border-color:rgba(10,104,71,0.3);font-weight:700;display:inline-flex;align-items:center;gap:6px;"><i class="ph-bold ph-user"></i> ${safeFirst} (${safeRole})</a>
+                    <a href="javascript:void(0)" onclick="rownaaLogout()" class="rn-subnav-solid" style="background:#111315;color:#ffffff;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;" title="Sign Out"><i class="ph-bold ph-sign-out"></i> Sign Out</a>
+                    ${burgerHtml}
                 `;
+                // Re-bind subnav burger listener if re-inserted
+                const reBurger = fcAuthNav.querySelector('#rn-menu-btn');
+                const sheet = document.getElementById('rn-subnav-sheet');
+                if (reBurger && sheet && !reBurger.dataset.boundAuth) {
+                    reBurger.dataset.boundAuth = '1';
+                    reBurger.addEventListener('click', () => {
+                        sheet.setAttribute('data-open', 'true');
+                        reBurger.setAttribute('aria-expanded', 'true');
+                    });
+                }
             }
         }
     });
@@ -280,6 +294,8 @@ window.AppState = window.AppState || { user: null, inventory: [] };
     async function initGoogleOneTap() {
         try {
             if (window.location.protocol === 'file:') return;
+            // Avoid GSI One-Tap origin mismatch errors on local HTTP dev hosts; explicit Google Sign-In buttons stay active on auth pages
+            if (window.location.protocol !== 'https:') return;
             const path = window.location.pathname.toLowerCase();
             if (/login|register|-panel\.html/.test(path)) return;
             const me = window.rownaaSession || (window.RownaaAuth && await window.RownaaAuth.fetchSession?.());
@@ -288,7 +304,7 @@ window.AppState = window.AppState || { user: null, inventory: [] };
             const res = await fetch('/api/auth/providers');
             if (!res.ok) return;
             const data = await res.json();
-            if (!data.googleEnabled || !data.googleClientId) return;
+            if (!data.googleEnabled || !data.googleClientId || data.googleOAuthCodeEnabled) return;
 
             const startPrompt = () => {
                 if (!window.google?.accounts?.id) return;

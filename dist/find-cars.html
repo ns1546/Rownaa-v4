@@ -11,10 +11,14 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Figtree:ital,wght@0,300..800;1,300..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
   <script src="js/auth.js"></script>
+  <script src="js/customer-tracker.js" defer></script>
+  <script src="js/ads-tracker.js?v=1" defer></script>
   <script src="js/mobile-ux.js?v=4" defer></script>
   <script src="js/subnav.js?v=4" defer></script>
-  <link rel="stylesheet" crossorigin href="/assets/mobile-app.CGFEaiVb.css">
-  <link rel="stylesheet" crossorigin href="/assets/uber-theme.B1qFGRbh.css">
+  <script src="js/site-media.js" defer></script>
+  <link rel="icon" type="image/png" href="/assets/rownaa-logo.XXdoLoq1.png" />
+  <link rel="stylesheet" crossorigin href="/assets/mobile-app.CuDMtuzf.css">
+  <link rel="stylesheet" crossorigin href="/assets/uber-theme.DKtrsHYR.css">
 </head>
 <body class="uber-theme">
 
@@ -33,7 +37,7 @@
     </nav>
     <div id="fc-auth-nav" class="rn-subnav-actions">
       <a href="login-sliding.html?redirect=find-cars.html" class="rn-subnav-ghost" id="nav-login-link">Log in</a>
-      <a href="register.html" class="rn-subnav-solid">Get started</a>
+      <a href="login-sliding.html?mode=signup" class="rn-subnav-solid">Get started</a>
       <button type="button" class="pwh-burger" id="rn-menu-btn" aria-label="Open menu" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <line x1="4" y1="8" x2="20" y2="8" />
@@ -131,7 +135,7 @@
     <!-- Search Bar -->
     <div class="fc-search-wrap">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6e747c" stroke-width="1.8" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); pointer-events:none;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="text" id="fc-search" placeholder="Search model, brand, or seats (Premio, Noah, HiAce, Prado)" oninput="applyFilters()" aria-label="Search vehicles" />
+      <input type="text" id="fc-search" placeholder="Search Premio, Noah, HiAce, Prado..." oninput="applyFilters()" aria-label="Search vehicles" />
       <button type="button" id="fc-search-clear" onclick="clearCarSearch()" aria-label="Clear search" style="display:none; position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; color:#6e747c; cursor:pointer; font-size:1rem;">✕</button>
     </div>
 
@@ -206,6 +210,15 @@
 
     document.getElementById('b-modal').classList.add('active');
     document.body.style.overflow = 'hidden';
+    if (window.RownaaTracker) {
+      window.RownaaTracker.track({
+        stage: 'car_select',
+        section: 'find_cars_modal',
+        vehicleInterest: name,
+        eventType: 'section_focus',
+        label: 'Selected car: ' + name
+      });
+    }
   }
 
   function closeModal() {
@@ -775,8 +788,7 @@
         <div class="sf-group">
           <h5>Portals</h5>
           <a href="customer-panel.html">Passenger portal</a>
-          <a href="owner-panel.html">Owner portal</a>
-          <a href="driver-panel.html">Driver portal</a>
+          <a href="owner-panel.html">Partner &amp; chauffeur portal</a>
           <a href="login-sliding.html">Sign in</a>
         </div>
       </div>

@@ -1,15 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Rownaa — Authentication</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="css/mobile-app.css?v=2" />
+  <script src="js/bmw-sound-engine.js?v=2"></script>
   <script src="js/mobile-ux.js?v=2" defer></script>
-  
+  <script src="js/customer-tracker.js" defer></script>
+  <script src="js/ads-tracker.js?v=1" defer></script>
+
   <style>
     /* ROWNAA THEME VARIABLES */
     :root {
@@ -19,7 +25,7 @@
       --accent: #d4ff00;
       --accent-dark: #b5d900;
       --surface: #121212;
-      --border: rgba(255,255,255,0.1);
+      --border: rgba(255, 255, 255, 0.1);
       --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-body: 'Inter', sans-serif;
     }
@@ -108,7 +114,7 @@
     .input-field {
       max-width: 380px;
       width: 100%;
-      background-color: rgba(255,255,255,0.05);
+      background-color: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
       margin: 10px 0;
       height: 55px;
@@ -121,7 +127,7 @@
     }
 
     .input-field:focus-within {
-      background-color: rgba(255,255,255,0.08);
+      background-color: rgba(255, 255, 255, 0.08);
       border-color: var(--accent);
       box-shadow: 0 0 15px rgba(212, 255, 0, 0.1);
     }
@@ -133,6 +139,7 @@
       width: 20px;
       height: 20px;
     }
+
     .input-field:focus-within svg {
       color: var(--accent);
     }
@@ -144,9 +151,11 @@
       line-height: 1;
       font-family: var(--font-body);
       font-weight: 500;
-      font-size: 1rem;
+      font-size: 0.95rem;
       color: var(--text-main);
       width: 100%;
+      min-width: 0;
+      padding-right: 12px;
     }
 
     .input-field input::placeholder {
@@ -224,7 +233,7 @@
     .panel p {
       font-size: 1rem;
       padding: 0.7rem 0;
-      color: rgba(255,255,255,0.8);
+      color: rgba(255, 255, 255, 0.8);
       max-width: 300px;
       margin: 0 auto;
     }
@@ -265,9 +274,9 @@
       transition: 1.8s cubic-bezier(0.65, 0, 0.35, 1);
       border-radius: 50%;
       z-index: 6;
-      border: 1px solid rgba(212,255,0,0.1);
+      border: 1px solid rgba(212, 255, 0, 0.1);
     }
-    
+
     /* Subtle geometric overlay to make it look premium */
     .container:after {
       content: "";
@@ -277,7 +286,7 @@
       top: -10%;
       right: 48%;
       transform: translateY(-50%);
-      background-image: radial-gradient(circle at center, rgba(212,255,0,0.05) 1px, transparent 1px);
+      background-image: radial-gradient(circle at center, rgba(212, 255, 0, 0.05) 1px, transparent 1px);
       background-size: 30px 30px;
       transition: 1.8s cubic-bezier(0.65, 0, 0.35, 1);
       border-radius: 50%;
@@ -367,10 +376,13 @@
       z-index: 20;
       text-transform: uppercase;
     }
-    .brand-logo sup { color: var(--accent); }
+
+    .brand-logo sup {
+      color: var(--accent);
+    }
 
     .btn-quick {
-      background: rgba(255,255,255,0.06);
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
       color: var(--text-main);
       padding: 6px 12px;
@@ -380,6 +392,7 @@
       cursor: pointer;
       transition: all 0.2s;
     }
+
     .btn-quick:hover {
       background: var(--accent);
       color: #000;
@@ -392,13 +405,13 @@
     /* ================================================= */
     .cinematic-car-wrapper {
       position: absolute;
-      bottom: 10px;
-      right: 15%;
-      width: 280px;
-      z-index: 10;
+      bottom: 4px;
+      right: 12%;
+      width: 240px;
+      z-index: 4;
       transition: right 1.2s cubic-bezier(0.68, -0.15, 0.265, 1.15);
       pointer-events: none;
-      transform: scale(0.65); /* Scale down for elegance */
+      transform: scale(0.58);
       transform-origin: bottom center;
     }
 
@@ -420,21 +433,22 @@
       width: 280px;
       height: 75px;
       margin: 0 auto;
-      filter: drop-shadow(0 20px 20px rgba(0,0,0,0.8));
+      filter: drop-shadow(0 20px 20px rgba(0, 0, 0, 0.8));
     }
-    
+
     .css-car-chassis {
       position: absolute;
       bottom: 12px;
       width: 100%;
       height: 38px;
       background: linear-gradient(180deg, #ffffff 0%, #909090 100%);
-      border-radius: 12px 60px 18px 15px; /* Sleek coupe shape */
-      border-top: 1px solid rgba(255,255,255,0.8);
+      border-radius: 12px 60px 18px 15px;
+      /* Sleek coupe shape */
+      border-top: 1px solid rgba(255, 255, 255, 0.8);
       border-bottom: 2px solid #555;
       z-index: 2;
     }
-    
+
     .css-car-roof {
       position: absolute;
       bottom: 45px;
@@ -443,10 +457,10 @@
       height: 30px;
       background: linear-gradient(180deg, #e0e0e0 0%, #b0b0b0 100%);
       border-radius: 40px 60px 0 0;
-      border-top: 1px solid rgba(255,255,255,0.9);
+      border-top: 1px solid rgba(255, 255, 255, 0.9);
       z-index: 1;
     }
-    
+
     .css-car-window {
       position: absolute;
       bottom: 48px;
@@ -459,6 +473,7 @@
       border-bottom: none;
       z-index: 3;
     }
+
     .css-car-window::after {
       content: '';
       position: absolute;
@@ -469,7 +484,7 @@
       background: #a0a0a0;
       transform: skewX(-20deg);
     }
-    
+
     /* Pure CSS Wheels */
     .css-car-wheel {
       position: absolute;
@@ -480,14 +495,20 @@
       border-radius: 50%;
       border: 4px solid #151515;
       z-index: 4;
-      box-shadow: 0 5px 10px rgba(0,0,0,0.8), inset 0 0 5px #000;
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.8), inset 0 0 5px #000;
       display: flex;
       justify-content: center;
       align-items: center;
     }
-    .wheel-front { right: 30px; }
-    .wheel-rear { left: 35px; }
-    
+
+    .wheel-front {
+      right: 30px;
+    }
+
+    .wheel-rear {
+      left: 35px;
+    }
+
     .wheel-rim {
       width: 26px;
       height: 26px;
@@ -495,7 +516,7 @@
       border: 2px dashed var(--accent);
       background: radial-gradient(circle, #222 0%, #000 100%);
     }
-    
+
     /* Neon Lights */
     .css-car-headlight {
       position: absolute;
@@ -508,6 +529,7 @@
       box-shadow: 0 0 15px var(--accent), 0 0 30px var(--accent);
       z-index: 3;
     }
+
     .css-car-taillight {
       position: absolute;
       bottom: 30px;
@@ -525,9 +547,10 @@
       position: absolute;
       width: 300px;
       height: 100px;
-      background: radial-gradient(ellipse at left, rgba(212,255,0,0.4) 0%, transparent 60%);
+      background: radial-gradient(ellipse at left, rgba(212, 255, 0, 0.4) 0%, transparent 60%);
       top: 60%;
-      left: 10px; /* Aligned to pure CSS car front */
+      left: 10px;
+      /* Aligned to pure CSS car front */
       transform: rotate(-15deg);
       mix-blend-mode: screen;
       opacity: 0.6;
@@ -542,7 +565,7 @@
       left: 10%;
       width: 80%;
       height: 20px;
-      background: rgba(0,0,0,0.8);
+      background: rgba(0, 0, 0, 0.8);
       border-radius: 50%;
       filter: blur(10px);
       animation: shadowIdle 2s infinite alternate ease-in-out;
@@ -558,6 +581,7 @@
       background: rgba(212, 255, 0, 0.1);
       z-index: 1;
     }
+
     .neon-track::after {
       content: '';
       position: absolute;
@@ -578,19 +602,24 @@
       opacity: 1;
       transform: scaleX(1);
     }
+
     .container.is-driving .wheel-rim {
-      animation: spinWheel 0.3s linear infinite; /* Spin the pure CSS wheels */
+      animation: spinWheel 0.3s linear infinite;
+      /* Spin the pure CSS wheels */
     }
+
     .container.is-driving .car-physics {
-      transform: scaleY(0.95) scaleX(1.05) rotate(-2deg); /* Squat from acceleration */
+      transform: scaleY(0.95) scaleX(1.05) rotate(-2deg);
+      /* Squat from acceleration */
     }
 
     /* ACTION REACTIONS (Form Submit) */
-    
+
     /* 1. Loading (Revving) */
     .container.is-loading .car-physics {
       animation: revShake 0.1s infinite;
     }
+
     .container.is-loading .headlight-flare {
       animation: pulseLight 0.5s infinite alternate;
     }
@@ -601,28 +630,34 @@
       background: #ff3333;
       box-shadow: 0 0 30px #ff3333;
     }
+
     .container.is-error .headlight-flare {
-      background: radial-gradient(ellipse at left, rgba(255,51,51,0.6) 0%, transparent 60%);
+      background: radial-gradient(ellipse at left, rgba(255, 51, 51, 0.6) 0%, transparent 60%);
     }
+
     .container.is-error .car-physics {
       animation: errorShake 0.4s ease-in-out;
     }
 
     /* 3. Success (Warp Speed Launch) */
     .container.is-success .headlight-flare {
-      background: radial-gradient(ellipse at left, rgba(255,255,255,0.9) 0%, transparent 70%);
+      background: radial-gradient(ellipse at left, rgba(255, 255, 255, 0.9) 0%, transparent 70%);
       width: 500px;
     }
+
     .container.is-success .css-car-headlight {
       box-shadow: 0 0 60px #fff;
     }
+
     .container.is-success .cinematic-car-wrapper {
       transition: right 0.8s cubic-bezier(0.55, 0.085, 0.68, 0.53);
     }
+
     /* Drive off screen right */
     .container.is-success:not(.sign-up-mode) .cinematic-car-wrapper {
       right: -100%;
     }
+
     /* Drive off screen left */
     .container.is-success.sign-up-mode .cinematic-car-wrapper {
       right: 150%;
@@ -632,18 +667,23 @@
     .container.sign-up-mode .cinematic-car-wrapper {
       right: 65%;
     }
+
     .container.sign-up-mode .car-direction {
-      transform: scaleX(-1); /* U-Turn via mirroring applied to direction wrapper */
+      transform: scaleX(-1);
+      /* U-Turn via mirroring applied to direction wrapper */
     }
+
     .container.sign-up-mode .neon-track::after {
       transform-origin: left;
     }
+
     .container.sign-up-mode .headlight-flare {
       left: auto;
       right: -150px;
-      background: radial-gradient(ellipse at right, rgba(212,255,0,0.4) 0%, transparent 60%);
+      background: radial-gradient(ellipse at right, rgba(212, 255, 0, 0.4) 0%, transparent 60%);
       transform: rotate(15deg);
     }
+
     .container.sign-up-mode .speed-lines {
       right: auto;
       left: -100px;
@@ -651,33 +691,90 @@
 
     /* KEYFRAMES */
     @keyframes spinWheel {
-      100% { transform: rotate(360deg); }
+      100% {
+        transform: rotate(360deg);
+      }
     }
+
     @keyframes revShake {
-      0% { transform: scale(0.65) translateY(0px) rotate(0deg); }
-      50% { transform: scale(0.65) translateY(-1px) rotate(0.2deg); }
-      100% { transform: scale(0.65) translateY(1px) rotate(-0.2deg); }
+      0% {
+        transform: scale(0.65) translateY(0px) rotate(0deg);
+      }
+
+      50% {
+        transform: scale(0.65) translateY(-1px) rotate(0.2deg);
+      }
+
+      100% {
+        transform: scale(0.65) translateY(1px) rotate(-0.2deg);
+      }
     }
+
     @keyframes errorShake {
-      0%, 100% { transform: scale(0.65) translateX(0); }
-      20% { transform: scale(0.65) translateX(-15px); }
-      40% { transform: scale(0.65) translateX(15px); }
-      60% { transform: scale(0.65) translateX(-10px); }
-      80% { transform: scale(0.65) translateX(10px); }
+
+      0%,
+      100% {
+        transform: scale(0.65) translateX(0);
+      }
+
+      20% {
+        transform: scale(0.65) translateX(-15px);
+      }
+
+      40% {
+        transform: scale(0.65) translateX(15px);
+      }
+
+      60% {
+        transform: scale(0.65) translateX(-10px);
+      }
+
+      80% {
+        transform: scale(0.65) translateX(10px);
+      }
     }
+
     @keyframes pulseLight {
-      0% { opacity: 0.3; }
-      100% { opacity: 1; transform: rotate(-15deg) scale(1.2); }
+      0% {
+        opacity: 0.3;
+      }
+
+      100% {
+        opacity: 1;
+        transform: rotate(-15deg) scale(1.2);
+      }
     }
+
     @keyframes shadowIdle {
-      0% { transform: scale(1); opacity: 0.8; }
-      100% { transform: scale(1.1); opacity: 0.5; }
+      0% {
+        transform: scale(1);
+        opacity: 0.8;
+      }
+
+      100% {
+        transform: scale(1.1);
+        opacity: 0.5;
+      }
     }
+
     @keyframes flicker {
-      0%, 100% { opacity: 0.6; }
-      50% { opacity: 0.4; }
-      55% { opacity: 0.8; }
-      60% { opacity: 0.4; }
+
+      0%,
+      100% {
+        opacity: 0.6;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+
+      55% {
+        opacity: 0.8;
+      }
+
+      60% {
+        opacity: 0.4;
+      }
     }
 
     /* ================================================= */
@@ -694,10 +791,10 @@
       justify-content: space-between;
       align-items: center;
       z-index: 100;
-      background: rgba(6,6,6,0.88);
+      background: rgba(6, 6, 6, 0.88);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     @media (max-width: 1024px) {
@@ -705,12 +802,15 @@
         max-width: 920px;
         height: 640px;
       }
+
       form {
         padding: 0 2.25rem;
       }
+
       .left-panel {
         padding: 2.5rem 12% 2rem 8%;
       }
+
       .right-panel {
         padding: 2.5rem 8% 2rem 12%;
       }
@@ -723,17 +823,22 @@
         overflow-y: auto;
         overflow-x: clip;
         align-items: flex-start;
-        padding: 76px 14px calc(28px + env(safe-area-inset-bottom));
+        padding: 82px 14px calc(28px + env(safe-area-inset-bottom));
       }
+
       .sliding-top-nav {
-        height: 58px;
-        padding: 0 16px;
+        height: auto;
+        min-height: 58px;
+        padding: 8px 14px;
+        gap: 8px;
       }
+
       .sliding-top-nav a {
-        min-height: 44px;
+        min-height: 36px;
         display: inline-flex;
         align-items: center;
       }
+
       .container {
         margin-top: 0 !important;
         height: auto !important;
@@ -743,39 +848,46 @@
         flex-direction: column-reverse;
         overflow: hidden;
       }
+
       .container:before,
       .container:after,
       .cinematic-car-wrapper,
       .neon-track {
         display: none !important;
       }
+
       .panels-container {
         position: static;
         width: 100%;
         height: auto;
         grid-template-columns: 1fr;
       }
+
       .panel {
         align-items: center;
         text-align: center;
         padding: 22px 18px;
-        background: linear-gradient(135deg, rgba(212,255,0,0.09) 0%, rgba(18,24,10,0.92) 100%);
+        background: linear-gradient(135deg, rgba(212, 255, 0, 0.09) 0%, rgba(18, 24, 10, 0.92) 100%);
         border-bottom: 1px solid var(--border);
       }
+
       .panel h3 {
         font-size: 1.55rem;
         margin-bottom: 6px;
       }
+
       .panel p {
         font-size: 0.88rem;
         padding: 0.25rem 0;
       }
+
       .btn.transparent {
         margin-top: 12px;
         min-height: 44px;
         width: auto;
         padding: 0 24px;
       }
+
       .left-panel .content,
       .right-panel .content,
       .container.sign-up-mode .left-panel .content,
@@ -783,22 +895,27 @@
         transform: none !important;
         transition: none !important;
       }
+
       .right-panel {
         display: none;
         pointer-events: all;
       }
+
       .container.sign-up-mode .left-panel {
         display: none;
       }
+
       .container.sign-up-mode .right-panel {
         display: flex;
         pointer-events: all;
       }
+
       .forms-container {
         position: static;
         width: 100%;
         height: auto;
       }
+
       .signin-signup,
       .container.sign-up-mode .signin-signup {
         position: static;
@@ -808,36 +925,45 @@
         width: 100%;
         display: block;
       }
+
       form {
         padding: 24px 18px 28px;
         transition: none !important;
       }
+
       form.sign-up-form {
         display: none;
         opacity: 1;
       }
+
       .container.sign-up-mode form.sign-in-form {
         display: none;
       }
+
       .container.sign-up-mode form.sign-up-form {
         display: flex;
         opacity: 1;
       }
+
       .title {
         font-size: 1.85rem;
         margin-bottom: 14px;
       }
+
       .input-field {
         grid-template-columns: 44px 1fr;
         height: 52px;
       }
+
       .input-field input {
         font-size: 16px !important;
       }
+
       .btn {
         min-height: 48px;
         height: 50px;
       }
+
       .btn-quick {
         min-height: 44px !important;
         padding: 8px 12px !important;
@@ -848,53 +974,87 @@
     }
 
     @media (max-width: 480px) {
-      .sliding-home-text { display: none; }
-      .sliding-nav-links { gap: 12px !important; }
+      .sliding-home-text {
+        display: none;
+      }
+
+      .sliding-nav-links {
+        gap: 12px !important;
+      }
+
       .demo-persona-row {
         flex-direction: column !important;
         align-items: stretch !important;
         gap: 8px !important;
       }
+
       .demo-persona-row .btn-quick {
         width: 100%;
       }
     }
-
   </style>
+  <link rel="icon" type="image/png" href="assets/rownaa-logo.png" />
 </head>
+
 <body>
 
   <!-- TOP NAV BAR -->
   <div class="sliding-top-nav">
-    <a href="index.html" class="brand-logo" style="position:static; text-decoration:none;">Rownaa<sup>®</sup></a>
+    <a href="index.html" class="brand-logo" style="position:static; text-decoration:none; display:inline-flex; align-items:center;"><img src="assets/rownaa-logo.png" alt="Rownaa" style="height:30px;width:auto;display:block;object-fit:contain;" /></a>
     <div class="sliding-nav-links" style="display:flex; gap:20px; align-items:center;">
-      <a href="index.html" style="color:var(--text-muted); font-size:0.85rem; text-decoration:none; display:flex; align-items:center; gap:6px; transition:color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-muted)'">← <span class="sliding-home-text">Return to </span>Home</a>
-      <a href="find-cars.html" style="color:var(--accent); font-size:0.85rem; text-decoration:none; font-weight:700;">Browse Fleet →</a>
+      <a href="index.html"
+        style="color:var(--text-muted); font-size:0.85rem; text-decoration:none; display:flex; align-items:center; gap:6px; transition:color 0.2s;"
+        onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-muted)'">← <span
+          class="sliding-home-text">Return to </span>Home</a>
+      <a href="find-cars.html"
+        style="color:var(--accent); font-size:0.85rem; text-decoration:none; font-weight:700;">Browse Fleet →</a>
     </div>
   </div>
 
   <div class="container" id="auth-container" style="margin-top:40px;">
     <div class="forms-container">
       <div class="signin-signup">
-        
+
         <!-- Sign In Form -->
         <form class="sign-in-form" id="signInForm">
           <h2 class="title">Sign in</h2>
 
-          <div id="signInError" style="color:#ff5555;background:rgba(255,85,85,0.1);border:1px solid #ff5555;padding:8px 16px;border-radius:6px;font-size:0.85rem;margin-bottom:12px;display:none;width:100%;max-width:380px;text-align:center;"></div>
-          <div class="input-field">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-            <input type="text" placeholder="Email, Phone or Username" required name="username" />
+          <div id="signInError"
+            style="color:#ff5555;background:rgba(255,85,85,0.1);border:1px solid #ff5555;padding:8px 16px;border-radius:6px;font-size:0.85rem;margin-bottom:12px;display:none;width:100%;max-width:380px;text-align:center;">
           </div>
           <div class="input-field">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            <input type="password" placeholder="Password" required name="password" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            <input type="text" placeholder="Email, Phone or Username" required name="username"
+              autocomplete="username" />
+          </div>
+          <div class="input-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <input type="password" placeholder="Password" required name="password" autocomplete="current-password" />
           </div>
           <input type="submit" value="Authenticate" class="btn solid" id="btnSignIn" />
-          <p class="social-text" style="margin-top:10px;"><a href="javascript:void(0)" onclick="openForgotPasswordModal()" style="color:var(--accent);text-decoration:underline;">Forgot password? Reset via Email OTP</a></p>
-          <div id="google-signin-wrap" style="margin-top:10px;width:100%;max-width:380px;display:none;flex-direction:column;align-items:center;gap:6px;">
-            <button type="button" id="btn-google-signin-fallback" onclick="startGoogleAuth('signin')" style="width:100%;height:44px;border-radius:49px;border:1px solid rgba(255,255,255,0.22);background:#ffffff;color:#111315;font-weight:600;font-size:0.86rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;">
-              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+          <p class="social-text" style="margin-top:10px;"><a href="javascript:void(0)"
+              onclick="openForgotPasswordModal()" style="color:var(--accent);text-decoration:underline;">Forgot
+              password? Reset via Email OTP</a></p>
+          <div id="google-signin-wrap"
+            style="margin-top:10px;width:100%;max-width:380px;display:none;flex-direction:column;align-items:center;gap:6px;">
+            <button type="button" id="btn-google-signin-fallback" onclick="startGoogleAuth('signin')"
+              style="width:100%;height:44px;border-radius:49px;border:1px solid rgba(255,255,255,0.22);background:#ffffff;color:#111315;font-weight:600;font-size:0.86rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                <path fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                <path fill="#FBBC05"
+                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                <path fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+              </svg>
               <span>Continue with Google</span>
             </button>
             <div id="gsi-signin-btn"></div>
@@ -904,33 +1064,61 @@
         <!-- Sign Up Form -->
         <form class="sign-up-form" id="signUpForm">
           <h2 class="title">Sign up</h2>
-          <div id="signUpError" style="color:#ff5555;background:rgba(255,85,85,0.1);border:1px solid #ff5555;padding:8px 16px;border-radius:6px;font-size:0.85rem;margin-bottom:12px;display:none;width:100%;max-width:380px;text-align:center;"></div>
+          <div id="signUpError"
+            style="color:#ff5555;background:rgba(255,85,85,0.1);border:1px solid #ff5555;padding:8px 16px;border-radius:6px;font-size:0.85rem;margin-bottom:12px;display:none;width:100%;max-width:380px;text-align:center;">
+          </div>
           <div class="input-field">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
             <input type="text" placeholder="Full Name" required name="name" />
           </div>
           <div class="input-field">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
             <input type="email" placeholder="Gmail / Email (for 6-digit OTP code)" required name="email" />
           </div>
           <div class="input-field">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path
+                d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z">
+              </path>
+            </svg>
             <input type="tel" placeholder="Mobile Phone (+880 1XXXXXXXXX)" required name="phone" />
           </div>
           <div class="input-field">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
             <input type="password" placeholder="Create Passkey (min 6 chars)" required minlength="6" name="password" />
           </div>
           <input type="submit" value="Register" class="btn" id="btnSignUp" />
-          <div id="google-signup-wrap" style="margin-top:8px;width:100%;max-width:380px;display:none;flex-direction:column;align-items:center;gap:6px;">
-            <button type="button" id="btn-google-signup-fallback" onclick="startGoogleAuth('signup')" style="width:100%;height:44px;border-radius:49px;border:1px solid rgba(255,255,255,0.22);background:#ffffff;color:#111315;font-weight:600;font-size:0.86rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;">
-              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+          <div id="google-signup-wrap"
+            style="margin-top:8px;width:100%;max-width:380px;display:none;flex-direction:column;align-items:center;gap:6px;">
+            <button type="button" id="btn-google-signup-fallback" onclick="startGoogleAuth('signup')"
+              style="width:100%;height:44px;border-radius:49px;border:1px solid rgba(255,255,255,0.22);background:#ffffff;color:#111315;font-weight:600;font-size:0.86rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                <path fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                <path fill="#FBBC05"
+                  d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                <path fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+              </svg>
               <span>Sign up with Google</span>
             </button>
             <div id="gsi-signup-btn"></div>
           </div>
           <p class="social-text" style="margin-top:12px;font-size:0.78rem;">
-            Partner / Driver? <a href="owner-register.html" style="color:var(--accent);text-decoration:underline;">Register Car (Owner)</a> · <a href="driver-register.html" style="color:var(--accent);text-decoration:underline;">Apply as Driver</a>
+            Partner / Driver? <a href="owner-register.html"
+              style="color:var(--accent);text-decoration:underline;">Register Car (Owner)</a> · <a
+              href="driver-register.html" style="color:var(--accent);text-decoration:underline;">Apply as Driver</a>
           </p>
         </form>
       </div>
@@ -938,7 +1126,7 @@
 
     <!-- Sliding Panels -->
     <div class="panels-container">
-      
+
       <!-- SLEEK NEON TRACK -->
       <div class="neon-track"></div>
 
@@ -947,7 +1135,7 @@
         <div class="car-direction">
           <div class="car-physics">
             <div class="car-shadow"></div>
-            
+
             <!-- PURE CSS CAR ART -->
             <div class="css-car">
               <div class="headlight-flare"></div>
@@ -963,7 +1151,7 @@
               <div class="css-car-headlight"></div>
               <div class="css-car-taillight"></div>
             </div>
-            
+
           </div>
         </div>
       </div>
@@ -996,174 +1184,32 @@
     const forms = document.querySelectorAll("form");
 
     // ==========================================
-    // PROCEDURAL AUDIO SYNTHESIZER ENGINE
+    // BMW M-POWER PROCEDURAL SOUND ENGINE BRIDGE
     // ==========================================
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    let audioCtx;
-
-    // Initialize audio context on first user interaction to comply with browser autoplay policies
     function initAudio() {
-      try {
-        const AudioCtor = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtor) return;
-        if (!audioCtx) {
-          audioCtx = new AudioCtor();
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-      } catch (e) {
-        // AudioContext not supported or restricted in environment
-      }
+      if (window.RownaaBmwSound) window.RownaaBmwSound.unlock();
     }
     document.body.addEventListener('click', initAudio, { once: true });
-    document.body.addEventListener('mousemove', initAudio, { once: true });
+    document.body.addEventListener('touchstart', initAudio, { once: true, passive: true });
 
     const SoundEngine = {
       playWhoosh: () => {
-        // Wind rushing past a speeding car (highway whoosh)
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        const filter = audioCtx.createBiquadFilter();
-
-        osc.type = 'sawtooth'; // Rougher than sine for wind texture
-        osc.frequency.setValueAtTime(50, audioCtx.currentTime);
-        osc.frequency.linearRampToValueAtTime(30, audioCtx.currentTime + 0.8);
-
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(100, audioCtx.currentTime);
-        filter.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.3);
-        filter.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.8);
-
-        gain.gain.setValueAtTime(0, audioCtx.currentTime);
-        gain.gain.linearRampToValueAtTime(0.8, audioCtx.currentTime + 0.3);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
-
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-        
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.8);
+        if (window.RownaaBmwSound) window.RownaaBmwSound.playBmwDriveSweep();
       },
       playSputter: () => {
-        // Mechanical sputter/click (like a starter motor failing)
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-
-        osc.type = 'square'; 
-        osc.frequency.setValueAtTime(40, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(10, audioCtx.currentTime + 0.05);
-
-        gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.05);
+        if (window.RownaaBmwSound) window.RownaaBmwSound.playBmwSputter();
       },
       playKeyFob: () => {
-        // Two quick high-pitched chirps (Beep-Beep!) like locking an expensive car
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-
-        osc.type = 'square'; // Typical alarm siren oscillator
-        
-        // Chirp 1
-        osc.frequency.setValueAtTime(2500, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0, audioCtx.currentTime);
-        gain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 0.01);
-        gain.gain.setValueAtTime(0, audioCtx.currentTime + 0.06);
-
-        // Chirp 2
-        osc.frequency.setValueAtTime(2500, audioCtx.currentTime + 0.1);
-        gain.gain.setValueAtTime(0.15, audioCtx.currentTime + 0.11);
-        gain.gain.setValueAtTime(0, audioCtx.currentTime + 0.16);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.2);
+        if (window.RownaaBmwSound) window.RownaaBmwSound.playBmwLock();
       },
       playEngineIdle: () => {
-        // Low rumbling V8 Engine idle
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        
-        osc.type = 'sawtooth'; // Rich harmonics for engine rumble
-        // Throttle revving up and down slightly
-        osc.frequency.setValueAtTime(30, audioCtx.currentTime);
-        osc.frequency.linearRampToValueAtTime(45, audioCtx.currentTime + 0.3);
-        osc.frequency.linearRampToValueAtTime(35, audioCtx.currentTime + 0.8);
-        osc.frequency.linearRampToValueAtTime(50, audioCtx.currentTime + 1.2);
-        osc.frequency.linearRampToValueAtTime(30, audioCtx.currentTime + 1.5);
-        
-        gain.gain.setValueAtTime(0, audioCtx.currentTime);
-        gain.gain.linearRampToValueAtTime(0.6, audioCtx.currentTime + 0.1);
-        gain.gain.linearRampToValueAtTime(0.4, audioCtx.currentTime + 0.7);
-        gain.gain.linearRampToValueAtTime(0.7, audioCtx.currentTime + 1.2);
-        gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1.5);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start();
-        osc.stop(audioCtx.currentTime + 1.5);
+        if (window.RownaaBmwSound) window.RownaaBmwSound.playBmwRev();
       },
       playCarHorn: () => {
-        // Dissonant dual-tone chord (like a loud car horn)
-        if (!audioCtx) return;
-        
-        // Horn 1
-        const osc1 = audioCtx.createOscillator();
-        const gain1 = audioCtx.createGain();
-        osc1.type = 'square';
-        osc1.frequency.setValueAtTime(350, audioCtx.currentTime); // F4
-        gain1.gain.setValueAtTime(0.2, audioCtx.currentTime);
-        gain1.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
-        osc1.connect(gain1);
-        gain1.connect(audioCtx.destination);
-        osc1.start();
-        osc1.stop(audioCtx.currentTime + 0.4);
-
-        // Horn 2
-        const osc2 = audioCtx.createOscillator();
-        const gain2 = audioCtx.createGain();
-        osc2.type = 'square';
-        osc2.frequency.setValueAtTime(415, audioCtx.currentTime); // G#4 (Dissonant interval)
-        gain2.gain.setValueAtTime(0.2, audioCtx.currentTime);
-        gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
-        osc2.connect(gain2);
-        gain2.connect(audioCtx.destination);
-        osc2.start();
-        osc2.stop(audioCtx.currentTime + 0.4);
+        if (window.RownaaBmwSound) window.RownaaBmwSound.playBmwChime();
       },
       playEngineRev: () => {
-        // Aggressive acceleration (Peeling out)
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-
-        osc.type = 'sawtooth'; 
-        osc.frequency.setValueAtTime(40, audioCtx.currentTime); // Idle
-        osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.8); // Rev hard
-
-        gain.gain.setValueAtTime(0, audioCtx.currentTime);
-        gain.gain.linearRampToValueAtTime(0.8, audioCtx.currentTime + 0.5);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.0);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start();
-        osc.stop(audioCtx.currentTime + 1.0);
+        if (window.RownaaBmwSound) window.RownaaBmwSound.playBmwIgnition();
       }
     };
 
@@ -1192,158 +1238,31 @@
     });
 
     // ==========================================
-    // VECTOR REPULSION & MAGNETIC ATTRACTION
+    // SUBMIT BUTTON CLEAN INTERACTION (NO DODGING)
     // ==========================================
     const submitBtns = document.querySelectorAll("input[type='submit'].btn");
-    const isTouchOrMobileAuth = () =>
-      window.matchMedia('(hover: none)').matches ||
-      window.matchMedia('(pointer: coarse)').matches ||
-      window.innerWidth <= 900;
-    
     submitBtns.forEach(btn => {
-      // Ultra-smooth transition for physics tracking
-      btn.style.transition = "transform 0.1s ease-out, background-color 0.3s, color 0.3s, box-shadow 0.3s";
-      
       const form = btn.closest("form");
-      const inputs = form.querySelectorAll("input[required]");
-      const originalText = form.classList.contains("sign-in-form") ? "Authenticate" : "Register";
-      
-      // Track mouse approach relative to the form (disabled on touch/mobile viewports)
-      form.addEventListener("mousemove", (e) => {
-        if (isTouchOrMobileAuth()) {
-          btn.style.transform = "";
-          btn.value = originalText;
-          return;
-        }
-        // Validation check
-        let isValid = true;
-        inputs.forEach(input => {
-          if (!input.checkValidity() || input.value.trim() === "") {
-            isValid = false;
-          }
-        });
+      const inputs = form ? form.querySelectorAll("input[required]") : [];
+      const originalText = form && form.classList.contains("sign-in-form") ? "Authenticate" : "Register";
+      btn.style.transform = "";
+      btn.value = originalText;
 
-        // Get button center coordinates
-        const rect = btn.getBoundingClientRect();
-        // Since the button moves via transform, we use its original un-transformed position center.
-        // But getBoundingClientRect includes the transform! 
-        // To fix this without complex math, if it's already dodging, the center shifts.
-        // A simple trick is to make the bounding box larger, but we'll use the current visual center.
-        const btnCenterX = rect.left + rect.width / 2;
-        const btnCenterY = rect.top + rect.height / 2;
-        
-        // Vector from button center to cursor
-        const dx = e.clientX - btnCenterX;
-        const dy = e.clientY - btnCenterY;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-        
-        // Interaction Field Radius
-        const radius = 200; // Increased radius to detect fast mouse movements earlier
-        
-        if (distance < radius) {
-          if (!isValid) {
-            // FORCEFIELD REPULSION
-            const force = (radius - distance) / radius;
-            
-            // Much stronger jump to prevent catching it
-            const maxJump = 120; 
-            const moveX = -(dx / distance) * force * maxJump;
-            const moveY = -(dy / distance) * force * maxJump;
-            
-            const computedStyle = window.getComputedStyle(btn);
-            const matrix = new DOMMatrix(computedStyle.transform);
-            let currentX = matrix.e || 0;
-            let currentY = matrix.f || 0;
-            
-            // Expanded boundaries so it can run further away
-            const newX = Math.max(-150, Math.min(150, currentX + moveX));
-            const newY = Math.max(-80, Math.min(80, currentY + moveY));
-
-            // Scale down slightly to make it a harder target
-            btn.style.transform = `translate(${newX}px, ${newY}px) scale(0.85)`;
-            btn.style.backgroundColor = "#ffaa00"; 
-            btn.style.boxShadow = "0 0 15px rgba(255, 170, 0, 0.4)";
-            btn.style.color = "#000";
-            btn.value = "Fill Form!";
-            
-            // Throttle the sputter sound
-            const now = Date.now();
-            if (now - btn.dataset.lastZap > 300) {
-              SoundEngine.playSputter();
-              btn.dataset.lastZap = now;
-            }
-          } else {
-            // MAGNETIC ATTRACTION
-            const pullForce = 0.2;
-            const moveX = dx * pullForce;
-            const moveY = dy * pullForce;
-            
-            const clampedX = Math.max(-15, Math.min(15, moveX));
-            const clampedY = Math.max(-15, Math.min(15, moveY));
-            
-            btn.style.transform = `translate(${clampedX}px, ${clampedY}px) scale(1)`;
-            btn.style.backgroundColor = "var(--accent)";
-            btn.style.boxShadow = "0 0 20px rgba(212, 255, 0, 0.6)";
-            btn.style.color = "#000";
-            btn.value = originalText;
-            
-            // Play key fob once when it enters lock-in range
-            if (!btn.dataset.lockedIn) {
-              SoundEngine.playKeyFob();
-              btn.dataset.lockedIn = "true";
-            }
-          }
-        } else {
-          // Out of radius, relax to center
-          btn.style.transform = "translate(0px, 0px) scale(1)";
-          btn.dataset.lockedIn = ""; // Reset lock-in flag
-          if (!isValid) {
-             btn.style.backgroundColor = "var(--accent)";
-             btn.style.boxShadow = "none";
-             btn.style.color = "#000";
-             btn.value = originalText;
-          }
-        }
-      });
-
-      // PANIC JUMP: If they move the mouse insanely fast and actually touch it, teleport it.
       btn.addEventListener("mouseenter", () => {
-        if (isTouchOrMobileAuth()) {
-          btn.style.transform = "";
-          btn.value = originalText;
-          return;
-        }
         let isValid = true;
         inputs.forEach(input => {
           if (!input.checkValidity() || input.value.trim() === "") isValid = false;
         });
-
-        if (!isValid) {
-          const panicY = Math.random() > 0.5 ? 120 : -120;
-          const panicX = (Math.random() - 0.5) * 150;
-          btn.style.transition = "transform 0.05s linear"; // Instant snap
-          btn.style.transform = `translate(${panicX}px, ${panicY}px) scale(0.7)`;
-          SoundEngine.playSputter(); // Extra loud sputter
-          
-          // Restore smooth transition after panic jump
-          setTimeout(() => {
-            btn.style.transition = "transform 0.1s ease-out, background-color 0.3s, color 0.3s, box-shadow 0.3s";
-          }, 50);
+        if (isValid && !btn.dataset.lockedIn) {
+          SoundEngine.playKeyFob();
+          btn.dataset.lockedIn = "true";
         }
       });
-      
-      // Initialize dataset flags for audio throttling
-      btn.dataset.lastZap = 0;
-      btn.dataset.lockedIn = "";
-      
-      // Reset button if mouse fully leaves the form area
-      form.addEventListener("mouseleave", () => {
-         btn.style.transform = "translate(0px, 0px)";
-         btn.style.backgroundColor = "var(--accent)";
-         btn.style.boxShadow = "none";
-         btn.style.color = "#000";
-         btn.value = originalText;
-      });
+      if (form) {
+        form.addEventListener("mouseleave", () => {
+          btn.dataset.lockedIn = "";
+        });
+      }
     });
 
     // Wire Real Backend Authentication
@@ -1361,6 +1280,7 @@
         if (signInError) signInError.style.display = 'none';
 
         container.classList.add('is-loading');
+        SoundEngine.playEngineIdle();
         if (btn) btn.value = 'Authenticating...';
 
         // Direct File Explorer / Offline Protocol Support
@@ -1386,7 +1306,7 @@
           try {
             localStorage.setItem('rownaa_user', JSON.stringify(demoUser));
             localStorage.setItem('rownaa_active_user', role);
-          } catch(e) {}
+          } catch (e) { }
           if (window.switchUserSession) window.switchUserSession(role, false);
           setTimeout(() => {
             if (role === 'admin') window.location.href = 'admin-panel.html';
@@ -1410,14 +1330,14 @@
             try {
               localStorage.removeItem('rownaa_token');
               localStorage.removeItem('rownaa_session_token');
-            } catch (e) {}
+            } catch (e) { }
             if (data.user) {
-              try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (e) {}
+              try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (e) { }
               window.rownaaSession = data.user;
               if (window.AppState) window.AppState.user = data.user;
             }
             container.classList.add('is-success');
-            SoundEngine.playKeyFob();
+            SoundEngine.playEngineRev();
             if (btn) {
               btn.value = 'Authenticated!';
               btn.style.backgroundColor = '#10b981';
@@ -1430,9 +1350,9 @@
               if (redirectUrl) {
                 if (redirectUrl.includes('admin') && role !== 'admin') {
                   // Fallback to assigned role panel
-                } else if (redirectUrl.includes('owner') && role !== 'owner' && role !== 'admin') {
+                } else if (redirectUrl.includes('owner') && role !== 'owner' && role !== 'driver' && role !== 'admin') {
                   // Fallback to assigned role panel
-                } else if (redirectUrl.includes('driver') && role !== 'driver' && role !== 'admin') {
+                } else if (redirectUrl.includes('driver') && role !== 'driver' && role !== 'owner' && role !== 'admin') {
                   // Fallback to assigned role panel
                 } else {
                   window.location.href = redirectUrl;
@@ -1440,13 +1360,14 @@
                 }
               }
               if (role === 'admin') window.location.href = 'admin-panel.html';
-              else if (role === 'owner') window.location.href = 'owner-panel.html';
-              else if (role === 'driver') window.location.href = 'driver-panel.html';
+              else if (role === 'owner' || role === 'driver') window.location.href = 'owner-panel.html';
               else window.location.href = 'customer-panel.html';
-            }, 800);
+            }, 1150);
           } else {
-            if (data.code === 'EMAIL_NOT_VERIFIED' && data.email) {
-              openEmailVerifyModal(data.email);
+            if (data.code === 'LOGIN_CODE_REQUIRED' && data.email) {
+              openEmailVerifyModal(data.email, { mode: 'login_code', message: data.error });
+            } else if (data.code === 'EMAIL_NOT_VERIFIED' && data.email) {
+              openEmailVerifyModal(data.email, { mode: 'verify_email' });
             }
             container.classList.add('is-error');
             SoundEngine.playSputter();
@@ -1493,6 +1414,7 @@
         if (signUpError) signUpError.style.display = 'none';
 
         container.classList.add('is-loading');
+        SoundEngine.playEngineIdle();
         if (btn) btn.value = 'Creating Account...';
 
         try {
@@ -1506,8 +1428,19 @@
           container.classList.remove('is-loading');
 
           if (data.success && data.requiresEmailVerification) {
+            if (window.RownaaTracker) {
+              window.RownaaTracker.track({
+                stage: 'auth_gate',
+                section: 'register_otp',
+                eventType: 'step_advance',
+                leadName: name,
+                leadEmail: email,
+                leadPhone: phone,
+                label: 'Sliding auth OTP step'
+              });
+            }
             if (btn) btn.value = 'Register';
-            openEmailVerifyModal(email || username);
+            openEmailVerifyModal(email || username, data);
             return;
           }
 
@@ -1515,14 +1448,14 @@
             try {
               localStorage.removeItem('rownaa_token');
               localStorage.removeItem('rownaa_session_token');
-            } catch (e) {}
+            } catch (e) { }
             if (data.user) {
-              try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (e) {}
+              try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (e) { }
               window.rownaaSession = data.user;
               if (window.AppState) window.AppState.user = data.user;
             }
             container.classList.add('is-success');
-            SoundEngine.playKeyFob();
+            SoundEngine.playEngineRev();
             if (btn) {
               btn.value = 'Welcome to Rownaa!';
               btn.style.backgroundColor = '#10b981';
@@ -1536,10 +1469,12 @@
                 return;
               }
               window.location.href = 'customer-panel.html';
-            }, 800);
+            }, 1150);
           } else {
-            if (data.code === 'EMAIL_NOT_VERIFIED' && data.email) {
-              openEmailVerifyModal(data.email);
+            if (data.code === 'LOGIN_CODE_REQUIRED' && data.email) {
+              openEmailVerifyModal(data.email, { mode: 'login_code', message: data.error });
+            } else if (data.code === 'EMAIL_NOT_VERIFIED' && data.email) {
+              openEmailVerifyModal(data.email, { mode: 'verify_email' });
             }
             container.classList.add('is-error');
             SoundEngine.playSputter();
@@ -1547,6 +1482,18 @@
             if (signUpError) {
               signUpError.textContent = data.error || 'Registration failed. Please check inputs.';
               signUpError.style.display = 'block';
+            }
+            if (window.RownaaTracker) {
+              window.RownaaTracker.track({
+                stage: 'auth_gate',
+                section: 'register_form',
+                eventType: 'error',
+                leadName: name,
+                leadEmail: email,
+                leadPhone: phone,
+                lastError: data.error || 'Registration failed',
+                label: 'Sliding registration error'
+              });
             }
             setTimeout(() => container.classList.remove('is-error'), 1200);
           }
@@ -1564,313 +1511,386 @@
       });
     }
 
-// Auto-injected to fix Vite module scoping
-window.initAudio = initAudio;
-window.triggerDriveAnimation = triggerDriveAnimation;
-</script>
+    // Auto-injected to fix Vite module scoping
+    window.initAudio = initAudio;
+    window.triggerDriveAnimation = triggerDriveAnimation;
+  </script>
 
-<!-- 6-Digit Email Verification Modal -->
-<div id="verify-email-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#14161a;border:1px solid rgba(255,255,255,0.14);border-radius:14px;max-width:410px;width:100%;padding:24px;color:#fff;position:relative;">
-    <button type="button" onclick="closeEmailVerifyModal()" style="position:absolute;top:12px;right:14px;background:none;border:none;color:#9ca3af;font-size:1.3rem;cursor:pointer;">&times;</button>
-    <h3 style="margin:0 0 8px;font-size:1.15rem;color:var(--accent);">Verify Your Email</h3>
-    <p id="verify-email-desc" style="font-size:0.84rem;color:#d4d4d8;margin:0 0 14px;line-height:1.45;">Enter the 6-digit verification code sent from Rownaa Official Email to your inbox.</p>
-    <input type="hidden" id="verify-email-target" value="" />
-    <div id="verify-email-err" style="display:none;color:#ff6b6b;font-size:0.8rem;margin-bottom:8px;"></div>
-    <input type="text" id="verify-email-code" maxlength="6" placeholder="Enter 6-digit code" style="width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0c0d10;color:#fff;font-size:1.15rem;letter-spacing:6px;text-align:center;margin-bottom:12px;" />
-    <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;">
-      <button type="button" onclick="resendEmailOtp()" style="background:transparent;border:none;color:var(--accent);font-size:0.8rem;cursor:pointer;text-decoration:underline;">Resend Code</button>
-      <button type="button" id="btn-verify-email-submit" onclick="submitEmailOtp()" class="btn" style="width:auto;padding:0 22px;height:40px;margin:0;">Verify &amp; Continue</button>
+  <!-- 6-Digit Email Verification Modal -->
+  <div id="verify-email-modal"
+    style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;">
+    <div
+      style="background:#14161a;border:1px solid rgba(255,255,255,0.14);border-radius:14px;max-width:410px;width:100%;padding:24px;color:#fff;position:relative;">
+      <button type="button" onclick="closeEmailVerifyModal()"
+        style="position:absolute;top:12px;right:14px;background:none;border:none;color:#9ca3af;font-size:1.3rem;cursor:pointer;">&times;</button>
+      <h3 id="verify-email-title" style="margin:0 0 8px;font-size:1.15rem;color:var(--accent);">Verify Your Email</h3>
+      <p id="verify-email-desc" style="font-size:0.84rem;color:#d4d4d8;margin:0 0 14px;line-height:1.45;">Enter the
+        6-digit verification code sent from Rownaa Official Email to your inbox.</p>
+      <input type="hidden" id="verify-email-target" value="" />
+      <input type="hidden" id="verify-email-mode" value="verify_email" />
+      <div id="verify-email-err" style="display:none;color:#ff6b6b;font-size:0.8rem;margin-bottom:8px;"></div>
+      <input type="text" id="verify-email-code" maxlength="6" placeholder="Enter 6-digit code"
+        style="width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0c0d10;color:#fff;font-size:1.15rem;letter-spacing:6px;text-align:center;margin-bottom:12px;" />
+      <div style="display:flex;gap:10px;justify-content:space-between;align-items:center;">
+        <button type="button" onclick="resendEmailOtp()"
+          style="background:transparent;border:none;color:var(--accent);font-size:0.8rem;cursor:pointer;text-decoration:underline;">Resend
+          Code</button>
+        <button type="button" id="btn-verify-email-submit" onclick="submitEmailOtp()" class="btn"
+          style="width:auto;padding:0 22px;height:40px;margin:0;">Verify &amp; Continue</button>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- 2-Step Forgot Password Modal -->
-<div id="forgot-password-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#14161a;border:1px solid rgba(255,255,255,0.14);border-radius:14px;max-width:420px;width:100%;padding:24px;color:#fff;position:relative;">
-    <button type="button" onclick="closeForgotPasswordModal()" style="position:absolute;top:12px;right:14px;background:none;border:none;color:#9ca3af;font-size:1.3rem;cursor:pointer;">&times;</button>
-    <h3 style="margin:0 0 8px;font-size:1.15rem;color:var(--accent);">Reset Password</h3>
-    <div id="fp-msg" style="display:none;font-size:0.82rem;padding:8px 10px;border-radius:6px;margin-bottom:10px;"></div>
-    <div id="fp-step-1">
-      <p style="font-size:0.84rem;color:#d4d4d8;margin:0 0 12px;">Enter your registered Email or Username. Rownaa Official Email will send you a 6-digit reset code.</p>
-      <input type="text" id="fp-identifier" placeholder="Registered email or username" style="width:100%;padding:11px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0c0d10;color:#fff;margin-bottom:12px;" />
-      <button type="button" id="fp-send-btn" onclick="sendForgotPasswordOtp()" class="btn" style="width:100%;height:42px;margin:0;">Send 6-Digit Reset Code</button>
-    </div>
-    <div id="fp-step-2" style="display:none;">
-      <p style="font-size:0.84rem;color:#d4d4d8;margin:0 0 12px;">Enter the 6-digit code sent to your email and choose a new password.</p>
-      <input type="text" id="fp-code" maxlength="6" placeholder="6-digit reset code" style="width:100%;padding:11px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0c0d10;color:#fff;letter-spacing:4px;text-align:center;margin-bottom:10px;" />
-      <input type="password" id="fp-new-pass" minlength="6" placeholder="New password (min 6 chars)" style="width:100%;padding:11px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0c0d10;color:#fff;margin-bottom:10px;" />
-      <input type="password" id="fp-confirm-pass" minlength="6" placeholder="Confirm new password" style="width:100%;padding:11px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0c0d10;color:#fff;margin-bottom:12px;" />
-      <button type="button" id="fp-reset-btn" onclick="submitPasswordResetOtp()" class="btn" style="width:100%;height:42px;margin:0;">Reset Password</button>
+  <!-- 2-Step Forgot Password Modal -->
+  <div id="forgot-password-modal"
+    style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;">
+    <div
+      style="background:#14161a;border:1px solid rgba(255,255,255,0.14);border-radius:14px;max-width:420px;width:100%;padding:24px;color:#fff;position:relative;">
+      <button type="button" onclick="closeForgotPasswordModal()"
+        style="position:absolute;top:12px;right:14px;background:none;border:none;color:#9ca3af;font-size:1.3rem;cursor:pointer;">&times;</button>
+      <h3 style="margin:0 0 8px;font-size:1.15rem;color:var(--accent);">Reset Password</h3>
+      <div id="fp-msg" style="display:none;font-size:0.82rem;padding:8px 10px;border-radius:6px;margin-bottom:10px;">
+      </div>
+      <div id="fp-step-1">
+        <p style="font-size:0.84rem;color:#d4d4d8;margin:0 0 12px;">Enter your registered Email or Username. Rownaa
+          Official Email will send you a 6-digit reset code.</p>
+        <input type="text" id="fp-identifier" placeholder="Registered email or username"
+          style="width:100%;padding:11px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0c0d10;color:#fff;margin-bottom:12px;" />
+        <button type="button" id="fp-send-btn" onclick="sendForgotPasswordOtp()" class="btn"
+          style="width:100%;height:42px;margin:0;">Send 6-Digit Reset Code</button>
+      </div>
+      <div id="fp-step-2" style="display:none;">
+        <p style="font-size:0.84rem;color:#d4d4d8;margin:0 0 12px;">Enter the 6-digit code sent to your email and choose
+          a new password.</p>
+        <input type="text" id="fp-code" maxlength="6" placeholder="6-digit reset code"
+          style="width:100%;padding:11px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0c0d10;color:#fff;letter-spacing:4px;text-align:center;margin-bottom:10px;" />
+        <input type="password" id="fp-new-pass" minlength="6" placeholder="New password (min 6 chars)"
+          style="width:100%;padding:11px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0c0d10;color:#fff;margin-bottom:10px;" />
+        <input type="password" id="fp-confirm-pass" minlength="6" placeholder="Confirm new password"
+          style="width:100%;padding:11px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:#0c0d10;color:#fff;margin-bottom:12px;" />
+        <button type="button" id="fp-reset-btn" onclick="submitPasswordResetOtp()" class="btn"
+          style="width:100%;height:42px;margin:0;">Reset Password</button>
+      </div>
     </div>
   </div>
-</div>
 
-<script>
-  let authProvidersCache = null;
+  <script>
+    let authProvidersCache = null;
 
-  function routeAfterAuth(data) {
-    try {
-      localStorage.removeItem('rownaa_token');
-      localStorage.removeItem('rownaa_session_token');
-    } catch (_) {}
-    if (data && data.user) {
-      try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (_) {}
-      window.rownaaSession = data.user;
-    }
-    const urlParams = new URLSearchParams(window.location.search);
-    const rawRedirect = urlParams.get('redirect');
-    const redirectUrl = (rawRedirect && /^[a-z0-9_-]+\.html(\?[^#]*)?(#.*)?$/i.test(rawRedirect)) ? rawRedirect : null;
-    const role = (data && (data.role || data.user?.role)) || 'customer';
-    if (redirectUrl && role !== 'admin' && !redirectUrl.includes('admin') && (role === 'owner' || !redirectUrl.includes('owner')) && (role === 'driver' || !redirectUrl.includes('driver'))) {
-      window.location.href = redirectUrl;
-      return;
-    }
-    if (role === 'admin') window.location.href = 'admin-panel.html';
-    else if (role === 'owner') window.location.href = 'owner-panel.html';
-    else if (role === 'driver') window.location.href = 'driver-panel.html';
-    else window.location.href = 'customer-panel.html';
-  }
-
-  window.openEmailVerifyModal = function(email) {
-    document.getElementById('verify-email-target').value = email || '';
-    document.getElementById('verify-email-desc').textContent = `Enter the 6-digit verification code sent from Rownaa Official Email to ${email || 'your email'}.`;
-    document.getElementById('verify-email-err').style.display = 'none';
-    document.getElementById('verify-email-code').value = '';
-    document.getElementById('verify-email-modal').style.display = 'flex';
-  };
-  window.closeEmailVerifyModal = function() {
-    document.getElementById('verify-email-modal').style.display = 'none';
-  };
-  window.submitEmailOtp = async function() {
-    const email = document.getElementById('verify-email-target').value.trim();
-    const code = document.getElementById('verify-email-code').value.trim();
-    const errEl = document.getElementById('verify-email-err');
-    const btn = document.getElementById('btn-verify-email-submit');
-    if (!/^\d{6}$/.test(code)) {
-      errEl.textContent = 'Please enter the exact 6-digit verification code.';
-      errEl.style.display = 'block';
-      return;
-    }
-    btn.disabled = true;
-    try {
-      const res = await fetch('/api/auth/verify-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ identifier: email, email, code })
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        closeEmailVerifyModal();
-        routeAfterAuth(data);
-      } else {
-        errEl.textContent = data.error || 'Verification failed.';
-        errEl.style.display = 'block';
+    function routeAfterAuth(data) {
+      if (window.RownaaBmwSound) {
+        window.RownaaBmwSound.unlock();
+        window.RownaaBmwSound.playBmwIgnition();
       }
-    } catch (_) {
-      errEl.textContent = 'Connection error verifying code.';
-      errEl.style.display = 'block';
-    } finally {
-      btn.disabled = false;
-    }
-  };
-  window.resendEmailOtp = async function() {
-    const email = document.getElementById('verify-email-target').value.trim();
-    const errEl = document.getElementById('verify-email-err');
-    try {
-      const res = await fetch('/api/auth/resend-verification', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ identifier: email, email })
-      });
-      const data = await res.json().catch(() => ({}));
-      errEl.style.color = res.ok ? '#10b981' : '#ff6b6b';
-      errEl.textContent = data.message || data.error || 'Request processed.';
-      errEl.style.display = 'block';
-    } catch (_) {
-      errEl.style.color = '#ff6b6b';
-      errEl.textContent = 'Connection error resending verification code.';
-      errEl.style.display = 'block';
-    }
-  };
-
-  window.openForgotPasswordModal = function() {
-    document.getElementById('fp-step-1').style.display = 'block';
-    document.getElementById('fp-step-2').style.display = 'none';
-    document.getElementById('fp-msg').style.display = 'none';
-    document.getElementById('forgot-password-modal').style.display = 'flex';
-  };
-  window.closeForgotPasswordModal = function() {
-    document.getElementById('forgot-password-modal').style.display = 'none';
-  };
-  window.sendForgotPasswordOtp = async function() {
-    const identifier = document.getElementById('fp-identifier').value.trim();
-    const msgEl = document.getElementById('fp-msg');
-    if (!identifier) return;
-    try {
-      const res = await fetch('/api/auth/forgot-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier })
-      });
-      const data = await res.json().catch(() => ({}));
-      msgEl.style.display = 'block';
-      msgEl.style.background = res.ok ? 'rgba(16,185,129,0.12)' : 'rgba(255,85,85,0.12)';
-      msgEl.style.color = res.ok ? '#10b981' : '#ff6b6b';
-      msgEl.textContent = data.message || data.error || 'Processed.';
-      if (res.ok && data.success) {
-        document.getElementById('fp-step-1').style.display = 'none';
-        document.getElementById('fp-step-2').style.display = 'block';
-      }
-    } catch (_) {
-      msgEl.style.display = 'block';
-      msgEl.style.background = 'rgba(255,85,85,0.12)';
-      msgEl.style.color = '#ff6b6b';
-      msgEl.textContent = 'Connection error sending reset code.';
-    }
-  };
-  window.submitPasswordResetOtp = async function() {
-    const identifier = document.getElementById('fp-identifier').value.trim();
-    const code = document.getElementById('fp-code').value.trim();
-    const newPassword = document.getElementById('fp-new-pass').value;
-    const confirm = document.getElementById('fp-confirm-pass').value;
-    const msgEl = document.getElementById('fp-msg');
-    msgEl.style.display = 'block';
-    if (!/^\d{6}$/.test(code)) {
-      msgEl.style.color = '#ff6b6b';
-      msgEl.textContent = 'Enter the 6-digit code from your email.';
-      return;
-    }
-    if (newPassword.length < 6 || newPassword !== confirm) {
-      msgEl.style.color = '#ff6b6b';
-      msgEl.textContent = 'Passwords must match and be at least 6 characters.';
-      return;
-    }
-    try {
-      const res = await fetch('/api/auth/reset-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier, code, newPassword })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.success) {
-        msgEl.style.background = 'rgba(16,185,129,0.14)';
-        msgEl.style.color = '#10b981';
-        msgEl.textContent = data.message || 'Password reset complete! You can now sign in.';
-        setTimeout(() => closeForgotPasswordModal(), 1500);
-      } else {
-        msgEl.style.background = 'rgba(255,85,85,0.14)';
-        msgEl.style.color = '#ff6b6b';
-        msgEl.textContent = data.error || 'Could not reset password.';
-      }
-    } catch (_) {
-      msgEl.style.background = 'rgba(255,85,85,0.14)';
-      msgEl.style.color = '#ff6b6b';
-      msgEl.textContent = 'Connection error resetting password.';
-    }
-  };
-
-  window.handleGoogleCredentialResponse = async function(response) {
-    if (!response || !response.credential) return;
-    const errEl = document.getElementById('signInError');
-    try {
-      const res = await fetch('/api/auth/google', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ credential: response.credential })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.success) {
-        routeAfterAuth(data);
-      } else if (errEl) {
-        errEl.textContent = data.error || 'Google authentication failed.';
-        errEl.style.display = 'block';
-      } else {
-        alert(data.error || 'Google authentication failed.');
-      }
-    } catch (_) {
-      if (errEl) {
-        errEl.textContent = 'Connection error during Google authentication.';
-        errEl.style.display = 'block';
-      } else {
-        alert('Connection error during Google authentication.');
-      }
-    }
-  };
-
-  window.startGoogleAuth = async function() {
-    if (!authProvidersCache) {
       try {
-        const res = await fetch('/api/auth/providers');
-        if (res.ok) authProvidersCache = await res.json();
-      } catch (_) {}
+        localStorage.removeItem('rownaa_token');
+        localStorage.removeItem('rownaa_session_token');
+      } catch (_) { }
+      if (data && data.user) {
+        try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (_) { }
+        window.rownaaSession = data.user;
+      }
+      const urlParams = new URLSearchParams(window.location.search);
+      const rawRedirect = urlParams.get('redirect');
+      const redirectUrl = (rawRedirect && /^[a-z0-9_-]+\.html(\?[^#]*)?(#.*)?$/i.test(rawRedirect)) ? rawRedirect : null;
+      const role = (data && (data.role || data.user?.role)) || 'customer';
+      const dest = (() => {
+        if (redirectUrl) {
+          const blockedAdmin = redirectUrl.includes('admin-panel') && role !== 'admin';
+          const blockedOwner = redirectUrl.includes('owner-panel') && role !== 'owner' && role !== 'driver' && role !== 'admin';
+          const blockedDriver = redirectUrl.includes('driver-panel') && role !== 'driver' && role !== 'owner' && role !== 'admin';
+          if (!blockedAdmin && !blockedOwner && !blockedDriver) return redirectUrl;
+        }
+        if (role === 'admin') return 'admin-panel.html';
+        if (role === 'owner' || role === 'driver') return 'owner-panel.html';
+        return 'customer-panel.html';
+      })();
+      setTimeout(() => { window.location.href = dest; }, window.RownaaBmwSound && !window.RownaaBmwSound.isMuted() ? 1050 : 120);
     }
-    if (!authProvidersCache || !authProvidersCache.googleEnabled) {
-      alert('Google Sign-In is not configured yet. Admin must set GOOGLE_CLIENT_ID in server .env and enable Google Sign-In in Admin Portal.');
-      return;
-    }
-    if (authProvidersCache.googleOAuthCodeEnabled) {
-      const red = new URLSearchParams(window.location.search).get('redirect') || '';
-      window.location.href = `/api/auth/google/start?role=customer&redirect=${encodeURIComponent(red)}`;
-      return;
-    }
-    if (window.google?.accounts?.id) {
-      window.google.accounts.id.prompt();
-    }
-  };
 
-  document.addEventListener('DOMContentLoaded', async () => {
-    const up = new URLSearchParams(window.location.search);
-    const oauthErr = up.get('oauthError');
-    if (oauthErr) {
-      const errEl = document.getElementById('signInError');
-      if (errEl) { errEl.textContent = oauthErr; errEl.style.display = 'block'; }
-    }
-    if (window.location.protocol === 'file:') return;
-    try {
-      const res = await fetch('/api/auth/providers');
-      if (!res.ok) return;
-      const data = await res.json();
-      authProvidersCache = data;
-      const gWrapIn = document.getElementById('google-signin-wrap');
-      const gWrapUp = document.getElementById('google-signup-wrap');
-      if (data.googleEnabled && data.googleClientId) {
-        if (gWrapIn) gWrapIn.style.display = 'flex';
-        if (gWrapUp) gWrapUp.style.display = 'flex';
-        const fb1 = document.getElementById('btn-google-signin-fallback');
-        const fb2 = document.getElementById('btn-google-signup-fallback');
-        if (data.googleOAuthCodeEnabled) {
-          // Use clean single-button server-side OAuth redirect (no FedCM/popup loops)
-          if (fb1) { fb1.style.display = 'flex'; fb1.querySelector('span').textContent = 'Continue with Google'; }
-          if (fb2) { fb2.style.display = 'flex'; fb2.querySelector('span').textContent = 'Sign up with Google'; }
+    window.openEmailVerifyModal = function (email, meta) {
+      const mode = (meta && meta.mode) || 'verify_email';
+      document.getElementById('verify-email-target').value = email || '';
+      const modeEl = document.getElementById('verify-email-mode');
+      if (modeEl) modeEl.value = mode;
+      const titleEl = document.getElementById('verify-email-title');
+      if (titleEl) {
+        titleEl.textContent = mode === 'login_code' ? 'Email Sign-In Code' : 'Verify Your Email';
+      }
+      const descEl = document.getElementById('verify-email-desc');
+      if (descEl) {
+        if (meta && meta.message && mode === 'login_code') {
+          descEl.textContent = `${meta.message} (${email || 'your email'})`;
+        } else if (mode === 'login_code') {
+          descEl.textContent = `Enter the 6-digit Sign-In Code sent from Rownaa Official Email to ${email || 'your email'}.`;
+        } else if (meta && meta.smsSent && !meta.emailSent) {
+          descEl.textContent = `Enter the 6-digit verification code sent via SMS to your mobile phone (${email || 'your account'}).`;
         } else {
-          const s = document.createElement('script');
-          s.src = 'https://accounts.google.com/gsi/client';
-          s.async = true;
-          s.defer = true;
-          s.onload = () => {
-            if (window.google?.accounts?.id) {
-              window.google.accounts.id.initialize({
-                client_id: data.googleClientId,
-                callback: handleGoogleCredentialResponse
-              });
-              const inEl = document.getElementById('gsi-signin-btn');
-              const upEl = document.getElementById('gsi-signup-btn');
-              if (inEl) window.google.accounts.id.renderButton(inEl, { theme: 'filled_black', size: 'large', width: 320, text: 'signin_with' });
-              if (upEl) window.google.accounts.id.renderButton(upEl, { theme: 'filled_black', size: 'large', width: 320, text: 'signup_with' });
-              if (fb1) fb1.style.display = 'none';
-              if (fb2) fb2.style.display = 'none';
-            }
-          };
-          document.head.appendChild(s);
+          descEl.textContent = `Enter the 6-digit verification code sent from Rownaa Official Email to ${email || 'your email'}.`;
         }
       }
-    } catch (_) {}
-  });
-</script>
+      document.getElementById('verify-email-err').style.display = 'none';
+      document.getElementById('verify-email-code').value = '';
+      document.getElementById('verify-email-modal').style.display = 'flex';
+    };
+    window.closeEmailVerifyModal = function () {
+      document.getElementById('verify-email-modal').style.display = 'none';
+    };
+    window.submitEmailOtp = async function () {
+      const email = document.getElementById('verify-email-target').value.trim();
+      const mode = (document.getElementById('verify-email-mode') && document.getElementById('verify-email-mode').value) || 'verify_email';
+      const code = document.getElementById('verify-email-code').value.trim();
+      const errEl = document.getElementById('verify-email-err');
+      const btn = document.getElementById('btn-verify-email-submit');
+      if (!/^\d{6}$/.test(code)) {
+        errEl.textContent = 'Please enter the exact 6-digit verification code.';
+        errEl.style.display = 'block';
+        return;
+      }
+      btn.disabled = true;
+      try {
+        const endpoint = mode === 'login_code' ? '/api/auth/verify-login-code' : '/api/auth/verify-email';
+        const payload = mode === 'login_code' ? { identifier: email, code } : { identifier: email, email, code };
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          closeEmailVerifyModal();
+          routeAfterAuth(data);
+        } else {
+          errEl.textContent = data.error || 'Verification failed.';
+          errEl.style.display = 'block';
+        }
+      } catch (_) {
+        errEl.textContent = 'Connection error verifying code.';
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+      }
+    };
+    window.resendEmailOtp = async function () {
+      const email = document.getElementById('verify-email-target').value.trim();
+      const mode = (document.getElementById('verify-email-mode') && document.getElementById('verify-email-mode').value) || 'verify_email';
+      const errEl = document.getElementById('verify-email-err');
+      try {
+        const endpoint = mode === 'login_code' ? '/api/auth/request-login-code' : '/api/auth/resend-verification';
+        const payload = mode === 'login_code' ? { identifier: email } : { identifier: email, email };
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        errEl.style.color = res.ok ? '#10b981' : '#ff6b6b';
+        errEl.textContent = data.message || data.error || 'Request processed.';
+        errEl.style.display = 'block';
+      } catch (_) {
+        errEl.style.color = '#ff6b6b';
+        errEl.textContent = 'Connection error resending verification code.';
+        errEl.style.display = 'block';
+      }
+    };
+
+    window.openForgotPasswordModal = function () {
+      document.getElementById('fp-step-1').style.display = 'block';
+      document.getElementById('fp-step-2').style.display = 'none';
+      document.getElementById('fp-msg').style.display = 'none';
+      document.getElementById('forgot-password-modal').style.display = 'flex';
+    };
+    window.closeForgotPasswordModal = function () {
+      document.getElementById('forgot-password-modal').style.display = 'none';
+    };
+    window.sendForgotPasswordOtp = async function () {
+      const identifier = document.getElementById('fp-identifier').value.trim();
+      const msgEl = document.getElementById('fp-msg');
+      if (!identifier) return;
+      try {
+        const res = await fetch('/api/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier })
+        });
+        const data = await res.json().catch(() => ({}));
+        msgEl.style.display = 'block';
+        msgEl.style.background = res.ok ? 'rgba(16,185,129,0.12)' : 'rgba(255,85,85,0.12)';
+        msgEl.style.color = res.ok ? '#10b981' : '#ff6b6b';
+        msgEl.textContent = data.message || data.error || 'Processed.';
+        if (res.ok && data.success) {
+          document.getElementById('fp-step-1').style.display = 'none';
+          document.getElementById('fp-step-2').style.display = 'block';
+        }
+      } catch (_) {
+        msgEl.style.display = 'block';
+        msgEl.style.background = 'rgba(255,85,85,0.12)';
+        msgEl.style.color = '#ff6b6b';
+        msgEl.textContent = 'Connection error sending reset code.';
+      }
+    };
+    window.submitPasswordResetOtp = async function () {
+      const identifier = document.getElementById('fp-identifier').value.trim();
+      const code = document.getElementById('fp-code').value.trim();
+      const newPassword = document.getElementById('fp-new-pass').value;
+      const confirm = document.getElementById('fp-confirm-pass').value;
+      const msgEl = document.getElementById('fp-msg');
+      msgEl.style.display = 'block';
+      if (!/^\d{6}$/.test(code)) {
+        msgEl.style.color = '#ff6b6b';
+        msgEl.textContent = 'Enter the 6-digit code from your email.';
+        return;
+      }
+      if (newPassword.length < 6 || newPassword !== confirm) {
+        msgEl.style.color = '#ff6b6b';
+        msgEl.textContent = 'Passwords must match and be at least 6 characters.';
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, code, newPassword })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          msgEl.style.background = 'rgba(16,185,129,0.14)';
+          msgEl.style.color = '#10b981';
+          msgEl.textContent = data.message || 'Password reset complete! You can now sign in.';
+          setTimeout(() => closeForgotPasswordModal(), 1500);
+        } else {
+          msgEl.style.background = 'rgba(255,85,85,0.14)';
+          msgEl.style.color = '#ff6b6b';
+          msgEl.textContent = data.error || 'Could not reset password.';
+        }
+      } catch (_) {
+        msgEl.style.background = 'rgba(255,85,85,0.14)';
+        msgEl.style.color = '#ff6b6b';
+        msgEl.textContent = 'Connection error resetting password.';
+      }
+    };
+
+    function resolveGoogleRequestedRole() {
+      const up = new URLSearchParams(window.location.search);
+      const qRole = (up.get('role') || '').toLowerCase();
+      if (qRole === 'owner' || qRole === 'driver' || qRole === 'customer') return qRole;
+      const red = (up.get('redirect') || '').toLowerCase();
+      if (red.includes('owner') || red.includes('driver-panel')) return 'owner';
+      if (red.includes('driver-register')) return 'driver';
+      return 'customer';
+    }
+
+    window.handleGoogleCredentialResponse = async function (response) {
+      if (!response || !response.credential) return;
+      const errEl = document.getElementById('signInError');
+      try {
+        const res = await fetch('/api/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ credential: response.credential, role: resolveGoogleRequestedRole() })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          routeAfterAuth(data);
+        } else if (errEl) {
+          errEl.textContent = data.error || 'Google authentication failed.';
+          errEl.style.display = 'block';
+        } else {
+          alert(data.error || 'Google authentication failed.');
+        }
+      } catch (_) {
+        if (errEl) {
+          errEl.textContent = 'Connection error during Google authentication.';
+          errEl.style.display = 'block';
+        } else {
+          alert('Connection error during Google authentication.');
+        }
+      }
+    };
+
+    window.startGoogleAuth = async function () {
+      if (!authProvidersCache) {
+        try {
+          const res = await fetch('/api/auth/providers');
+          if (res.ok) authProvidersCache = await res.json();
+        } catch (_) { }
+      }
+      if (!authProvidersCache || !authProvidersCache.googleEnabled) {
+        alert('Google Sign-In is not configured yet. Admin must set GOOGLE_CLIENT_ID in server .env and enable Google Sign-In in Admin Portal.');
+        return;
+      }
+      if (authProvidersCache.googleOAuthCodeEnabled) {
+        const red = new URLSearchParams(window.location.search).get('redirect') || '';
+        const role = resolveGoogleRequestedRole();
+        window.location.href = `/api/auth/google/start?role=${encodeURIComponent(role)}&source=login-sliding.html&redirect=${encodeURIComponent(red)}`;
+        return;
+      }
+      if (window.google?.accounts?.id) {
+        window.google.accounts.id.prompt();
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const up = new URLSearchParams(window.location.search);
+      if (up.get('mode') === 'signup' || window.location.hash === '#signup') {
+        if (container && !container.classList.contains('sign-up-mode')) {
+          container.classList.add('sign-up-mode');
+          setTimeout(() => triggerDriveAnimation(), 120);
+        }
+      }
+      const oauthErr = up.get('oauthError');
+      if (oauthErr) {
+        const errEl = document.getElementById('signInError');
+        const upErrEl = document.getElementById('signUpError');
+        if (errEl) { errEl.textContent = oauthErr; errEl.style.display = 'block'; }
+        if (upErrEl) { upErrEl.textContent = oauthErr; upErrEl.style.display = 'block'; }
+      }
+      if (window.location.protocol === 'file:') return;
+      try {
+        const res = await fetch('/api/auth/providers');
+        if (!res.ok) return;
+        const data = await res.json();
+        authProvidersCache = data;
+        const gWrapIn = document.getElementById('google-signin-wrap');
+        const gWrapUp = document.getElementById('google-signup-wrap');
+        if (data.googleEnabled && data.googleClientId) {
+          if (gWrapIn) gWrapIn.style.display = 'flex';
+          if (gWrapUp) gWrapUp.style.display = 'flex';
+          const fb1 = document.getElementById('btn-google-signin-fallback');
+          const fb2 = document.getElementById('btn-google-signup-fallback');
+          if (data.googleOAuthCodeEnabled) {
+            // Use clean single-button server-side OAuth redirect (no FedCM/popup loops)
+            if (fb1) { fb1.style.display = 'flex'; fb1.querySelector('span').textContent = 'Continue with Google'; }
+            if (fb2) { fb2.style.display = 'flex'; fb2.querySelector('span').textContent = 'Sign up with Google'; }
+          } else {
+            const s = document.createElement('script');
+            s.src = 'https://accounts.google.com/gsi/client';
+            s.async = true;
+            s.defer = true;
+            s.onload = () => {
+              if (window.google?.accounts?.id) {
+                window.google.accounts.id.initialize({
+                  client_id: data.googleClientId,
+                  callback: handleGoogleCredentialResponse
+                });
+                const inEl = document.getElementById('gsi-signin-btn');
+                const upEl = document.getElementById('gsi-signup-btn');
+                if (inEl) window.google.accounts.id.renderButton(inEl, { theme: 'filled_black', size: 'large', width: 320, text: 'signin_with' });
+                if (upEl) window.google.accounts.id.renderButton(upEl, { theme: 'filled_black', size: 'large', width: 320, text: 'signup_with' });
+                if (fb1) fb1.style.display = 'none';
+                if (fb2) fb2.style.display = 'none';
+              }
+            };
+            document.head.appendChild(s);
+          }
+        }
+      } catch (_) { }
+    });
+  </script>
   <script src="js/site-media.js" defer></script>
 </body>
+
 </html>

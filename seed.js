@@ -37,6 +37,8 @@ async function seed() {
                 role TEXT,
                 status TEXT DEFAULT 'approved'
             )`);
+            db.run(`ALTER TABLE users ADD COLUMN phone TEXT`, () => { });
+            db.run(`ALTER TABLE users ADD COLUMN emailVerified INTEGER DEFAULT 1`, () => { });
 
             db.run(`CREATE TABLE IF NOT EXISTS bookings (
                 id TEXT PRIMARY KEY,
@@ -84,11 +86,13 @@ async function seed() {
     const adminPass = await bcrypt.hash('admin123', 10);
     const ownerPass = await bcrypt.hash('owner123', 10);
     const customerPass = await bcrypt.hash('customer123', 10);
+    const driverPass = await bcrypt.hash('driver123', 10);
 
     const users = [
-        { id: 'usr-admin-1', name: 'Rownaa Super Admin', username: 'admin', password: adminPass, role: 'admin', status: 'approved' },
-        { id: 'biz-001', name: 'Samiul Transport Agency', username: 'owner', password: ownerPass, role: 'owner', status: 'approved' },
-        { id: 'cust-1', name: 'Faisal Ahmed', username: 'customer', password: customerPass, role: 'customer', status: 'approved' }
+        { id: 'usr-admin-1', name: 'Rownaa Super Admin', username: 'admin', password: adminPass, role: 'admin', status: 'approved', phone: null },
+        { id: 'biz-001', name: 'Samiul Transport Agency', username: 'owner', password: ownerPass, role: 'owner', status: 'approved', phone: '01888999000' },
+        { id: 'cust-1', name: 'Faisal Ahmed', username: 'customer', password: customerPass, role: 'customer', status: 'approved', phone: '+880 1712 999888' },
+        { id: 'drv-001', name: 'Kamal Hossain', username: 'driver', password: driverPass, role: 'driver', status: 'approved', phone: '+880 1711 223344' }
     ];
 
     for (const u of users) {
@@ -104,12 +108,21 @@ async function seed() {
                 [u.id, u.name, u.username, u.password, u.role, u.status],
                 (err) => {
                     if (err) console.error(`[Seed] Error seeding user ${u.username}:`, err.message);
-                    else console.log(`[Seed] Seeded user: ${u.username} (${u.role})`);
+                    else {
+                        console.log(`[Seed] Seeded user: ${u.username} (${u.role})`);
+                        if (u.phone) {
+                            db.run(`UPDATE users SET phone = COALESCE(phone, ?), emailVerified = 1 WHERE username = ?`, [u.phone, u.username], () => resolve());
+                            return;
+                        }
+                    }
                     resolve();
                 }
             );
         });
     }
+    await new Promise((resolve) => {
+        db.run(`UPDATE drivers SET userId = COALESCE(userId, 'drv-001'), approvalStatus = 'approved' WHERE id = 'drv-001'`, () => resolve());
+    });
 
     console.log('[Seed] Seeding fleet inventory...');
     const inventory = [

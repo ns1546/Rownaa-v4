@@ -77,6 +77,7 @@
     </a>
     <nav class="prof-nav-links" aria-label="Profile navigation">
       <a href="/admin-panel.html?tab=cust" class="btn btn-outline btn-sm"><i class="ph ph-arrow-left"></i> Admin Panel</a>
+      <a href="/admin-panel.html?tab=cust-analytics" class="btn btn-outline btn-sm"><i class="ph ph-chart-line-up"></i> Drop-off Analytics</a>
       <a href="/driver-profile.html" class="btn btn-outline btn-sm"><i class="ph ph-steering-wheel"></i> Driver Profiles</a>
     </nav>
   </header>
@@ -122,7 +123,7 @@
               <div><span style="color:var(--text-tertiary); display:block; font-size:0.72rem;">PREFERRED ZONES</span><strong id="cp-zones">—</strong></div>
               <div><span style="color:var(--text-tertiary); display:block; font-size:0.72rem;">JOINED</span><strong id="cp-joined">—</strong></div>
             </div>
-            <div style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;">
+            <div style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;" id="cp-action-buttons">
               <button type="button" id="cp-toggle-status-btn" class="btn btn-outline btn-sm" onclick="toggleCustomerAccountStatus()">Toggle Block</button>
             </div>
           </div>
@@ -149,6 +150,11 @@
           </div>
 
           <div class="prof-card">
+            <h2 style="font-size:1.05rem; margin:0 0 12px;"><i class="ph ph-steering-wheel" style="color:var(--accent);"></i> Linked Chauffeurs / Drivers</h2>
+            <div id="cp-linked-drivers" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px;"></div>
+          </div>
+
+          <div class="prof-card">
             <h2 style="font-size:1.05rem; margin:0 0 12px;">Booking &amp; Trip History</h2>
             <div class="table-wrapper">
               <table class="table">
@@ -157,12 +163,18 @@
                     <th>Booking</th>
                     <th>Schedule &amp; Countdown</th>
                     <th>Route &amp; Vehicle</th>
+                    <th>Assigned Driver</th>
                     <th>Fare &amp; Status</th>
                   </tr>
                 </thead>
                 <tbody id="cp-bookings-tbody"></tbody>
               </table>
             </div>
+          </div>
+
+          <div class="prof-card">
+            <h2 style="font-size:1.05rem; margin:0 0 12px;">Web Journey &amp; Checkout Drop-Off History</h2>
+            <div id="cp-journey-sessions"></div>
           </div>
 
           <div class="prof-card">
@@ -297,6 +309,27 @@
       badge.style.background = st === 'blocked' ? 'rgba(239,68,68,0.18)' : 'rgba(34,197,94,0.16)';
       badge.style.color = st === 'blocked' ? '#f87171' : '#4ade80';
       document.getElementById('cp-toggle-status-btn').textContent = st === 'blocked' ? 'Unblock Customer' : 'Block Customer';
+      const actionBox = document.getElementById('cp-action-buttons');
+      if (actionBox) {
+        actionBox.querySelectorAll('.cp-dynamic-contact').forEach(n => n.remove());
+        const digits = String(c.phone || '').replace(/\D/g, '');
+        if (digits.length >= 6) {
+          const waDigits = digits.startsWith('01') && digits.length === 11 ? `880${digits.slice(1)}` : digits;
+          const callA = document.createElement('a');
+          callA.className = 'btn btn-outline btn-sm cp-dynamic-contact';
+          callA.href = `tel:${String(c.phone).replace(/[^\d+]/g, '')}`;
+          callA.innerHTML = '<i class="ph ph-phone"></i> Call';
+          const waA = document.createElement('a');
+          waA.className = 'btn btn-outline btn-sm cp-dynamic-contact';
+          waA.href = `https://wa.me/${waDigits}`;
+          waA.target = '_blank';
+          waA.rel = 'noopener';
+          waA.style.color = '#4ade80';
+          waA.innerHTML = '<i class="ph ph-whatsapp-logo"></i> WhatsApp';
+          actionBox.appendChild(callA);
+          actionBox.appendChild(waA);
+        }
+      }
 
       document.getElementById('kpi-total').textContent = String(s.totalBookings || 0);
       document.getElementById('kpi-completed').textContent = String(s.completedTrips || 0);
@@ -305,18 +338,89 @@
       document.getElementById('kpi-fav-svc').textContent = s.favoriteService || 'N/A';
       document.getElementById('kpi-rating').textContent = s.averageRatingGiven ? `${s.averageRatingGiven} ★` : 'N/A';
 
+      const ldBox = document.getElementById('cp-linked-drivers');
+      const linkedDrivers = p.linkedDrivers || [];
+      if (ldBox) {
+        ldBox.innerHTML = linkedDrivers.length === 0
+          ? '<div style="grid-column:1/-1;color:var(--text-tertiary);font-size:0.85rem;padding:8px 0;">No chauffeur/driver assigned to any trip for this customer yet.</div>'
+          : linkedDrivers.map(d => {
+              const drvUrl = d.driverId ? `/driver-profile.html?id=${encodeURIComponent(d.driverId)}` : '';
+              const dInit = (d.name || 'DR').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+              const tel = d.phone ? String(d.phone).replace(/[^\d+]/g, '') : '';
+              return `
+                <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:40px;height:40px;border-radius:50%;background:rgba(204,255,0,0.14);color:var(--accent);font-weight:800;font-size:0.86rem;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
+                      ${d.photo ? `<img src="${escHtml(d.photo)}" alt="${escHtml(d.name)}" style="width:100%;height:100%;object-fit:cover;" />` : escHtml(dInit)}
+                    </div>
+                    <div style="min-width:0;flex:1;">
+                      <div style="font-weight:800;font-size:0.9rem;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        ${drvUrl ? `<a href="${drvUrl}" style="color:var(--text-primary);text-decoration:none;">${escHtml(d.name)} <i class="ph ph-arrow-square-out" style="color:var(--accent);font-size:0.8rem;"></i></a>` : escHtml(d.name)}
+                      </div>
+                      <div style="font-size:0.74rem;color:var(--text-tertiary);font-family:monospace;">${escHtml(d.phone || 'No phone')}${d.licenseNumber ? ` · Lic: ${escHtml(d.licenseNumber)}` : ''}</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.76rem;color:var(--text-secondary);">
+                    <span><b>${d.tripCount}</b> trip${d.tripCount === 1 ? '' : 's'} (${d.activeTripsCount} active)</span>
+                    <span style="color:var(--accent);font-weight:700;">${escHtml(d.lastVehicle || '')}</span>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+                    ${tel ? `<a class="btn btn-outline btn-sm" href="tel:${escHtml(tel)}"><i class="ph ph-phone"></i> Call</a>` : ''}
+                    ${drvUrl ? `<a class="btn btn-primary btn-sm" href="${drvUrl}"><i class="ph ph-steering-wheel"></i> View Driver Profile</a>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('');
+      }
+
       const tbody = document.getElementById('cp-bookings-tbody');
       const bookings = p.bookings || [];
       tbody.innerHTML = bookings.length === 0
-        ? '<tr><td colspan="4" style="text-align:center;color:var(--text-tertiary);padding:20px;">No bookings recorded yet.</td></tr>'
-        : bookings.map(b => `
+        ? '<tr><td colspan="5" style="text-align:center;color:var(--text-tertiary);padding:20px;">No bookings recorded yet.</td></tr>'
+        : bookings.map(b => {
+          const drvList = Array.isArray(b.assignedDrivers) && b.assignedDrivers.length > 0
+            ? b.assignedDrivers
+            : (b.driverName ? [{ driverId: b.driverProfileId || b.driverId, name: b.driverName, phone: b.driverPhone }] : []);
+          const drvHtml = drvList.length === 0
+            ? '<span style="color:var(--text-tertiary);font-size:0.78rem;">Unassigned</span>'
+            : drvList.map(d => {
+                const url = d.driverId ? `/driver-profile.html?id=${encodeURIComponent(d.driverId)}` : '';
+                return `<div style="margin-bottom:4px;">
+                  ${url ? `<a href="${url}" style="color:var(--accent);font-weight:700;text-decoration:none;font-size:0.82rem;"><i class="ph ph-steering-wheel"></i> ${escHtml(d.name)} <i class="ph ph-arrow-square-out" style="font-size:0.72rem;"></i></a>` : `<strong style="font-size:0.82rem;">${escHtml(d.name)}</strong>`}
+                  ${d.phone ? `<div style="font-size:0.72rem;color:var(--text-tertiary);font-family:monospace;">${escHtml(d.phone)}</div>` : ''}
+                </div>`;
+              }).join('');
+          return `
           <tr>
             <td><strong>${escHtml(b.id)}</strong><br><span style="font-size:0.75rem;color:var(--text-secondary);">${escHtml(b.service || '')}</span></td>
             <td>${window.RownaaTime ? window.RownaaTime.renderBookingTimesHtml(b) : escHtml(b.dateTime || '')}</td>
             <td><div style="font-size:0.82rem;">${escHtml(b.pickupLocation || '—')} → ${escHtml(b.dropoffLocation || '—')}</div><span style="font-size:0.75rem;color:var(--text-tertiary);">${escHtml(b.vehicle || '')}</span></td>
+            <td>${drvHtml}</td>
             <td><strong>${escHtml(b.price || '৳0')}</strong><br><span style="font-size:0.75rem;color:var(--accent);">${escHtml(b.status || 'Pending')}</span></td>
           </tr>
-        `).join('');
+        `;
+        }).join('');
+
+      const jEl = document.getElementById('cp-journey-sessions');
+      if (jEl) {
+        const jSessions = p.journeySessions || [];
+        jEl.innerHTML = jSessions.length === 0
+          ? '<p style="color:var(--text-tertiary);font-size:0.85rem;">No web funnel sessions captured for this customer yet.</p>'
+          : jSessions.map(js => `
+            <div style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);margin-bottom:8px;font-size:0.82rem;">
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <strong>${escHtml(js.lastSection || js.currentPage || 'visit')} <span style="color:var(--text-tertiary);font-weight:500;">(${escHtml(js.outcome || 'active')})</span></strong>
+                <span style="color:var(--text-tertiary);font-size:0.74rem;">${js.updatedAt ? escHtml(new Date(js.updatedAt).toLocaleString()) : ''}</span>
+              </div>
+              <div style="color:var(--text-secondary);margin-top:4px;">
+                ${escHtml(js.vehicleInterest || js.serviceInterest || 'Browsing')}
+                ${(js.pickupInterest || js.dropoffInterest) ? ` · ${escHtml(js.pickupInterest || '?')} → ${escHtml(js.dropoffInterest || '?')}` : ''}
+                ${js.estimatedFare ? ` · <b style="color:var(--accent);">${escHtml(js.estimatedFare)}</b>` : ''}
+              </div>
+              ${js.lastError ? `<div style="color:#fbbf24;margin-top:3px;font-size:0.76rem;">⚠ ${escHtml(js.lastError)}</div>` : ''}
+            </div>
+          `).join('');
+      }
 
       const tl = document.getElementById('cp-timeline');
       const acts = p.activities || [];

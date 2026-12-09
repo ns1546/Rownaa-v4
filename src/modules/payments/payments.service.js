@@ -160,6 +160,7 @@ class PaymentsService {
             mode: filters.mode || undefined,
             provider: filters.provider || undefined,
             bookingId: filters.bookingId || undefined,
+            search: filters.search || undefined,
             limit: Math.min(200, Math.max(1, parseInt(filters.limit, 10) || 100)),
             offset: Math.max(0, parseInt(filters.offset, 10) || 0)
         };

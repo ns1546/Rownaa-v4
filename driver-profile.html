@@ -152,6 +152,11 @@
           </div>
 
           <div class="prof-card">
+            <h2 style="font-size:1.05rem; margin:0 0 12px;"><i class="ph ph-users-three" style="color:var(--accent);"></i> Linked Customers Served</h2>
+            <div id="dp-linked-customers" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px;"></div>
+          </div>
+
+          <div class="prof-card">
             <h2 style="font-size:1.05rem; margin:0 0 12px;">Assigned Trips &amp; Dispatch History</h2>
             <div class="table-wrapper">
               <table class="table">
@@ -308,14 +313,14 @@
       badge.style.color = st === 'approved' ? '#4ade80' : (st === 'suspended' || st === 'rejected' ? '#f87171' : '#fbbf24');
 
       const docs = [
-        { label: 'License Front', src: d.licenseFront },
+        { label: 'License Scan', src: d.licenseFront || d.licensePhoto },
         { label: 'License Back', src: d.licenseBack },
         { label: 'NID Front', src: d.nidFront },
         { label: 'NID Back', src: d.nidBack }
       ].filter(item => item.src);
-      document.getElementById('dp-docs').innerHTML = docs.map(doc =>
-        `<div class="doc-thumb"><img src="${escHtml(doc.src)}" alt="${escHtml(doc.label)}" /><span>${escHtml(doc.label)}</span></div>`
-      ).join('');
+      document.getElementById('dp-docs').innerHTML = docs.length
+        ? docs.map(doc => `<div class="doc-thumb"><img src="${escHtml(doc.src)}" alt="${escHtml(doc.label)}" /><span>${escHtml(doc.label)}</span></div>`).join('')
+        : '<div style="grid-column:1/-1;font-size:0.76rem;color:var(--text-tertiary);padding-top:4px;">No KYC document scans uploaded yet.</div>';
 
       document.getElementById('dkpi-total').textContent = String(s.totalTrips || 0);
       document.getElementById('dkpi-completed').textContent = String(s.completedTrips || 0);
@@ -324,18 +329,64 @@
       document.getElementById('dkpi-rating').textContent = s.averageRating ? `${s.averageRating} ★` : 'N/A';
       document.getElementById('dkpi-complaints').textContent = String(s.complaintsCount || 0);
 
+      const lcBox = document.getElementById('dp-linked-customers');
+      const linkedCustomers = p.linkedCustomers || [];
+      if (lcBox) {
+        lcBox.innerHTML = linkedCustomers.length === 0
+          ? '<div style="grid-column:1/-1;color:var(--text-tertiary);font-size:0.85rem;padding:8px 0;">No customers paired with this driver yet.</div>'
+          : linkedCustomers.map(c => {
+              const custUrl = c.customerId ? `/customer-profile.html?id=${encodeURIComponent(c.customerId)}` : '';
+              const cInit = (c.name || 'CU').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+              const tel = c.phone ? String(c.phone).replace(/[^\d+]/g, '') : '';
+              return `
+                <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:40px;height:40px;border-radius:50%;background:rgba(56,189,248,0.14);color:#38bdf8;font-weight:800;font-size:0.86rem;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
+                      ${c.avatar ? `<img src="${escHtml(c.avatar)}" alt="${escHtml(c.name)}" style="width:100%;height:100%;object-fit:cover;" />` : escHtml(cInit)}
+                    </div>
+                    <div style="min-width:0;flex:1;">
+                      <div style="font-weight:800;font-size:0.9rem;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        ${custUrl ? `<a href="${custUrl}" style="color:var(--text-primary);text-decoration:none;">${escHtml(c.name)} <i class="ph ph-arrow-square-out" style="color:var(--accent);font-size:0.8rem;"></i></a>` : escHtml(c.name)}
+                      </div>
+                      <div style="font-size:0.74rem;color:var(--text-tertiary);font-family:monospace;">${escHtml(c.phone || 'No phone')}${c.email ? ` · ${escHtml(c.email)}` : ''}</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.76rem;color:var(--text-secondary);">
+                    <span><b>${c.tripCount}</b> trip${c.tripCount === 1 ? '' : 's'} (${c.activeTripsCount} active)</span>
+                    <span style="color:var(--accent);font-weight:700;">৳${Number(c.totalVolume || 0).toLocaleString()}</span>
+                  </div>
+                  <div style="font-size:0.73rem;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(c.lastRoute || '')}</div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+                    ${tel ? `<a class="btn btn-outline btn-sm" href="tel:${escHtml(tel)}"><i class="ph ph-phone"></i> Call</a>` : ''}
+                    ${custUrl ? `<a class="btn btn-primary btn-sm" href="${custUrl}"><i class="ph ph-user-circle"></i> View Customer Profile</a>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('');
+      }
+
       const tbody = document.getElementById('dp-trips-tbody');
       const bookings = p.bookings || [];
       tbody.innerHTML = bookings.length === 0
         ? '<tr><td colspan="4" style="text-align:center;color:var(--text-tertiary);padding:20px;">No trips assigned yet.</td></tr>'
-        : bookings.map(b => `
+        : bookings.map(b => {
+          const cid = b.customerProfileId || b.customerId || '';
+          const cUrl = cid ? `/customer-profile.html?id=${encodeURIComponent(cid)}` : '';
+          const cName = b.customerNameResolved || b.customerName || 'Guest';
+          const cPhone = b.customerPhoneResolved || b.customerPhone || '';
+          return `
           <tr>
             <td><strong>${escHtml(b.id)}</strong><br><span style="font-size:0.75rem;color:var(--text-secondary);">${escHtml(b.service || '')}</span></td>
             <td>${window.RownaaTime ? window.RownaaTime.renderBookingTimesHtml(b) : escHtml(b.dateTime || '')}</td>
-            <td><strong>${escHtml(b.customerName || 'Guest')}</strong><div style="font-size:0.78rem;color:var(--text-secondary);">${escHtml(b.pickupLocation || '—')} → ${escHtml(b.dropoffLocation || '—')}</div></td>
+            <td>
+              ${cUrl ? `<a href="${cUrl}" style="color:var(--accent);font-weight:700;text-decoration:none;">${escHtml(cName)} <i class="ph ph-arrow-square-out" style="font-size:0.75rem;"></i></a>` : `<strong>${escHtml(cName)}</strong>`}
+              ${cPhone ? ` <span style="font-size:0.72rem;color:var(--text-tertiary);font-family:monospace;">(${escHtml(cPhone)})</span>` : ''}
+              <div style="font-size:0.78rem;color:var(--text-secondary);">${escHtml(b.pickupLocation || '—')} → ${escHtml(b.dropoffLocation || '—')}</div>
+            </td>
             <td><strong>${escHtml(b.price || '৳0')}</strong><br><span style="font-size:0.75rem;color:var(--accent);">${escHtml(b.status || 'Pending')}</span></td>
           </tr>
-        `).join('');
+        `;
+        }).join('');
 
       const tl = document.getElementById('dp-timeline');
       const acts = p.activities || [];

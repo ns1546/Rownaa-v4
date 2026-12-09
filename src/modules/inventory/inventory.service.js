@@ -76,7 +76,8 @@ class InventoryService {
     async addCar(carData, user) {
         const id = carData.id || `veh-${randomUUID().slice(0, 8)}`;
         const isAdmin = user && user.role === 'admin';
-        const ownerId = (user && user.role === 'owner') ? user.userId : (carData.ownerId || null);
+        const isPartner = user && (user.role === 'owner' || user.role === 'driver');
+        const ownerId = isPartner ? user.userId : (carData.ownerId || null);
 
         const serializeMaybe = (val) => {
             if (val === undefined || val === null) return null;
@@ -119,7 +120,7 @@ class InventoryService {
         const existing = await inventoryRepo.findById(id);
         if (!existing) throw new AppError('Vehicle not found', 404);
 
-        if (user && user.role === 'owner' && existing.ownerId !== user.userId) {
+        if (user && (user.role === 'owner' || user.role === 'driver') && existing.ownerId !== user.userId) {
             throw new AppError('Forbidden: You can only edit your own vehicles.', 403);
         }
 
@@ -152,7 +153,7 @@ class InventoryService {
         const existing = await inventoryRepo.findById(id);
         if (!existing) throw new AppError('Vehicle not found', 404);
 
-        if (user && user.role === 'owner' && existing.ownerId !== user.userId) {
+        if (user && (user.role === 'owner' || user.role === 'driver') && existing.ownerId !== user.userId) {
             throw new AppError('Forbidden: You can only delete your own vehicles.', 403);
         }
 

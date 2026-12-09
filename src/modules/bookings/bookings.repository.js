@@ -105,11 +105,14 @@ class BookingsRepository {
             sql += ` AND ${custClause.sql}`;
             params.push(...custClause.params);
         }
-        if (ownerId) {
+        if (ownerId && Array.isArray(driverIds) && driverIds.length > 0) {
+            const ph = driverIds.map(() => '?').join(', ');
+            sql += ` AND (b.ownerId = ? OR EXISTS (SELECT 1 FROM booking_assignments ba WHERE ba.bookingId = b.id AND ba.ownerId = ?) OR b.driverId IN (${ph}) OR EXISTS (SELECT 1 FROM booking_assignments ba WHERE ba.bookingId = b.id AND ba.driverId IN (${ph})))`;
+            params.push(ownerId, ownerId, ...driverIds, ...driverIds);
+        } else if (ownerId) {
             sql += ' AND (b.ownerId = ? OR EXISTS (SELECT 1 FROM booking_assignments ba WHERE ba.bookingId = b.id AND ba.ownerId = ?))';
             params.push(ownerId, ownerId);
-        }
-        if (Array.isArray(driverIds) && driverIds.length > 0) {
+        } else if (Array.isArray(driverIds) && driverIds.length > 0) {
             const ph = driverIds.map(() => '?').join(', ');
             sql += ` AND (b.driverId IN (${ph}) OR EXISTS (SELECT 1 FROM booking_assignments ba WHERE ba.bookingId = b.id AND ba.driverId IN (${ph})))`;
             params.push(...driverIds, ...driverIds);
@@ -147,11 +150,14 @@ class BookingsRepository {
             sql += ` AND ${custClause.sql}`;
             params.push(...custClause.params);
         }
-        if (ownerId) {
+        if (ownerId && Array.isArray(driverIds) && driverIds.length > 0) {
+            const ph = driverIds.map(() => '?').join(', ');
+            sql += ` AND (ownerId = ? OR EXISTS (SELECT 1 FROM booking_assignments ba WHERE ba.bookingId = bookings.id AND ba.ownerId = ?) OR driverId IN (${ph}) OR EXISTS (SELECT 1 FROM booking_assignments ba WHERE ba.bookingId = bookings.id AND ba.driverId IN (${ph})))`;
+            params.push(ownerId, ownerId, ...driverIds, ...driverIds);
+        } else if (ownerId) {
             sql += ' AND (ownerId = ? OR EXISTS (SELECT 1 FROM booking_assignments ba WHERE ba.bookingId = bookings.id AND ba.ownerId = ?))';
             params.push(ownerId, ownerId);
-        }
-        if (Array.isArray(driverIds) && driverIds.length > 0) {
+        } else if (Array.isArray(driverIds) && driverIds.length > 0) {
             const ph = driverIds.map(() => '?').join(', ');
             sql += ` AND (driverId IN (${ph}) OR EXISTS (SELECT 1 FROM booking_assignments ba WHERE ba.bookingId = bookings.id AND ba.driverId IN (${ph})))`;
             params.push(...driverIds, ...driverIds);

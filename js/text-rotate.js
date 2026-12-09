@@ -93,7 +93,7 @@
           ch.classList.remove('is-active');
           ch.classList.add('is-exiting');
         });
-        const exitWait = Math.min(340, 160 + chars.length * Math.min(this.staggerMs, 14));
+        const exitWait = Math.min(120, 60 + chars.length * Math.min(this.staggerMs, 6));
         clearTimeout(this.exitTimer);
         this.exitTimer = setTimeout(() => {
           this.mountNext(text, true);

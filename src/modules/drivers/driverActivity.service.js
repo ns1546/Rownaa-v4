@@ -69,12 +69,103 @@ class DriverActivityService {
             [driver.userId || driver.id, driver.phone || null]
         );
 
-        const bookings = await db.queryAll(
-            `SELECT * FROM bookings
-             WHERE deletedAt IS NULL
-               AND (driverId = ? OR (? IS NOT NULL AND driverPhone = ?) OR (? IS NOT NULL AND driverName = ?))
-             ORDER BY createdAt DESC`,
+        const assignmentBookingRows = await db.queryAll(
+            `SELECT DISTINCT bookingId FROM booking_assignments
+             WHERE driverId = ? OR (? IS NOT NULL AND driverPhone = ?) OR (? IS NOT NULL AND driverName = ?)`,
             [driver.id, driver.phone || null, driver.phone || null, driver.name || null, driver.name || null]
+        ).catch(() => []);
+        const assignedBookingIds = assignmentBookingRows.map(r => r.bookingId).filter(Boolean);
+
+        let bookings;
+        if (assignedBookingIds.length > 0) {
+            const ph = assignedBookingIds.map(() => '?').join(',');
+            bookings = await db.queryAll(
+                `SELECT * FROM bookings
+                 WHERE deletedAt IS NULL
+                   AND (driverId = ? OR (? IS NOT NULL AND driverPhone = ?) OR (? IS NOT NULL AND driverName = ?) OR id IN (${ph}))
+                 ORDER BY createdAt DESC`,
+                [driver.id, driver.phone || null, driver.phone || null, driver.name || null, driver.name || null, ...assignedBookingIds]
+            );
+        } else {
+            bookings = await db.queryAll(
+                `SELECT * FROM bookings
+                 WHERE deletedAt IS NULL
+                   AND (driverId = ? OR (? IS NOT NULL AND driverPhone = ?) OR (? IS NOT NULL AND driverName = ?))
+                 ORDER BY createdAt DESC`,
+                [driver.id, driver.phone || null, driver.phone || null, driver.name || null, driver.name || null]
+            );
+        }
+
+        // Resolve driver's primary assigned vehicle from inventory
+        let assignedVehicleRow = null;
+        if (driver.vehicleId) {
+            assignedVehicleRow = await db.queryOne('SELECT id, name, category, registration FROM inventory WHERE id = ?', [driver.vehicleId]).catch(() => null);
+        }
+        if (!assignedVehicleRow) {
+            assignedVehicleRow = await db.queryOne('SELECT id, name, category, registration FROM inventory WHERE primaryDriverId = ? LIMIT 1', [driver.id]).catch(() => null);
+        }
+
+        // Resolve customer profiles served by this driver
+        const allCustomers = await db.queryAll(
+            `SELECT id, name, username, email, phone, avatar, zones, status FROM users WHERE role = 'customer'`
+        ).catch(() => []);
+        const custById = new Map();
+        const custByPhone = new Map();
+        for (const c of allCustomers) {
+            if (c.id) custById.set(c.id, c);
+            const normP = String(c.phone || '').replace(/\D/g, '');
+            if (normP.length >= 6) custByPhone.set(normP.slice(-10), c);
+        }
+        const linkedCustomerMap = new Map();
+        const enrichedBookings = bookings.map(b => {
+            let matchedCust = b.customerId && custById.has(b.customerId) ? custById.get(b.customerId) : null;
+            if (!matchedCust && b.customerPhone) {
+                const normP = String(b.customerPhone).replace(/\D/g, '');
+                if (normP.length >= 6 && custByPhone.has(normP.slice(-10))) matchedCust = custByPhone.get(normP.slice(-10));
+            }
+            const resolvedCustomerId = matchedCust?.id || b.customerId || null;
+            const resolvedName = sanitizePlainText(matchedCust?.name || b.customerName || 'Guest Customer', 'Customer');
+            const resolvedPhone = matchedCust?.phone || b.customerPhone || null;
+            const mapKey = resolvedCustomerId || `${resolvedName}|${resolvedPhone || ''}`;
+            if (!linkedCustomerMap.has(mapKey)) {
+                linkedCustomerMap.set(mapKey, {
+                    customerId: resolvedCustomerId,
+                    name: resolvedName,
+                    phone: resolvedPhone,
+                    email: matchedCust?.email || null,
+                    avatar: matchedCust?.avatar || null,
+                    zones: matchedCust?.zones || null,
+                    status: matchedCust?.status || 'active',
+                    tripCount: 0,
+                    activeTripsCount: 0,
+                    completedTripsCount: 0,
+                    totalVolume: 0,
+                    lastBookingId: b.id,
+                    lastBookingStatus: b.status || 'Pending',
+                    lastService: b.service || null,
+                    lastVehicle: b.vehicle || null,
+                    lastRoute: `${b.pickupLocation || 'Pickup'} → ${b.dropoffLocation || 'Destination'}`,
+                    lastTripAt: b.createdAt || null
+                });
+            }
+            const agg = linkedCustomerMap.get(mapKey);
+            agg.tripCount++;
+            const stLower = String(b.status || '').toLowerCase();
+            if (stLower === 'completed') agg.completedTripsCount++;
+            else if (stLower !== 'cancelled' && stLower !== 'rejected') agg.activeTripsCount++;
+            if (stLower !== 'cancelled' && stLower !== 'rejected') {
+                agg.totalVolume += parseNumericPrice(b.price);
+            }
+            return {
+                ...b,
+                customerProfileId: resolvedCustomerId,
+                customerNameResolved: resolvedName,
+                customerPhoneResolved: resolvedPhone
+            };
+        });
+        const linkedCustomers = Array.from(linkedCustomerMap.values()).sort((a, b) =>
+            (b.activeTripsCount - a.activeTripsCount) ||
+            String(b.lastTripAt || '').localeCompare(String(a.lastTripAt || ''))
         );
 
         const bookingIds = bookings.map(b => b.id).filter(Boolean);
@@ -141,6 +232,10 @@ class DriverActivityService {
                 ...driver,
                 email: driver.email || userRow?.email || null,
                 avatar: driver.photo || userRow?.avatar || null,
+                assignedVehicle: assignedVehicleRow
+                    ? `${assignedVehicleRow.name}${assignedVehicleRow.registration ? ' (' + assignedVehicleRow.registration + ')' : ''}`
+                    : (driver.assignedVehicle || driver.vehicleType || 'Unassigned'),
+                assignedVehicleId: assignedVehicleRow?.id || driver.vehicleId || null,
                 accountStatus: userRow?.status || driver.status || 'pending'
             },
             stats: {
@@ -155,7 +250,8 @@ class DriverActivityService {
                 complaintsCount,
                 averageRating: avgRating
             },
-            bookings,
+            bookings: enrichedBookings,
+            linkedCustomers,
             reviews,
             activities
         };

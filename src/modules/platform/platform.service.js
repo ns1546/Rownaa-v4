@@ -110,7 +110,45 @@ const DEFAULT_SETTINGS = {
             satelliteHybridView: true
         },
         dailySearchLimit: 100
-    }
+    },
+    customerPosters: [
+        {
+            id: 'poster-intercity-offer',
+            title: 'Intercity Express — Instant Sedan & Noah Booking',
+            subtitle: 'Travel Dhaka to Chittagong, Sylhet, or Cox’s Bazar with verified chauffeurs',
+            badge: 'INTERCITY',
+            imageUrl: '/assets/real/padma-bridge.jpg',
+            actionType: 'service',
+            actionValue: 'intercity',
+            sortOrder: 1,
+            isActive: true,
+            createdAt: '2026-12-01T00:00:00.000Z'
+        },
+        {
+            id: 'poster-airport-vip',
+            title: 'Airport Meet & Greet — Zero Waiting at DAC',
+            subtitle: 'Flight-tracked pickup & dropoff across Terminal 1, 2 & Domestic',
+            badge: 'AIRPORT VIP',
+            imageUrl: '/assets/real/dhaka-airport.jpg',
+            actionType: 'service',
+            actionValue: 'airport',
+            sortOrder: 2,
+            isActive: true,
+            createdAt: '2026-12-01T00:00:00.000Z'
+        },
+        {
+            id: 'poster-expressway-fleet',
+            title: 'Hourly & Corporate Chauffeur Packages',
+            subtitle: 'Book 4h / 8h / 10h flexible standby or explore our verified fleet',
+            badge: 'FEATURED',
+            imageUrl: '/assets/real/dhaka-expressway.jpg',
+            actionType: 'service',
+            actionValue: 'hourly',
+            sortOrder: 3,
+            isActive: true,
+            createdAt: '2026-12-01T00:00:00.000Z'
+        }
+    ]
 };
 
 class PlatformService {
@@ -256,7 +294,10 @@ class PlatformService {
                 ...(stored.maps || {}),
                 roles: { ...DEFAULT_SETTINGS.maps.roles, ...((stored.maps && stored.maps.roles) || {}) },
                 features: { ...DEFAULT_SETTINGS.maps.features, ...((stored.maps && stored.maps.features) || {}) }
-            }
+            },
+            customerPosters: Array.isArray(stored.customerPosters)
+                ? stored.customerPosters
+                : DEFAULT_SETTINGS.customerPosters
         };
     }
 
@@ -396,7 +437,7 @@ class PlatformService {
 
     // --- Owner Payouts Settlement ---
     async listPayouts(user) {
-        const ownerId = user?.role === 'owner' ? user.userId : null;
+        const ownerId = (user?.role === 'owner' || user?.role === 'driver') ? user.userId : null;
         return await platformRepo.listPayouts(ownerId);
     }
 
@@ -614,7 +655,9 @@ class PlatformService {
             'inventory',
             'organizations',
             'vouchers',
-            'voucher_redemptions'
+            'voucher_redemptions',
+            'customer_journey_events',
+            'customer_journey_sessions'
         ];
 
         const deletedCounts = {};
@@ -799,6 +842,144 @@ class PlatformService {
 
         const settings = await this.updateSettings({ sitePhotos: { [key]: publicUrl } }, adminUser);
         return { key, url: publicUrl, sitePhotos: settings.sitePhotos };
+    }
+
+    _savePosterDataUrl(posterId, dataUrl) {
+        const match = String(dataUrl || '').trim().match(/^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=\s]+)$/i);
+        if (!match) {
+            throw new AppError('Only PNG, JPG, or WebP poster images are permitted.', 400);
+        }
+        const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
+        const buf = Buffer.from(match[2].replace(/\s+/g, ''), 'base64');
+        if (!buf.length || buf.length > 8 * 1024 * 1024) {
+            throw new AppError('Poster image size must be between 1 byte and 8 MB.', 400);
+        }
+        const postersDir = path.resolve(__dirname, '../../../assets/posters');
+        if (!fs.existsSync(postersDir)) {
+            fs.mkdirSync(postersDir, { recursive: true });
+        }
+        for (const f of fs.readdirSync(postersDir)) {
+            if (f.startsWith(`${posterId}-`)) {
+                try { fs.unlinkSync(path.join(postersDir, f)); } catch (_) {}
+            }
+        }
+        const fileName = `${posterId}-${Date.now()}.${ext}`;
+        fs.writeFileSync(path.join(postersDir, fileName), buf);
+        return `/assets/posters/${fileName}`;
+    }
+
+    _deletePosterLocalFiles(posterId) {
+        try {
+            const postersDir = path.resolve(__dirname, '../../../assets/posters');
+            if (!fs.existsSync(postersDir)) return;
+            for (const f of fs.readdirSync(postersDir)) {
+                if (f.startsWith(`${posterId}-`)) {
+                    fs.unlinkSync(path.join(postersDir, f));
+                }
+            }
+        } catch (_) {}
+    }
+
+    async listCustomerPosters({ includeInactive = false } = {}) {
+        const settings = await this.getSettings();
+        const posters = Array.isArray(settings.customerPosters) ? [...settings.customerPosters] : [];
+        posters.sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+        return includeInactive ? posters : posters.filter(p => p.isActive !== false);
+    }
+
+    async createCustomerPoster(payload, adminUser) {
+        const posters = await this.listCustomerPosters({ includeInactive: true });
+        const id = `poster-${randomUUID().slice(0, 8)}`;
+        const now = new Date().toISOString();
+
+        let imageUrl = '';
+        if (payload.imageDataUrl && String(payload.imageDataUrl).trim().startsWith('data:image/')) {
+            imageUrl = this._savePosterDataUrl(id, payload.imageDataUrl);
+        } else if (payload.imageUrl && String(payload.imageUrl).trim().startsWith('data:image/')) {
+            imageUrl = this._savePosterDataUrl(id, payload.imageUrl);
+        } else {
+            imageUrl = String(payload.imageUrl || '').trim().slice(0, 500);
+        }
+
+        if (!imageUrl) {
+            throw new AppError('A valid poster image is required.', 400);
+        }
+
+        const poster = {
+            id,
+            title: String(payload.title || '').trim().slice(0, 120),
+            subtitle: String(payload.subtitle || '').trim().slice(0, 220),
+            badge: String(payload.badge || 'PROMO').trim().slice(0, 40),
+            imageUrl,
+            actionType: payload.actionType || 'service',
+            actionValue: String(payload.actionValue || 'airport').trim().slice(0, 500),
+            sortOrder: Number.isFinite(Number(payload.sortOrder)) ? Number(payload.sortOrder) : (posters.length + 1),
+            isActive: payload.isActive !== false,
+            createdAt: now,
+            updatedAt: now
+        };
+
+        const nextList = [...posters, poster].sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+        await platformRepo.setSetting('customerPosters', nextList, adminUser?.userId || 'admin');
+        eventBus.publish('posters:updated', { posters: nextList }, { broadcastWs: true });
+        eventBus.publish('settings:updated', { updatedAt: now }, { broadcastWs: true });
+        return poster;
+    }
+
+    async updateCustomerPoster(id, payload, adminUser) {
+        const posters = await this.listCustomerPosters({ includeInactive: true });
+        const idx = posters.findIndex(p => p.id === id);
+        if (idx < 0) {
+            throw new AppError('Customer poster not found', 404);
+        }
+        const existing = posters[idx];
+        const now = new Date().toISOString();
+
+        let nextImageUrl = existing.imageUrl;
+        if (payload.imageDataUrl && String(payload.imageDataUrl).trim().startsWith('data:image/')) {
+            nextImageUrl = this._savePosterDataUrl(id, payload.imageDataUrl);
+        } else if (payload.imageUrl !== undefined) {
+            const rawImg = String(payload.imageUrl || '').trim();
+            if (rawImg.startsWith('data:image/')) {
+                nextImageUrl = this._savePosterDataUrl(id, rawImg);
+            } else if (rawImg) {
+                nextImageUrl = rawImg.slice(0, 500);
+            }
+        }
+
+        const updated = {
+            ...existing,
+            title: payload.title !== undefined ? String(payload.title).trim().slice(0, 120) : existing.title,
+            subtitle: payload.subtitle !== undefined ? String(payload.subtitle).trim().slice(0, 220) : existing.subtitle,
+            badge: payload.badge !== undefined ? String(payload.badge).trim().slice(0, 40) : existing.badge,
+            imageUrl: nextImageUrl,
+            actionType: payload.actionType !== undefined ? payload.actionType : existing.actionType,
+            actionValue: payload.actionValue !== undefined ? String(payload.actionValue).trim().slice(0, 500) : existing.actionValue,
+            sortOrder: payload.sortOrder !== undefined ? Number(payload.sortOrder) : existing.sortOrder,
+            isActive: payload.isActive !== undefined ? Boolean(payload.isActive) : existing.isActive,
+            updatedAt: now
+        };
+
+        const nextList = posters.map((p, i) => (i === idx ? updated : p))
+            .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+        await platformRepo.setSetting('customerPosters', nextList, adminUser?.userId || 'admin');
+        eventBus.publish('posters:updated', { posters: nextList }, { broadcastWs: true });
+        eventBus.publish('settings:updated', { updatedAt: now }, { broadcastWs: true });
+        return updated;
+    }
+
+    async deleteCustomerPoster(id, adminUser) {
+        const posters = await this.listCustomerPosters({ includeInactive: true });
+        const exists = posters.some(p => p.id === id);
+        if (!exists) {
+            throw new AppError('Customer poster not found', 404);
+        }
+        const nextList = posters.filter(p => p.id !== id);
+        this._deletePosterLocalFiles(id);
+        await platformRepo.setSetting('customerPosters', nextList, adminUser?.userId || 'admin');
+        eventBus.publish('posters:updated', { posters: nextList }, { broadcastWs: true });
+        eventBus.publish('settings:updated', { updatedAt: new Date().toISOString() }, { broadcastWs: true });
+        return { deletedPosterId: id, posters: nextList };
     }
 }
 

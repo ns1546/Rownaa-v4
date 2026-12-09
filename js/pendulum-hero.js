@@ -166,7 +166,7 @@
     function geo(w, h, reduced) {
       const isNarrow = w <= 640;
       const isCompact = w <= 768;
-      const charmAnchorY = isNarrow ? 0.54 : 0.56;
+      const charmAnchorY = isNarrow ? 0.57 : 0.56;
       const base = isCompact ? Math.max(2.8 * h, 1.35 * w) : Math.max(1.85 * h, 1.25 * w);
       const g = Math.max(16, Math.min(48, w * 0.034));
       const px = reduced ? g * 0.5 : w / 2;
@@ -232,7 +232,7 @@
       state.h = h;
 
       if (!state.initialized && !state.reduced) {
-        const initAmp = Math.min(0.44, safeEdgeAmp * 1.05);
+        const initAmp = isNarrow ? Math.min(0.24, safeEdgeAmp * 0.65) : Math.min(0.44, safeEdgeAmp * 1.05);
         state.s.a1 = -initAmp;
         state.s.a2 = -initAmp;
         state.initialized = true;
@@ -246,6 +246,7 @@
       }
 
       renderHeadline(headL, ANSWERS[state.faces.L], state.fit.a[state.faces.L], false);
+      renderHeadline(headR, ANSWERS[(state.faces.R + 1) % ANSWERS.length], state.fit.a[(state.faces.R + 1) % ANSWERS.length], false);
     }
 
     measure();
@@ -322,7 +323,11 @@
       }
 
       if (hid === 'R') {
-        state.armed.R = false;
+        if (state.armed.R) {
+          state.faces.R = (state.faces.R + 1) % ANSWERS.length;
+          state.armed.R = false;
+          renderHeadline(headR, ANSWERS[(state.faces.R + 1) % ANSWERS.length], f.a[(state.faces.R + 1) % ANSWERS.length], false);
+        }
       } else {
         state.armed.R = true;
       }

@@ -798,15 +798,8 @@
       if (ctx.portal === 'customer') {
         fabCfg = null;
       } else if (ctx.portal === 'owner') {
-        if (activeTab === 'cars') {
-          fabCfg = {
-            label: 'Add Car',
-            icon: 'ph-plus',
-            onClick: () => {
-              if (typeof window.openAddVehicleModal === 'function') window.openAddVehicleModal();
-            }
-          };
-        }
+        // Owner already has '+ Add' in #owner-fleet-mobile-bar and '+ Add Car' on Home hero; avoid FAB covering Renew Docs
+        fabCfg = null;
       } else if (ctx.portal === 'admin') {
         if (activeTab === 'inventory') {
           fabCfg = {
@@ -853,6 +846,8 @@
 
   function initAppTopBarAndFAB() {
     const ctx = detectPortalContext();
+    if (!ctx) return;
+
     const tabHistory = ctx ? [ctx.rootTab] : [];
     const header = document.querySelector('header.top-header');
     if (ctx && header) {
@@ -882,11 +877,16 @@
             }
           }
           if (typeof window.switchTab === 'function') {
-            if (tabHistory.length > 1) {
-              tabHistory.pop();
-              window.switchTab(tabHistory[tabHistory.length - 1] || ctx.rootTab);
-            } else {
-              window.switchTab(ctx.rootTab);
+            isHandlingPopstate = true;
+            try {
+              if (tabHistory.length > 1) {
+                tabHistory.pop();
+                window.switchTab(tabHistory[tabHistory.length - 1] || ctx.rootTab);
+              } else {
+                window.switchTab(ctx.rootTab);
+              }
+            } finally {
+              setTimeout(() => { isHandlingPopstate = false; }, 0);
             }
           }
         });
@@ -932,6 +932,12 @@
       window.switchTab = wrapped;
     }
 
+    // Also observe panel active attribute changes directly
+    const panels = document.querySelectorAll('.panel[id^="pnl-"], .tab-panel[id^="pnl-"]');
+    if (panels.length && typeof MutationObserver !== 'undefined') {
+      const pObs = new MutationObserver(() => syncAppShell());
+      panels.forEach((p) => pObs.observe(p, { attributes: true, attributeFilter: ['class'] }));
+    }
     // Wrap customer booking sub-stages so phone Back button steps back naturally inside Get a Ride
     if (ctx && ctx.portal === 'customer') {
       if (typeof window.setUberBookStage === 'function' && !window.setUberBookStage._mBackWrapped) {
@@ -964,6 +970,7 @@
       }
     }
 
+    syncAppShell();
     // Initialize History Base State + Overlay Mutation Watcher + Hardware Back (popstate) Handler
     if (!window._rownaaBackHandlerBound) {
       window._rownaaBackHandlerBound = true;
@@ -1001,7 +1008,18 @@
         });
       }
 
-      window.addEventListener('popstate', () => {
+      let lastHash = window.location.hash;
+      document.addEventListener('click', (ev) => {
+        const hashNav = ev.target && ev.target.closest ? ev.target.closest('a.nav-item[href="#"], a[href="#"][onclick*="switchTab"]') : null;
+        if (hashNav) ev.preventDefault();
+      }, false);
+
+      window.addEventListener('popstate', (ev) => {
+        if ((!ev || !ev.state) && window.location.hash !== lastHash) {
+          lastHash = window.location.hash;
+          return;
+        }
+        lastHash = window.location.hash;
         isHandlingPopstate = true;
         try {
           if (closeTopmostOverlayLayer()) {

@@ -207,7 +207,7 @@ class FleetRegistryRepository {
         );
     }
 
-    async findVehicles({ approvalStatus, vehicleType, registrationCase, organizationId, ownerId, userOrgId }) {
+    async findVehicles({ approvalStatus, vehicleType, registrationCase, organizationId, ownerId, userOrgId, driverIds }) {
         let sql = `
             SELECT i.*,
                    o.name AS organizationName,
@@ -242,13 +242,17 @@ class FleetRegistryRepository {
             params.push(organizationId);
         }
         if (ownerId) {
+            const orParts = ['i.ownerId = ?'];
+            params.push(ownerId);
             if (userOrgId) {
-                sql += ' AND (i.ownerId = ? OR i.organizationId = ?)';
-                params.push(ownerId, userOrgId);
-            } else {
-                sql += ' AND i.ownerId = ?';
-                params.push(ownerId);
+                orParts.push('i.organizationId = ?');
+                params.push(userOrgId);
             }
+            if (Array.isArray(driverIds) && driverIds.length > 0) {
+                orParts.push(`i.primaryDriverId IN (${driverIds.map(() => '?').join(', ')})`);
+                params.push(...driverIds);
+            }
+            sql += ` AND (${orParts.join(' OR ')})`;
         }
 
         sql += ' ORDER BY i.createdAt DESC';
@@ -266,7 +270,7 @@ class FleetRegistryRepository {
         }));
     }
 
-    async findDrivers({ approvalStatus, registrationCase, organizationId, ownerId, userOrgId }) {
+    async findDrivers({ approvalStatus, registrationCase, organizationId, ownerId, userOrgId, userId }) {
         let sql = `
             SELECT d.*,
                    o.name AS organizationName,
@@ -293,13 +297,17 @@ class FleetRegistryRepository {
             params.push(organizationId);
         }
         if (ownerId) {
+            const orParts = ['d.ownerId = ?'];
+            params.push(ownerId);
             if (userOrgId) {
-                sql += ' AND (d.ownerId = ? OR d.organizationId = ?)';
-                params.push(ownerId, userOrgId);
-            } else {
-                sql += ' AND d.ownerId = ?';
-                params.push(ownerId);
+                orParts.push('d.organizationId = ?');
+                params.push(userOrgId);
             }
+            if (userId) {
+                orParts.push('d.userId = ?');
+                params.push(userId);
+            }
+            sql += ` AND (${orParts.join(' OR ')})`;
         }
 
         sql += ' ORDER BY d.createdAt DESC';

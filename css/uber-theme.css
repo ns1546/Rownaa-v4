@@ -916,12 +916,12 @@ body.uber-theme .cyc-tab-btn {
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
-  color: #78716c;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  color: #3f3f46;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  padding: 10px 2px;
+  padding: 10px 4px;
   margin-bottom: -1px;
   cursor: pointer;
   white-space: nowrap;
@@ -929,12 +929,12 @@ body.uber-theme .cyc-tab-btn {
 }
 
 body.uber-theme .cyc-tab-btn:hover {
-  color: #1c1917;
+  color: #09090b;
 }
 
 body.uber-theme .cyc-tab-btn.active {
-  color: #1c1917;
-  border-bottom-color: #1c1917;
+  color: #09090b;
+  border-bottom-color: #09090b;
 }
 
 body.uber-theme .cyc-arrows {
@@ -945,13 +945,14 @@ body.uber-theme .cyc-arrows {
 body.uber-theme .cyc-arrow-btn {
   width: 40px;
   height: 40px;
-  border: 1px solid rgba(28, 25, 23, 0.22);
-  background: transparent;
-  color: #1c1917;
+  border: 1.5px solid rgba(28, 25, 23, 0.42);
+  background: #ffffff;
+  color: #09090b;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  border-radius: 8px;
   transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 
@@ -3475,6 +3476,28 @@ body.uber-theme .bs-tabs {
     display: inline-flex;
   }
 
+  body.uber-theme .pwh-bar-right {
+    gap: 6px;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  body.uber-theme .pwh-bar-right .pwh-btn-solid {
+    padding: 0 10px;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  body.uber-theme .bs-tabs {
+    padding-right: 28px;
+    gap: 6px;
+  }
+
+  body.uber-theme .bs-tabs button {
+    font-size: 0.78rem;
+    padding: 8px 11px;
+  }
+
   body.uber-theme .pwh-head {
     top: 31%;
   }
@@ -4645,7 +4668,16 @@ body.uber-theme .rn-bolt-banner-actions {
 
   body.uber-theme .rn-bolt-media--illustration {
     height: auto;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: auto;
+    max-height: 360px;
+    background: #14171f;
+  }
+
+  body.uber-theme .rn-bolt-media--illustration img {
+    object-fit: contain !important;
+    max-height: 350px;
+    width: 100%;
+    height: auto;
   }
 
   body.uber-theme .rn-bolt-copy>p {

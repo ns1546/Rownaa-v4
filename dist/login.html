@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -7,370 +8,469 @@
   <title>Log in — Rownaa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
   <script src="js/mobile-ux.js?v=4" defer></script>
+  <script src="js/bmw-sound-engine.js?v=1" defer></script>
   <style>.demo-cred-box{background:#f7f7f5;border:1px solid #11131517;border-radius:12px;margin-bottom:20px;padding:12px}.demo-cred-head{color:#4a4f56;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.75rem;font-weight:600;display:flex}.demo-cred-row{background:#fff;border:1px solid #11131512;border-radius:8px;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;display:flex}.demo-cred-btn{cursor:pointer;white-space:nowrap;border-radius:6px;min-height:34px;padding:0 12px;font-size:.75rem;font-weight:500}</style>
-  <link rel="stylesheet" crossorigin href="/assets/mobile-app.CGFEaiVb.css">
-  <link rel="stylesheet" crossorigin href="/assets/uber-theme.B1qFGRbh.css">
+  <link rel="icon" type="image/png" href="/assets/rownaa-logo.XXdoLoq1.png" />
+  <link rel="stylesheet" crossorigin href="/assets/mobile-app.CuDMtuzf.css">
+  <link rel="stylesheet" crossorigin href="/assets/uber-theme.DKtrsHYR.css">
 </head>
+
 <body class="uber-theme">
 
-<header class="site-nav" id="site-nav">
-  <div class="nav-wrap">
-    <a href="index.html" class="wordmark">
-      <span class="wordmark-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/>
-          <path d="M5 17H3v-4l2-5h10l3 5h3v4h-2M9.5 17h5"/>
-        </svg>
-      </span>
-      <span>Rownaa</span>
-    </a>
-    <div class="nav-right">
-      <a href="register.html" class="nav-text-link">Create account</a>
-    </div>
-  </div>
-</header>
-
-<main class="auth-page">
-  <div class="auth-card">
-    <h1>Log in</h1>
-    <p>Sign in to manage your bookings, trips, and fleet.</p>
-
-    <div id="login-oauth-error" role="alert" style="display:none;margin-bottom:12px;padding:10px 12px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:0.84rem;"></div>
-
-    <form class="auth-form" id="login-form">
-      <div class="af-field">
-        <label for="login-identifier">Phone or email</label>
-        <input type="text" id="login-identifier" placeholder="+880 1XXXXXXXXX or email" required />
+  <header class="site-nav" id="site-nav">
+    <div class="nav-wrap">
+      <a href="index.html" class="wordmark">
+        <span class="wordmark-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="7" cy="17" r="2.5" />
+            <circle cx="17" cy="17" r="2.5" />
+            <path d="M5 17H3v-4l2-5h10l3 5h3v4h-2M9.5 17h5" />
+          </svg>
+        </span>
+        <span>Rownaa</span>
+      </a>
+      <div class="nav-right">
+        <a href="login-sliding.html?mode=signup" class="nav-text-link">Create account</a>
       </div>
-      <div class="af-field">
-        <label for="login-password" style="display:flex;justify-content:space-between;">
-          <span>Password</span>
-          <a href="javascript:void(0)" onclick="handleForgotPassword(); return false;" style="color:#4a4f56;text-decoration:underline;">Forgot password</a>
-        </label>
-        <input type="password" id="login-password" placeholder="Enter password" required />
+  </header>
+
+  <main class="auth-page">
+    <div class="auth-card">
+      <h1>Log in</h1>
+      <p>Sign in to manage your bookings, trips, and fleet.</p>
+
+      <div id="login-oauth-error" role="alert"
+        style="display:none;margin-bottom:12px;padding:10px 12px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:0.84rem;">
       </div>
-      <button type="submit" class="af-submit">Log in</button>
-    </form>
 
-    <div id="login-google-wrap" style="margin-top:12px;">
-      <button type="button" id="btn-login-google-fallback" onclick="startLoginGoogle()" style="width:100%;height:42px;border-radius:8px;border:1px solid rgba(17,19,21,0.16);background:#fff;color:#111315;font-weight:600;font-size:0.85rem;cursor:pointer;">Continue with Google</button>
-      <div id="login-gsi-btn" style="margin-top:6px;"></div>
+      <form class="auth-form" id="login-form">
+        <div class="af-field">
+          <label for="login-identifier">Phone, Email, or Username</label>
+          <input type="text" id="login-identifier" autocomplete="username"
+            placeholder="Username, +880 1XXXXXXXXX, or email" required />
+        </div>
+        <div class="af-field">
+          <label for="login-password" style="display:flex;justify-content:space-between;">
+            <span>Password</span>
+            <a href="javascript:void(0)" onclick="handleForgotPassword(); return false;"
+              style="color:#4a4f56;text-decoration:underline;">Forgot password</a>
+          </label>
+          <input type="password" id="login-password" autocomplete="current-password" placeholder="Enter password"
+            required />
+        </div>
+        <button type="submit" class="af-submit">Log in</button>
+      </form>
+
+      <div id="login-google-wrap" style="margin-top:12px;">
+        <button type="button" id="btn-login-google-fallback" onclick="startLoginGoogle()"
+          style="width:100%;height:42px;border-radius:8px;border:1px solid rgba(17,19,21,0.16);background:#fff;color:#111315;font-weight:600;font-size:0.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4"
+              d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+            <path fill="#34A853"
+              d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+            <path fill="#FBBC05"
+              d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+            <path fill="#EA4335"
+              d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+        <div id="login-gsi-btn" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="auth-links">
+        <span>New to Rownaa? <a href="login-sliding.html?mode=signup">Create an account</a></span>
+        <span>Own a vehicle? <a href="owner-register.html">Register your car</a></span>
+      </div>
     </div>
+  </main>
 
-    <div class="auth-links">
-      <span>New to Rownaa? <a href="register.html">Create an account</a></span>
-      <span>Own a vehicle? <a href="owner-register.html">Register your car</a></span>
-    </div>
-  </div>
-</main>
-
-<script src="js/auth.js"></script>
-<script>
-  window.handleForgotPassword = function() {
-    const m = document.getElementById('login-fp-modal');
-    if (m) {
-      document.getElementById('login-fp-step1').style.display = 'block';
-      document.getElementById('login-fp-step2').style.display = 'none';
-      document.getElementById('login-fp-msg').style.display = 'none';
-      m.style.display = 'flex';
-    }
-  };
-  window.closeLoginFpModal = function() {
-    const m = document.getElementById('login-fp-modal');
-    if (m) m.style.display = 'none';
-  };
-  function showLoginPageError(msg) {
-    const errEl = document.getElementById('login-oauth-error');
-    if (errEl) {
-      errEl.textContent = msg;
-      errEl.style.display = 'block';
-    } else {
-      alert(msg);
-    }
-  }
-  function routeAfterLogin(data) {
-    try {
-      localStorage.removeItem('rownaa_token');
-      localStorage.removeItem('rownaa_session_token');
-    } catch (_) {}
-    if (data && data.user) {
-      try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (_) {}
-      window.rownaaSession = data.user;
-    }
-    const urlParams = new URLSearchParams(window.location.search);
-    const rawRedirect = urlParams.get('redirect');
-    const redirectUrl = (rawRedirect && /^[a-z0-9_-]+\.html(\?[^#]*)?(#.*)?$/i.test(rawRedirect)) ? rawRedirect : null;
-    const role = (data && (data.role || (data.user && data.user.role))) || 'customer';
-    if (redirectUrl && role !== 'admin' && !redirectUrl.includes('admin') && (role === 'owner' || !redirectUrl.includes('owner')) && (role === 'driver' || !redirectUrl.includes('driver'))) {
-      window.location.href = redirectUrl;
-      return;
-    }
-    if (role === 'admin') window.location.href = 'admin-panel.html';
-    else if (role === 'owner') window.location.href = 'owner-panel.html';
-    else if (role === 'driver') window.location.href = 'driver-panel.html';
-    else window.location.href = 'customer-panel.html';
-  }
-  window.sendLoginFpOtp = async function() {
-    const identifier = document.getElementById('login-fp-ident').value.trim();
-    const msgEl = document.getElementById('login-fp-msg');
-    if (!identifier) return;
-    try {
-      const res = await fetch('/api/auth/forgot-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier })
-      });
-      const data = await res.json().catch(() => ({}));
-      msgEl.style.display = 'block';
-      msgEl.style.color = res.ok ? '#0a6847' : '#c62828';
-      msgEl.textContent = data.message || data.error || (res.ok ? 'Processed.' : 'Request failed.');
-      if (res.ok && data.success) {
-        document.getElementById('login-fp-step1').style.display = 'none';
-        document.getElementById('login-fp-step2').style.display = 'block';
+  <script src="js/auth.js"></script>
+  <script src="js/customer-tracker.js" defer></script>
+  <script>
+    window.handleForgotPassword = function () {
+      const m = document.getElementById('login-fp-modal');
+      if (m) {
+        document.getElementById('login-fp-step1').style.display = 'block';
+        document.getElementById('login-fp-step2').style.display = 'none';
+        document.getElementById('login-fp-msg').style.display = 'none';
+        m.style.display = 'flex';
       }
-    } catch (_) {
-      msgEl.style.display = 'block';
-      msgEl.style.color = '#c62828';
-      msgEl.textContent = 'Connection error sending reset code.';
-    }
-  };
-  window.submitLoginFpReset = async function() {
-    const identifier = document.getElementById('login-fp-ident').value.trim();
-    const code = document.getElementById('login-fp-code').value.trim();
-    const newPassword = document.getElementById('login-fp-pass').value;
-    const confirmPassword = document.getElementById('login-fp-pass-confirm')?.value || '';
-    const msgEl = document.getElementById('login-fp-msg');
-    msgEl.style.display = 'block';
-    if (!/^\d{6}$/.test(code)) {
-      msgEl.style.color = '#c62828';
-      msgEl.textContent = 'Enter the exact 6-digit verification code from your email.';
-      return;
-    }
-    if (newPassword.length < 6 || newPassword !== confirmPassword) {
-      msgEl.style.color = '#c62828';
-      msgEl.textContent = 'Passwords must match and be at least 6 characters.';
-      return;
-    }
-    try {
-      const res = await fetch('/api/auth/reset-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier, code, newPassword })
-      });
-      const data = await res.json().catch(() => ({}));
-      msgEl.style.color = res.ok ? '#0a6847' : '#c62828';
-      msgEl.textContent = data.message || data.error || (res.ok ? 'Password reset complete.' : 'Error resetting password.');
-      if (res.ok && data.success) setTimeout(closeLoginFpModal, 1500);
-    } catch (_) {
-      msgEl.style.color = '#c62828';
-      msgEl.textContent = 'Connection error resetting password.';
-    }
-  };
-  window.resendLoginEmailVerify = async function() {
-    const email = document.getElementById('login-verify-email').value.trim();
-    const msgEl = document.getElementById('login-verify-msg');
-    try {
-      const res = await fetch('/api/auth/resend-verification', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ identifier: email, email })
-      });
-      const data = await res.json().catch(() => ({}));
-      msgEl.style.display = 'block';
-      msgEl.style.color = res.ok ? '#0a6847' : '#c62828';
-      msgEl.textContent = data.message || data.error || (res.ok ? 'Sent.' : 'Could not resend code.');
-    } catch (_) {
-      msgEl.style.display = 'block';
-      msgEl.style.color = '#c62828';
-      msgEl.textContent = 'Connection error resending code.';
-    }
-  };
-  window.openLoginVerifyModal = function(email) {
-    document.getElementById('login-verify-email').value = email || '';
-    document.getElementById('login-verify-msg').style.display = 'none';
-    document.getElementById('login-verify-modal').style.display = 'flex';
-  };
-  window.submitLoginEmailVerify = async function() {
-    const email = document.getElementById('login-verify-email').value.trim();
-    const code = document.getElementById('login-verify-code').value.trim();
-    const msgEl = document.getElementById('login-verify-msg');
-    if (!/^\d{6}$/.test(code)) {
-      msgEl.style.display = 'block';
-      msgEl.style.color = '#c62828';
-      msgEl.textContent = 'Enter the exact 6-digit verification code.';
-      return;
-    }
-    try {
-      const res = await fetch('/api/auth/verify-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ identifier: email, email, code })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.success) {
-        routeAfterLogin(data);
+    };
+    window.closeLoginFpModal = function () {
+      const m = document.getElementById('login-fp-modal');
+      if (m) m.style.display = 'none';
+    };
+    function showLoginPageError(msg) {
+      const errEl = document.getElementById('login-oauth-error');
+      if (errEl) {
+        errEl.textContent = msg;
+        errEl.style.display = 'block';
       } else {
+        alert(msg);
+      }
+    }
+    function routeAfterLogin(data) {
+      if (window.RownaaBmwSound) {
+        window.RownaaBmwSound.unlock();
+        window.RownaaBmwSound.playBmwIgnition();
+      }
+      try {
+        localStorage.removeItem('rownaa_token');
+        localStorage.removeItem('rownaa_session_token');
+      } catch (_) { }
+      if (data && data.user) {
+        try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (_) { }
+        window.rownaaSession = data.user;
+      }
+      const urlParams = new URLSearchParams(window.location.search);
+      const rawRedirect = urlParams.get('redirect');
+      const redirectUrl = (rawRedirect && /^[a-z0-9_-]+\.html(\?[^#]*)?(#.*)?$/i.test(rawRedirect)) ? rawRedirect : null;
+      const role = (data && (data.role || (data.user && data.user.role))) || 'customer';
+      const dest = (() => {
+        if (redirectUrl) {
+          const blockedAdmin = redirectUrl.includes('admin-panel') && role !== 'admin';
+          const blockedOwner = redirectUrl.includes('owner-panel') && role !== 'owner' && role !== 'driver' && role !== 'admin';
+          const blockedDriver = redirectUrl.includes('driver-panel') && role !== 'driver' && role !== 'owner' && role !== 'admin';
+          if (!blockedAdmin && !blockedOwner && !blockedDriver) return redirectUrl;
+        }
+        if (role === 'admin') return 'admin-panel.html';
+        if (role === 'owner' || role === 'driver') return 'owner-panel.html';
+        return 'customer-panel.html';
+      })();
+      setTimeout(() => { window.location.href = dest; }, window.RownaaBmwSound && !window.RownaaBmwSound.isMuted() ? 1050 : 120);
+    }
+    window.sendLoginFpOtp = async function () {
+      const identifier = document.getElementById('login-fp-ident').value.trim();
+      const msgEl = document.getElementById('login-fp-msg');
+      if (!identifier) return;
+      try {
+        const res = await fetch('/api/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier })
+        });
+        const data = await res.json().catch(() => ({}));
+        msgEl.style.display = 'block';
+        msgEl.style.color = res.ok ? '#0a6847' : '#c62828';
+        msgEl.textContent = data.message || data.error || (res.ok ? 'Processed.' : 'Request failed.');
+        if (res.ok && data.success) {
+          document.getElementById('login-fp-step1').style.display = 'none';
+          document.getElementById('login-fp-step2').style.display = 'block';
+        }
+      } catch (_) {
         msgEl.style.display = 'block';
         msgEl.style.color = '#c62828';
-        msgEl.textContent = data.error || 'Invalid code.';
+        msgEl.textContent = 'Connection error sending reset code.';
       }
-    } catch (_) {
+    };
+    window.submitLoginFpReset = async function () {
+      const identifier = document.getElementById('login-fp-ident').value.trim();
+      const code = document.getElementById('login-fp-code').value.trim();
+      const newPassword = document.getElementById('login-fp-pass').value;
+      const confirmPassword = document.getElementById('login-fp-pass-confirm')?.value || '';
+      const msgEl = document.getElementById('login-fp-msg');
       msgEl.style.display = 'block';
-      msgEl.style.color = '#c62828';
-      msgEl.textContent = 'Connection error verifying code.';
-    }
-  };
-  let loginProvidersCache = null;
-  window.startLoginGoogle = function() {
-    if (!loginProvidersCache || !loginProvidersCache.googleEnabled) {
-      showLoginPageError('Google Sign-In is not configured yet. Admin must set GOOGLE_CLIENT_ID in server .env.');
-      return;
-    }
-    if (loginProvidersCache.googleOAuthCodeEnabled) {
-      const red = new URLSearchParams(window.location.search).get('redirect') || '';
-      window.location.href = `/api/auth/google/start?role=customer&redirect=${encodeURIComponent(red)}`;
-      return;
-    }
-    if (window.google?.accounts?.id) window.google.accounts.id.prompt();
-  };
-  document.addEventListener('DOMContentLoaded', async () => {
-    const oauthErr = new URLSearchParams(window.location.search).get('oauthError');
-    if (oauthErr) showLoginPageError(oauthErr);
-    if (window.location.protocol === 'file:') return;
-    try {
-      const res = await fetch('/api/auth/providers');
-      if (!res.ok) return;
-      loginProvidersCache = await res.json();
-      if (loginProvidersCache.googleEnabled && loginProvidersCache.googleClientId) {
-        const s = document.createElement('script');
-        s.src = 'https://accounts.google.com/gsi/client';
-        s.async = true;
-        s.onload = () => {
-          if (window.google?.accounts?.id) {
-            window.google.accounts.id.initialize({
-              client_id: loginProvidersCache.googleClientId,
-              callback: async (resp) => {
-                try {
-                  const r = await fetch('/api/auth/google', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ credential: resp.credential }) });
-                  const d = await r.json().catch(() => ({}));
-                  if (r.ok && d.success) {
-                    routeAfterLogin(d);
-                  } else {
-                    showLoginPageError(d.error || 'Google login failed.');
-                  }
-                } catch (_) {
-                  showLoginPageError('Connection error during Google login.');
-                }
-              }
-            });
-            window.google.accounts.id.renderButton(document.getElementById('login-gsi-btn'), { theme: 'outline', size: 'large', width: 320 });
-            document.getElementById('btn-login-google-fallback').style.display = 'none';
-          }
-        };
-        document.head.appendChild(s);
+      if (!/^\d{6}$/.test(code)) {
+        msgEl.style.color = '#c62828';
+        msgEl.textContent = 'Enter the exact 6-digit verification code from your email.';
+        return;
       }
-    } catch (_) {}
-  });
-
-  document.getElementById('login-form').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const username = this.querySelector('input[type="text"]').value;
-    const password = this.querySelector('input[type="password"]').value;
-    const submitBtn = this.querySelector('button[type="submit"]');
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.innerText = 'Signing in...';
-    }
-
-    if (window.location.protocol === 'file:') {
-      let role = 'customer';
-      let name = 'Tanvir Ahmed';
-      if (username.toLowerCase().includes('admin')) {
-        role = 'admin';
-        name = 'System Administrator';
-      } else if (username.toLowerCase().includes('owner') || username.toLowerCase().includes('fleet')) {
-        role = 'owner';
-        name = 'Apex Fleet Logistics';
+      if (newPassword.length < 6 || newPassword !== confirmPassword) {
+        msgEl.style.color = '#c62828';
+        msgEl.textContent = 'Passwords must match and be at least 6 characters.';
+        return;
       }
-      const demoUser = { id: role + '-001', name, username: username || (role + '@rownaa.com'), role };
       try {
-        localStorage.setItem('rownaa_user', JSON.stringify(demoUser));
-        localStorage.setItem('rownaa_active_user', role);
-      } catch (e) {}
-      if (window.switchUserSession) window.switchUserSession(role, false);
-      setTimeout(() => {
-        if (role === 'admin') window.location.href = 'admin-panel.html';
-        else if (role === 'owner') window.location.href = 'owner-panel.html';
-        else window.location.href = 'customer-panel.html';
-      }, 300);
-      return;
-    }
-
-    fetch('/api/login', {
-      credentials: 'include',
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password })
-    })
-      .then(res => res.json())
-      .then(data => {
-        if (data.success || data.token) {
+        const res = await fetch('/api/auth/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, code, newPassword })
+        });
+        const data = await res.json().catch(() => ({}));
+        msgEl.style.color = res.ok ? '#0a6847' : '#c62828';
+        msgEl.textContent = data.message || data.error || (res.ok ? 'Password reset complete.' : 'Error resetting password.');
+        if (res.ok && data.success) setTimeout(closeLoginFpModal, 1500);
+      } catch (_) {
+        msgEl.style.color = '#c62828';
+        msgEl.textContent = 'Connection error resetting password.';
+      }
+    };
+    window.resendLoginEmailVerify = async function () {
+      const email = document.getElementById('login-verify-email').value.trim();
+      const mode = (document.getElementById('login-verify-mode') && document.getElementById('login-verify-mode').value) || 'verify_email';
+      const msgEl = document.getElementById('login-verify-msg');
+      try {
+        const endpoint = mode === 'login_code' ? '/api/auth/request-login-code' : '/api/auth/resend-verification';
+        const payload = mode === 'login_code' ? { identifier: email } : { identifier: email, email };
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        msgEl.style.display = 'block';
+        msgEl.style.color = res.ok ? '#0a6847' : '#c62828';
+        msgEl.textContent = data.message || data.error || (res.ok ? 'Sent.' : 'Could not resend code.');
+      } catch (_) {
+        msgEl.style.display = 'block';
+        msgEl.style.color = '#c62828';
+        msgEl.textContent = 'Connection error resending code.';
+      }
+    };
+    window.openLoginVerifyModal = function (email, meta) {
+      const mode = (meta && meta.mode) || 'verify_email';
+      document.getElementById('login-verify-email').value = email || '';
+      const modeEl = document.getElementById('login-verify-mode');
+      if (modeEl) modeEl.value = mode;
+      const titleEl = document.getElementById('login-verify-title');
+      if (titleEl) titleEl.textContent = mode === 'login_code' ? 'Email Sign-In Code' : 'Verify email';
+      const descEl = document.getElementById('login-verify-desc');
+      if (descEl) {
+        descEl.textContent = (meta && meta.message)
+          ? meta.message
+          : (mode === 'login_code'
+            ? 'Enter the 6-digit Sign-In Code sent from Rownaa Official Email.'
+            : 'Enter the 6-digit code sent from Rownaa Official Email.');
+      }
+      document.getElementById('login-verify-code').value = '';
+      document.getElementById('login-verify-msg').style.display = 'none';
+      document.getElementById('login-verify-modal').style.display = 'flex';
+    };
+    window.submitLoginEmailVerify = async function () {
+      const email = document.getElementById('login-verify-email').value.trim();
+      const mode = (document.getElementById('login-verify-mode') && document.getElementById('login-verify-mode').value) || 'verify_email';
+      const code = document.getElementById('login-verify-code').value.trim();
+      const msgEl = document.getElementById('login-verify-msg');
+      if (!/^\d{6}$/.test(code)) {
+        msgEl.style.display = 'block';
+        msgEl.style.color = '#c62828';
+        msgEl.textContent = 'Enter the exact 6-digit verification code.';
+        return;
+      }
+      try {
+        const endpoint = mode === 'login_code' ? '/api/auth/verify-login-code' : '/api/auth/verify-email';
+        const payload = mode === 'login_code' ? { identifier: email, code } : { identifier: email, email, code };
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
           routeAfterLogin(data);
         } else {
-          if (data.code === 'EMAIL_NOT_VERIFIED' && data.email) {
-            openLoginVerifyModal(data.email);
+          msgEl.style.display = 'block';
+          msgEl.style.color = '#c62828';
+          msgEl.textContent = data.error || 'Invalid code.';
+        }
+      } catch (_) {
+        msgEl.style.display = 'block';
+        msgEl.style.color = '#c62828';
+        msgEl.textContent = 'Connection error verifying code.';
+      }
+    };
+    let loginProvidersCache = null;
+    function resolveLoginGoogleRole() {
+      const up = new URLSearchParams(window.location.search);
+      const qRole = (up.get('role') || '').toLowerCase();
+      if (qRole === 'owner' || qRole === 'driver' || qRole === 'customer') return qRole;
+      const red = (up.get('redirect') || '').toLowerCase();
+      if (red.includes('owner') || red.includes('driver-panel')) return 'owner';
+      if (red.includes('driver-register')) return 'driver';
+      return 'customer';
+    }
+
+    window.startLoginGoogle = function () {
+      if (!loginProvidersCache || !loginProvidersCache.googleEnabled) {
+        showLoginPageError('Google Sign-In is not configured yet. Admin must set GOOGLE_CLIENT_ID in server .env.');
+        return;
+      }
+      if (loginProvidersCache.googleOAuthCodeEnabled) {
+        const red = new URLSearchParams(window.location.search).get('redirect') || '';
+        const role = resolveLoginGoogleRole();
+        window.location.href = `/api/auth/google/start?role=${encodeURIComponent(role)}&source=login.html&redirect=${encodeURIComponent(red)}`;
+        return;
+      }
+      if (window.google?.accounts?.id) window.google.accounts.id.prompt();
+    };
+    document.addEventListener('DOMContentLoaded', async () => {
+      const oauthErr = new URLSearchParams(window.location.search).get('oauthError');
+      if (oauthErr) showLoginPageError(oauthErr);
+      if (window.location.protocol === 'file:') return;
+      try {
+        const res = await fetch('/api/auth/providers');
+        if (!res.ok) return;
+        loginProvidersCache = await res.json();
+        const wrap = document.getElementById('login-google-wrap');
+        const fb = document.getElementById('btn-login-google-fallback');
+        if (loginProvidersCache.googleEnabled && loginProvidersCache.googleClientId) {
+          if (wrap) wrap.style.display = 'block';
+          if (loginProvidersCache.googleOAuthCodeEnabled) {
+            if (fb) fb.style.display = 'flex';
           } else {
-            alert(data.error || 'Login failed');
+            const s = document.createElement('script');
+            s.src = 'https://accounts.google.com/gsi/client';
+            s.async = true;
+            s.onload = () => {
+              if (window.google?.accounts?.id) {
+                window.google.accounts.id.initialize({
+                  client_id: loginProvidersCache.googleClientId,
+                  callback: async (resp) => {
+                    try {
+                      const r = await fetch('/api/auth/google', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ credential: resp.credential, role: resolveLoginGoogleRole() }) });
+                      const d = await r.json().catch(() => ({}));
+                      if (r.ok && d.success) {
+                        routeAfterLogin(d);
+                      } else {
+                        showLoginPageError(d.error || 'Google login failed.');
+                      }
+                    } catch (_) {
+                      showLoginPageError('Connection error during Google login.');
+                    }
+                  }
+                });
+                window.google.accounts.id.renderButton(document.getElementById('login-gsi-btn'), { theme: 'outline', size: 'large', width: 320 });
+                if (fb) fb.style.display = 'none';
+              }
+            };
+            document.head.appendChild(s);
           }
+        } else if (wrap) {
+          wrap.style.display = 'none';
+        }
+      } catch (_) { }
+    });
+
+    document.getElementById('login-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (window.RownaaBmwSound) window.RownaaBmwSound.unlock();
+      const errEl = document.getElementById('login-oauth-error');
+      if (errEl) errEl.style.display = 'none';
+      const username = this.querySelector('input[type="text"]').value.trim();
+      const password = this.querySelector('input[type="password"]').value;
+      const submitBtn = this.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Signing in...';
+      }
+
+      if (window.location.protocol === 'file:') {
+        let role = 'customer';
+        let name = 'Tanvir Ahmed';
+        if (username.toLowerCase().includes('admin')) {
+          role = 'admin';
+          name = 'System Administrator';
+        } else if (username.toLowerCase().includes('owner') || username.toLowerCase().includes('fleet')) {
+          role = 'owner';
+          name = 'Apex Fleet Logistics';
+        } else if (username.toLowerCase().includes('driver') || username.toLowerCase().includes('chauffeur')) {
+          role = 'driver';
+          name = 'Kamal Hossain';
+        }
+        const demoUser = { id: role + '-001', name, username: username || (role + '@rownaa.com'), role };
+        try {
+          localStorage.setItem('rownaa_user', JSON.stringify(demoUser));
+          localStorage.setItem('rownaa_active_user', role);
+        } catch (err) { }
+        if (window.switchUserSession) window.switchUserSession(role, false);
+        setTimeout(() => {
+          if (role === 'admin') window.location.href = 'admin-panel.html';
+          else if (role === 'owner' || role === 'driver') window.location.href = 'owner-panel.html';
+          else window.location.href = 'customer-panel.html';
+        }, 300);
+        return;
+      }
+
+      fetch('/api/login', {
+        credentials: 'include',
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success || data.token) {
+            routeAfterLogin(data);
+          } else {
+            if (data.code === 'LOGIN_CODE_REQUIRED' && data.email) {
+              openLoginVerifyModal(data.email, { mode: 'login_code', message: data.error });
+            } else if (data.code === 'EMAIL_NOT_VERIFIED' && data.email) {
+              openLoginVerifyModal(data.email, { mode: 'verify_email' });
+            } else {
+              showLoginPageError(data.error || 'Login failed. Please verify your credentials.');
+            }
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerText = 'Log in';
+            }
+          }
+        })
+        .catch(err => {
+          console.error('Sign in network error:', err);
+          showLoginPageError('Unable to connect to server. Please try again.');
           if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.innerText = 'Log in';
           }
-        }
-      })
-      .catch(err => {
-        console.error('Sign in network error:', err);
-        alert('Unable to connect to server. Please try again.');
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.innerText = 'Log in';
-        }
-      });
-  });
-</script>
-<script src="js/app.js"></script>
-<div id="login-fp-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.65);align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#fff;color:#111315;border-radius:12px;max-width:390px;width:100%;padding:22px;position:relative;">
-    <button type="button" onclick="closeLoginFpModal()" style="position:absolute;top:10px;right:12px;border:none;background:none;font-size:1.3rem;cursor:pointer;">&times;</button>
-    <h3 style="margin:0 0 8px;">Reset password</h3>
-    <div id="login-fp-msg" style="display:none;font-size:0.82rem;margin-bottom:10px;"></div>
-    <div id="login-fp-step1">
-      <input type="text" id="login-fp-ident" placeholder="Registered email or username" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:10px;" />
-      <button type="button" onclick="sendLoginFpOtp()" class="af-submit" style="width:100%;">Send 6-digit code</button>
-    </div>
-    <div id="login-fp-step2" style="display:none;">
-      <input type="text" id="login-fp-code" maxlength="6" placeholder="6-digit code from email" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:8px;" />
-      <input type="password" id="login-fp-pass" minlength="6" placeholder="New password (min 6 chars)" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:8px;" />
-      <input type="password" id="login-fp-pass-confirm" minlength="6" placeholder="Confirm new password" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:10px;" />
-      <button type="button" onclick="submitLoginFpReset()" class="af-submit" style="width:100%;">Confirm new password</button>
+        });
+    });
+  </script>
+  <script src="js/app.js"></script>
+  <div id="login-fp-modal"
+    style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.65);align-items:center;justify-content:center;padding:16px;">
+    <div
+      style="background:#fff;color:#111315;border-radius:12px;max-width:390px;width:100%;padding:22px;position:relative;">
+      <button type="button" onclick="closeLoginFpModal()"
+        style="position:absolute;top:10px;right:12px;border:none;background:none;font-size:1.3rem;cursor:pointer;">&times;</button>
+      <h3 style="margin:0 0 8px;">Reset password</h3>
+      <div id="login-fp-msg" style="display:none;font-size:0.82rem;margin-bottom:10px;"></div>
+      <div id="login-fp-step1">
+        <input type="text" id="login-fp-ident" placeholder="Registered email or username"
+          style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:10px;" />
+        <button type="button" onclick="sendLoginFpOtp()" class="af-submit" style="width:100%;">Send 6-digit
+          code</button>
+      </div>
+      <div id="login-fp-step2" style="display:none;">
+        <input type="text" id="login-fp-code" maxlength="6" placeholder="6-digit code from email"
+          style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:8px;" />
+        <input type="password" id="login-fp-pass" minlength="6" placeholder="New password (min 6 chars)"
+          style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:8px;" />
+        <input type="password" id="login-fp-pass-confirm" minlength="6" placeholder="Confirm new password"
+          style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:10px;" />
+        <button type="button" onclick="submitLoginFpReset()" class="af-submit" style="width:100%;">Confirm new
+          password</button>
+      </div>
     </div>
   </div>
-</div>
-<div id="login-verify-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.65);align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#fff;color:#111315;border-radius:12px;max-width:380px;width:100%;padding:22px;position:relative;">
-    <button type="button" onclick="document.getElementById('login-verify-modal').style.display='none'" style="position:absolute;top:10px;right:12px;border:none;background:none;font-size:1.3rem;cursor:pointer;">&times;</button>
-    <h3 style="margin:0 0 8px;">Verify email</h3>
-    <p style="font-size:0.82rem;color:#4a4f56;margin:0 0 10px;">Enter the 6-digit code sent from Rownaa Official Email.</p>
-    <input type="hidden" id="login-verify-email" value="" />
-    <div id="login-verify-msg" style="display:none;color:#c62828;font-size:0.82rem;margin-bottom:8px;"></div>
-    <input type="text" id="login-verify-code" maxlength="6" placeholder="6-digit code" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:10px;" />
-    <button type="button" onclick="submitLoginEmailVerify()" class="af-submit" style="width:100%;margin-bottom:8px;">Verify &amp; Log in</button>
-    <button type="button" onclick="resendLoginEmailVerify()" style="background:none;border:none;color:#0a6847;font-size:0.82rem;cursor:pointer;text-decoration:underline;">Resend code</button>
+  <div id="login-verify-modal"
+    style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.65);align-items:center;justify-content:center;padding:16px;">
+    <div
+      style="background:#fff;color:#111315;border-radius:12px;max-width:380px;width:100%;padding:22px;position:relative;">
+      <button type="button" onclick="document.getElementById('login-verify-modal').style.display='none'"
+        style="position:absolute;top:10px;right:12px;border:none;background:none;font-size:1.3rem;cursor:pointer;">&times;</button>
+      <h3 id="login-verify-title" style="margin:0 0 8px;">Verify email</h3>
+      <p id="login-verify-desc" style="font-size:0.82rem;color:#4a4f56;margin:0 0 10px;">Enter the 6-digit code sent
+        from Rownaa Official Email.</p>
+      <input type="hidden" id="login-verify-email" value="" />
+      <input type="hidden" id="login-verify-mode" value="verify_email" />
+      <div id="login-verify-msg" style="display:none;color:#c62828;font-size:0.82rem;margin-bottom:8px;"></div>
+      <input type="text" id="login-verify-code" maxlength="6" placeholder="6-digit code"
+        style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:10px;" />
+      <button type="button" onclick="submitLoginEmailVerify()" class="af-submit"
+        style="width:100%;margin-bottom:8px;">Verify &amp; Log in</button>
+      <button type="button" onclick="resendLoginEmailVerify()"
+        style="background:none;border:none;color:#0a6847;font-size:0.82rem;cursor:pointer;text-decoration:underline;">Resend
+        code</button>
+    </div>
   </div>
-</div>
 </body>
+
 </html>

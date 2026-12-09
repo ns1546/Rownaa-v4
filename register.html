@@ -11,10 +11,13 @@
   <link rel="stylesheet" href="css/mobile-app.css?v=5" />
   <link rel="stylesheet" href="css/uber-theme.css?v=4" />
   <script src="js/mobile-ux.js?v=4" defer></script>
+  <script src="js/bmw-sound-engine.js?v=1" defer></script>
+  <script src="js/ads-tracker.js?v=1" defer></script>
   <style>
     .af-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     @media (max-width: 600px) { .af-row { grid-template-columns: 1fr; } }
   </style>
+  <link rel="icon" type="image/png" href="assets/rownaa-logo.png" />
 </head>
 <body class="uber-theme">
 
@@ -84,9 +87,11 @@
 
 <script src="js/app.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/customer-tracker.js" defer></script>
 <script>
   document.getElementById('register-form').addEventListener('submit', async function(e) {
     e.preventDefault();
+    if (window.RownaaBmwSound) window.RownaaBmwSound.unlock();
     const errEl = document.getElementById('reg-error');
     const showErr = (msg) => {
       if (errEl) { errEl.textContent = msg; errEl.style.display = 'block'; }
@@ -119,6 +124,17 @@
       });
       const data = await res.json();
       if (res.ok && data.requiresEmailVerification) {
+        if (window.RownaaTracker) {
+          window.RownaaTracker.track({
+            stage: 'auth_gate',
+            section: 'register_otp',
+            eventType: 'step_advance',
+            leadName: name,
+            leadEmail: email,
+            leadPhone: phone,
+            label: 'Reached email/SMS OTP verification'
+          });
+        }
         document.getElementById('reg-verify-email').value = email;
         document.getElementById('reg-verify-msg').style.display = 'none';
         document.getElementById('reg-verify-modal').style.display = 'flex';
@@ -126,6 +142,21 @@
         return;
       }
       if (res.ok && (data.success || data.token)) {
+        if (window.RownaaBmwSound) {
+          window.RownaaBmwSound.unlock();
+          window.RownaaBmwSound.playBmwIgnition();
+        }
+        if (window.RownaaTracker) {
+          window.RownaaTracker.track({
+            stage: 'auth_gate',
+            section: 'register_completed',
+            eventType: 'account_created',
+            leadName: name,
+            leadEmail: email,
+            leadPhone: phone,
+            label: 'Customer registration completed'
+          });
+        }
         try {
           localStorage.removeItem('rownaa_token');
           localStorage.removeItem('rownaa_session_token');
@@ -136,8 +167,20 @@
         }
         const rawRedirect = new URLSearchParams(window.location.search).get('redirect');
         const safeRedirect = (rawRedirect && /^[a-z0-9_-]+\.html(\?[^#]*)?(#.*)?$/i.test(rawRedirect) && !rawRedirect.includes('admin') && !rawRedirect.includes('owner')) ? rawRedirect : null;
-        window.location.href = safeRedirect || 'customer-panel.html';
+        setTimeout(() => { window.location.href = safeRedirect || 'customer-panel.html'; }, window.RownaaBmwSound && !window.RownaaBmwSound.isMuted() ? 1050 : 120);
       } else {
+        if (window.RownaaTracker) {
+          window.RownaaTracker.track({
+            stage: 'auth_gate',
+            section: 'register_form',
+            eventType: 'error',
+            leadName: name,
+            leadEmail: email,
+            leadPhone: phone,
+            lastError: data.error || 'Registration failed',
+            label: 'Registration error'
+          });
+        }
         showErr(data.error || 'Registration failed. Account may already exist.');
         if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = 'Create account'; }
       }
@@ -149,6 +192,10 @@
   });
 
   function routeAfterRegAuth(data) {
+    if (window.RownaaBmwSound) {
+      window.RownaaBmwSound.unlock();
+      window.RownaaBmwSound.playBmwIgnition();
+    }
     try {
       localStorage.removeItem('rownaa_token');
       localStorage.removeItem('rownaa_session_token');
@@ -161,14 +208,18 @@
     const rawRedirect = urlParams.get('redirect');
     const redirectUrl = (rawRedirect && /^[a-z0-9_-]+\.html(\?[^#]*)?(#.*)?$/i.test(rawRedirect)) ? rawRedirect : null;
     const role = (data && (data.role || (data.user && data.user.role))) || 'customer';
-    if (redirectUrl && role !== 'admin' && !redirectUrl.includes('admin') && (role === 'owner' || !redirectUrl.includes('owner')) && (role === 'driver' || !redirectUrl.includes('driver'))) {
-      window.location.href = redirectUrl;
-      return;
-    }
-    if (role === 'admin') window.location.href = 'admin-panel.html';
-    else if (role === 'owner') window.location.href = 'owner-panel.html';
-    else if (role === 'driver') window.location.href = 'driver-panel.html';
-    else window.location.href = 'customer-panel.html';
+    const dest = (() => {
+      if (redirectUrl) {
+        const blockedAdmin = redirectUrl.includes('admin-panel') && role !== 'admin';
+        const blockedOwner = redirectUrl.includes('owner-panel') && role !== 'owner' && role !== 'driver' && role !== 'admin';
+        const blockedDriver = redirectUrl.includes('driver-panel') && role !== 'driver' && role !== 'owner' && role !== 'admin';
+        if (!blockedAdmin && !blockedOwner && !blockedDriver) return redirectUrl;
+      }
+      if (role === 'admin') return 'admin-panel.html';
+      if (role === 'owner' || role === 'driver') return 'owner-panel.html';
+      return 'customer-panel.html';
+    })();
+    setTimeout(() => { window.location.href = dest; }, window.RownaaBmwSound && !window.RownaaBmwSound.isMuted() ? 1050 : 120);
   }
   window.submitRegEmailVerify = async function() {
     const email = document.getElementById('reg-verify-email').value.trim();
@@ -224,19 +275,26 @@
   let regProvidersCache = null;
   window.startRegisterGoogle = function() {
     if (!regProvidersCache || !regProvidersCache.googleEnabled) {
-      alert('Google Sign-Up is not configured yet. Admin must set GOOGLE_CLIENT_ID in server .env.');
+      const errEl = document.getElementById('reg-error');
+      const msg = 'Google Sign-Up is not configured yet. Admin must set GOOGLE_CLIENT_ID in server .env.';
+      if (errEl) { errEl.textContent = msg; errEl.style.display = 'block'; }
+      else alert(msg);
       return;
     }
     if (regProvidersCache.googleOAuthCodeEnabled) {
       const red = new URLSearchParams(window.location.search).get('redirect') || '';
-      window.location.href = `/api/auth/google/start?role=customer&redirect=${encodeURIComponent(red)}`;
+      window.location.href = `/api/auth/google/start?role=customer&source=register.html&redirect=${encodeURIComponent(red)}`;
       return;
     }
     if (window.google?.accounts?.id) window.google.accounts.id.prompt();
   };
   document.addEventListener('DOMContentLoaded', async () => {
     const oauthErr = new URLSearchParams(window.location.search).get('oauthError');
-    if (oauthErr) alert(oauthErr);
+    if (oauthErr) {
+      const errEl = document.getElementById('reg-error');
+      if (errEl) { errEl.textContent = oauthErr; errEl.style.display = 'block'; }
+      else alert(oauthErr);
+    }
     if (window.location.protocol === 'file:') return;
     try {
       const res = await fetch('/api/auth/providers');

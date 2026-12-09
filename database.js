@@ -38,6 +38,9 @@ db.serialize(() => {
     db.run(`ALTER TABLE users ADD COLUMN googleId TEXT`, () => {});
     db.run(`ALTER TABLE users ADD COLUMN tokenVersion INTEGER DEFAULT 1`, () => {});
     db.run(`ALTER TABLE users ADD COLUMN avatar TEXT`, () => {});
+    db.run(`ALTER TABLE users ADD COLUMN welcomeEmailSentAt TEXT`, () => {});
+    db.run(`ALTER TABLE users ADD COLUMN lastMarketingEmailAt TEXT`, () => {});
+    db.run(`ALTER TABLE users ADD COLUMN emailMarketingOptOut INTEGER DEFAULT 0`, () => {});
 
     // 1b. Organizations Table (Case 3: Organization / Rental Company)
     db.run(`CREATE TABLE IF NOT EXISTS organizations (
@@ -418,7 +421,35 @@ db.serialize(() => {
         purpose TEXT NOT NULL,
         status TEXT NOT NULL,
         errorMessage TEXT,
+        templateId TEXT,
+        userId TEXT,
+        htmlPreview TEXT,
         createdAt TEXT NOT NULL
+    )`);
+    db.run(`ALTER TABLE email_logs ADD COLUMN templateId TEXT`, () => {});
+    db.run(`ALTER TABLE email_logs ADD COLUMN userId TEXT`, () => {});
+    db.run(`ALTER TABLE email_logs ADD COLUMN htmlPreview TEXT`, () => {});
+
+    // 16b. Editable Email Engine Templates (Admin Studio & Automation)
+    db.run(`CREATE TABLE IF NOT EXISTS email_templates (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        category TEXT NOT NULL DEFAULT 'marketing',
+        designStyle TEXT NOT NULL DEFAULT 'editorial_pastel',
+        subject TEXT NOT NULL,
+        preheader TEXT,
+        badgeText TEXT,
+        headline TEXT NOT NULL,
+        subheadline TEXT,
+        bodyText TEXT,
+        promoCode TEXT,
+        ctaText TEXT,
+        ctaUrl TEXT,
+        heroImageUrl TEXT,
+        accentColor TEXT,
+        isEnabled INTEGER DEFAULT 1,
+        customBlocksJson TEXT,
+        updatedAt TEXT NOT NULL
     )`);
 
     // 17. Immutable Administrative & Security Audit Trail
@@ -551,6 +582,59 @@ db.serialize(() => {
     )`);
     db.run(`CREATE INDEX IF NOT EXISTS idx_voucher_redemptions_vid ON voucher_redemptions(voucherId)`);
     db.run(`CREATE INDEX IF NOT EXISTS idx_voucher_redemptions_user ON voucher_redemptions(userId)`);
+
+    // 20. Customer Journey, Funnel & Drop-Off Analytics Tables
+    db.run(`CREATE TABLE IF NOT EXISTS customer_journey_sessions (
+        session_id TEXT PRIMARY KEY,
+        customer_id TEXT,
+        lead_name TEXT,
+        lead_phone TEXT,
+        lead_email TEXT,
+        entry_page TEXT,
+        current_page TEXT,
+        last_section TEXT,
+        furthest_stage TEXT DEFAULT 'visit',
+        furthest_stage_rank INTEGER DEFAULT 1,
+        service_interest TEXT,
+        vehicle_interest TEXT,
+        pickup_interest TEXT,
+        dropoff_interest TEXT,
+        estimated_fare TEXT,
+        last_error TEXT,
+        outcome TEXT DEFAULT 'active',
+        outreach_status TEXT DEFAULT 'uncontacted',
+        drop_reason TEXT,
+        admin_note TEXT,
+        contacted_by TEXT,
+        contacted_at TEXT,
+        device_type TEXT DEFAULT 'desktop',
+        referrer TEXT,
+        page_views INTEGER DEFAULT 1,
+        events_count INTEGER DEFAULT 1,
+        duration_seconds INTEGER DEFAULT 0,
+        booking_id TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_cjs_customer ON customer_journey_sessions(customer_id)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_cjs_outcome ON customer_journey_sessions(outcome, updated_at DESC)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_cjs_section ON customer_journey_sessions(last_section)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_cjs_stage_rank ON customer_journey_sessions(furthest_stage_rank)`);
+
+    db.run(`CREATE TABLE IF NOT EXISTS customer_journey_events (
+        id TEXT PRIMARY KEY,
+        session_id TEXT NOT NULL,
+        customer_id TEXT,
+        page TEXT NOT NULL,
+        section TEXT NOT NULL,
+        stage TEXT NOT NULL,
+        event_type TEXT NOT NULL,
+        label TEXT,
+        metadata_json TEXT,
+        created_at TEXT NOT NULL
+    )`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_cje_session ON customer_journey_events(session_id, created_at ASC)`);
+    db.run(`CREATE INDEX IF NOT EXISTS idx_cje_customer ON customer_journey_events(customer_id, created_at DESC)`);
 
     // Seed initial active drivers ONLY outside production so live fleet stays authentic
     if (process.env.NODE_ENV !== 'production') {

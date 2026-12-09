@@ -20,6 +20,9 @@ CREATE TABLE IF NOT EXISTS users (
     "googleId" TEXT,
     "tokenVersion" INTEGER DEFAULT 1,
     avatar TEXT,
+    "welcomeEmailSentAt" TEXT,
+    "lastMarketingEmailAt" TEXT,
+    "emailMarketingOptOut" INTEGER DEFAULT 0,
     "createdAt" TEXT
 );
 
@@ -363,7 +366,31 @@ CREATE TABLE IF NOT EXISTS email_logs (
     purpose TEXT NOT NULL,
     status TEXT NOT NULL,
     "errorMessage" TEXT,
+    "templateId" TEXT,
+    "userId" TEXT,
+    "htmlPreview" TEXT,
     "createdAt" TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS email_templates (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT 'marketing',
+    "designStyle" TEXT NOT NULL DEFAULT 'editorial_pastel',
+    subject TEXT NOT NULL,
+    preheader TEXT,
+    "badgeText" TEXT,
+    headline TEXT NOT NULL,
+    subheadline TEXT,
+    "bodyText" TEXT,
+    "promoCode" TEXT,
+    "ctaText" TEXT,
+    "ctaUrl" TEXT,
+    "heroImageUrl" TEXT,
+    "accentColor" TEXT,
+    "isEnabled" INTEGER DEFAULT 1,
+    "customBlocksJson" TEXT,
+    "updatedAt" TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS audit_logs (
@@ -430,6 +457,52 @@ CREATE TABLE IF NOT EXISTS voucher_redemptions (
     "bookingId" TEXT,
     "discountAmount" DOUBLE PRECISION DEFAULT 0,
     "createdAt" TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS customer_journey_sessions (
+    session_id TEXT PRIMARY KEY,
+    customer_id TEXT,
+    lead_name TEXT,
+    lead_phone TEXT,
+    lead_email TEXT,
+    entry_page TEXT,
+    current_page TEXT,
+    last_section TEXT,
+    furthest_stage TEXT DEFAULT 'visit',
+    furthest_stage_rank INTEGER DEFAULT 1,
+    service_interest TEXT,
+    vehicle_interest TEXT,
+    pickup_interest TEXT,
+    dropoff_interest TEXT,
+    estimated_fare TEXT,
+    last_error TEXT,
+    outcome TEXT DEFAULT 'active',
+    outreach_status TEXT DEFAULT 'uncontacted',
+    drop_reason TEXT,
+    admin_note TEXT,
+    contacted_by TEXT,
+    contacted_at TEXT,
+    device_type TEXT DEFAULT 'desktop',
+    referrer TEXT,
+    page_views INTEGER DEFAULT 1,
+    events_count INTEGER DEFAULT 1,
+    duration_seconds INTEGER DEFAULT 0,
+    booking_id TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS customer_journey_events (
+    id TEXT PRIMARY KEY,
+    session_id TEXT NOT NULL,
+    customer_id TEXT,
+    page TEXT NOT NULL,
+    section TEXT NOT NULL,
+    stage TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    label TEXT,
+    metadata_json TEXT,
+    created_at TEXT NOT NULL
 );
 `;
 

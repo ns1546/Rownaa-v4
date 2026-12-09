@@ -250,8 +250,7 @@
         ? window.resolveNotificationTarget(n)
         : { tab: 'notif' };
       const role = currentUser?.role || 'admin';
-      if (role === 'owner') return `/owner-panel.html?tab=${encodeURIComponent(target.tab)}`;
-      if (role === 'driver') return '/driver-panel.html';
+      if (role === 'owner' || role === 'driver') return `/owner-panel.html?tab=${encodeURIComponent(target.tab)}`;
       if (role === 'customer') return '/customer-panel.html';
       return `/admin-panel.html?tab=${encodeURIComponent(target.tab)}`;
     }
@@ -267,8 +266,7 @@
         currentUser = data.user;
         const back = document.getElementById('ntf-back-link');
         if (back) {
-          if (currentUser.role === 'owner') back.href = '/owner-panel.html';
-          else if (currentUser.role === 'driver') back.href = '/driver-panel.html';
+          if (currentUser.role === 'owner' || currentUser.role === 'driver') back.href = '/owner-panel.html';
           else if (currentUser.role === 'customer') back.href = '/customer-panel.html';
           else back.href = '/admin-panel.html';
         }

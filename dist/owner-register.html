@@ -13,24 +13,29 @@
   <script type="module" src="https://unpkg.com/@phosphor-icons/web"></script>
   <script src="js/mobile-ux.js?v=2" defer></script>
 
-  <style>:root{--bg-base:#060606;--bg-surface:#111114;--bg-card:#16161a;--bg-elevated:#1c1c22;--bg-input:#0a0a0d;--border-color:#ffffff1f;--border-focus:#d4ff00;--text-white:#fff;--text-muted:#a1a1aa;--text-dim:#71717a;--accent:#d4ff00;--accent-glow:#d4ff0040;--danger:#ef4444;--success:#10b981;--warning:#f59e0b}*{box-sizing:border-box;margin:0;padding:0}body{flex-direction:column;min-height:100vh;font-family:Inter,sans-serif;display:flex;overflow-x:hidden;background-color:var(--bg-base)!important;color:var(--text-white)!important}.site-nav{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--border-color);z-index:1000;background:#060606eb;height:80px;position:fixed;top:0;left:0;right:0}.nav-wrap{justify-content:space-between;align-items:center;max-width:1200px;height:100%;margin:0 auto;padding:0 24px;display:flex}.wordmark{color:#fff;letter-spacing:-.03em;font-family:Plus Jakarta Sans,sans-serif;font-size:1.4rem;font-weight:800;text-decoration:none}.wordmark sup{color:var(--accent);margin-left:2px;font-size:.75rem}.nav-right{align-items:center;gap:20px;display:flex}.nav-text-link{color:var(--text-muted);align-items:center;gap:6px;font-size:.9rem;font-weight:600;text-decoration:none;transition:color .2s;display:flex}.nav-text-link:hover{color:var(--accent)}.wizard-page{background:radial-gradient(circle at 50% 8%, #d4ff000f 0%, transparent 55%), var(--bg-base);flex:1;justify-content:center;padding:124px 24px 64px;display:flex}.wizard-inner{width:100%;max-width:900px;opacity:1!important;transform:none!important}.wizard-header{text-align:center;margin-bottom:2.5rem}.wizard-badge{color:var(--accent);text-transform:uppercase;letter-spacing:.06em;background:#d4ff001a;border:1px solid #d4ff004d;border-radius:999px;align-items:center;gap:8px;margin-bottom:14px;padding:6px 14px;font-size:.8rem;font-weight:700;display:inline-flex}.wizard-header h1{text-transform:uppercase;letter-spacing:-.02em;margin-bottom:10px;font-family:Plus Jakarta Sans,sans-serif;font-size:clamp(1.9rem,4vw,2.7rem);font-weight:800;line-height:1.15;color:#fff!important}.wizard-header p{max-width:620px;margin:0 auto;font-size:1rem;line-height:1.6;color:var(--text-muted)!important}.w-progress{justify-content:space-between;align-items:center;max-width:560px;margin-bottom:2.5rem;margin-left:auto;margin-right:auto;display:flex;position:relative}.w-line{z-index:1;background:#ffffff1a;height:2px;position:absolute;top:22px;left:24px;right:24px}.w-line-progress{background:var(--accent);z-index:1;width:0%;height:2px;transition:width .35s;position:absolute;top:22px;left:24px}.w-step-wrap{z-index:2;cursor:pointer;color:inherit;background:0 0;border:none;flex-direction:column;align-items:center;gap:6px;display:flex;position:relative}.w-step{background:var(--bg-surface);width:44px;height:44px;color:var(--text-dim);border:2px solid #ffffff26;border-radius:50%;justify-content:center;align-items:center;font-family:Plus Jakarta Sans,sans-serif;font-size:.95rem;font-weight:700;transition:all .3s;display:flex}.w-step.active{color:var(--accent);border-color:var(--accent);box-shadow:0 0 20px var(--accent-glow);background:#000;transform:scale(1.08)}.w-step.done{background:var(--accent);color:#000;border-color:var(--accent)}.w-step-label{text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);font-size:.72rem;font-weight:700}.w-card{border-radius:1.25rem;padding:2.5rem;box-shadow:0 24px 50px #0009;background:var(--bg-card)!important;border:1px solid var(--border-color)!important}.w-card h2{text-transform:uppercase;letter-spacing:-.02em;margin-bottom:6px;font-family:Plus Jakarta Sans,sans-serif;font-size:1.55rem;font-weight:700;color:#fff!important}.w-card p.w-hint{margin-bottom:1.75rem;font-size:.92rem;color:var(--text-muted)!important}.selector-grid-2{grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:1.75rem;display:grid}.selector-grid-3{grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:2rem;display:grid}.tile-btn{text-align:left;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;color:var(--text-white);border-radius:.85rem;flex-direction:column;gap:4px;padding:1rem 1.15rem;transition:all .2s;display:flex}.tile-btn:hover{background:#ffffff08;border-color:#d4ff0073}.tile-btn.active{border-color:var(--accent);background:#d4ff0017;box-shadow:0 0 0 1px #d4ff0059}.tile-title{color:#fff;align-items:center;gap:8px;font-family:Plus Jakarta Sans,sans-serif;font-size:.96rem;font-weight:700;display:flex}.tile-btn.active .tile-title i{color:var(--accent)}.tile-sub{color:var(--text-muted);font-size:.78rem;line-height:1.4}.w-form{flex-direction:column;gap:1.25rem;display:flex}.sec-divider{text-transform:uppercase;letter-spacing:.06em;color:var(--accent);border-bottom:1px solid var(--border-color);justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding-bottom:8px;font-family:Plus Jakarta Sans,sans-serif;font-size:.88rem;font-weight:800;display:flex}.wf-grid{grid-template-columns:repeat(2,1fr);gap:1rem 1.15rem;display:grid}.wf-span-2{grid-column:1/-1}.wf-field{flex-direction:column;gap:.4rem;display:flex}.wf-field label{text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);font-size:.74rem;font-weight:700}.wf-field input[type=text],.wf-field input[type=tel],.wf-field input[type=number],.wf-field input[type=password],.wf-field input[type=date],.wf-field select{border-radius:.55rem;outline:none;width:100%;padding:.85rem 1rem;font-family:Inter,sans-serif;font-size:.9rem;transition:all .2s;background:var(--bg-input)!important;border:1px solid var(--border-color)!important;color:#fff!important}.wf-field input:focus,.wf-field select:focus{box-shadow:0 0 12px #d4ff002e;border-color:var(--border-focus)!important}.wf-field input::placeholder{color:var(--text-dim)}.upload-pair{align-items:center;gap:8px;display:flex}.upload-pair input[type=text]{flex:1;min-width:0}.upload-file-btn{color:var(--accent);cursor:pointer;white-space:nowrap;background:#d4ff001a;border:1px solid #d4ff0059;border-radius:.55rem;flex-shrink:0;align-items:center;gap:5px;padding:.82rem .85rem;font-size:.78rem;font-weight:700;display:inline-flex;position:relative;overflow:hidden}.upload-file-btn input[type=file]{opacity:0;cursor:pointer;position:absolute;inset:0}.builder-card{background:var(--bg-elevated);border:1px solid var(--border-color);border-radius:.85rem;flex-direction:column;gap:1rem;padding:1.25rem;display:flex}.builder-card-head{border-bottom:1px solid var(--border-color);justify-content:space-between;align-items:center;padding-bottom:8px;display:flex}.btn-sm-outline{border:1px solid var(--border-color);color:#fff;cursor:pointer;background:0 0;border-radius:6px;align-items:center;gap:5px;padding:6px 12px;font-size:.78rem;font-weight:700;display:inline-flex}.btn-sm-outline:hover{border-color:var(--accent);color:var(--accent)}.btn-sm-danger{color:#fca5a5;cursor:pointer;background:#ef44441f;border:1px solid #ef444466;border-radius:6px;padding:5px 10px;font-size:.75rem;font-weight:700}.equip-box{background:#d4ff000d;border:1px solid #d4ff0040;border-radius:.65rem;padding:.9rem 1rem}.equip-list{flex-wrap:wrap;gap:12px;margin-top:8px;display:flex}.equip-chk{color:#fff;cursor:pointer;align-items:center;gap:6px;font-size:.84rem;display:inline-flex}.notice-pill{color:#bfdbfe;background:#3b82f61a;border:1px solid #3b82f659;border-radius:.65rem;align-items:center;gap:10px;padding:.85rem 1rem;font-size:.84rem;display:flex}.w-actions{gap:1rem;margin-top:1.5rem;display:flex}.btn-prev{border:1px solid var(--border-color);color:#fff;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;background:0 0;border-radius:.6rem;flex:1;padding:1rem;font-family:Plus Jakarta Sans,sans-serif;font-size:.9rem;font-weight:700;transition:all .2s}.btn-prev:hover{background:#ffffff0f;border-color:#ffffff4d}.btn-next{background:var(--accent);color:#000;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;box-shadow:0 4px 18px var(--accent-glow);border:none;border-radius:.6rem;flex:2;justify-content:center;align-items:center;gap:8px;padding:1rem;font-family:Plus Jakarta Sans,sans-serif;font-size:.92rem;font-weight:800;text-decoration:none;transition:all .2s;display:inline-flex}.btn-next:hover{background:#e1ff33;transform:translateY(-1px);box-shadow:0 8px 24px #d4ff0066}.btn-next:disabled{opacity:.65;cursor:not-allowed;transform:none}.sr-only-select{opacity:0;pointer-events:none;width:1px;height:1px;position:absolute}.site-footer{border-top:1px solid var(--border-color);background:#050507;padding:24px}.footer-wrap{max-width:1200px;color:var(--text-muted);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin:0 auto;font-size:.85rem;display:flex}.footer-links{flex-wrap:wrap;gap:18px;display:flex}.footer-links a{color:var(--text-muted);font-weight:500;text-decoration:none}.footer-links a:hover{color:var(--accent)}.owner-nav-toggle{border:1px solid var(--border-color);color:#fff;cursor:pointer;background:#ffffff0f;border-radius:10px;justify-content:center;align-items:center;min-width:44px;min-height:44px;font-size:1.25rem;display:none}@media (width<=1024px){.wizard-page{padding:108px 20px 56px}.selector-grid-3{grid-template-columns:repeat(2,1fr)}}@media (width<=768px){body{overflow-x:clip}.site-nav{height:60px}.nav-wrap{padding:0 14px}.w-card{border-radius:1rem;padding:1.35rem 1rem}.selector-grid-2,.selector-grid-3,.wf-grid{grid-template-columns:1fr}.wizard-page{padding:82px 12px calc(32px + env(safe-area-inset-bottom))}.nav-right{gap:12px}.nav-text-link{min-height:44px;font-size:.82rem}.wf-field input,.wf-field select,.wf-field textarea{min-height:46px;font-size:16px!important}.upload-file-btn,.btn-sm-outline,.btn-sm-danger,.btn-prev,.btn-next,.w-step-wrap,#step3-form-body button{min-height:44px!important}#sv-photo-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.w-actions{z-index:40;-webkit-backdrop-filter:blur(14px);padding:12px 0 calc(10px + env(safe-area-inset-bottom));background:#16161af5;border-top:1px solid #ffffff14;margin-top:1.25rem;position:sticky;bottom:0}.btn-prev,.btn-next{padding:.85rem .9rem;font-size:.82rem}}@media (width<=640px){.owner-nav-toggle{display:inline-flex}.nav-right{-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--border-color);z-index:999;background:#0a0a0efa;flex-direction:column;align-items:stretch;gap:8px;padding:12px 16px;display:none;position:fixed;top:60px;left:0;right:0}.nav-right.mobile-open{display:flex}.nav-right .nav-text-link{background:#ffffff0a;border:1px solid #ffffff14;border-radius:10px;padding:10px 14px}}@media (width<=480px){#reg-pricing-preview>div:nth-child(2){grid-template-columns:1fr!important}.upload-pair{flex-wrap:wrap}.upload-pair input[type=text]{flex:160px}.sec-divider{flex-wrap:wrap}.builder-card{padding:1rem .85rem}}</style>
+  <style>:root{--bg-base:#060606;--bg-surface:#111114;--bg-card:#16161a;--bg-elevated:#1c1c22;--bg-input:#0a0a0d;--border-color:#ffffff1f;--border-focus:#d4ff00;--text-white:#fff;--text-muted:#a1a1aa;--text-dim:#71717a;--accent:#d4ff00;--accent-glow:#d4ff0040;--danger:#ef4444;--success:#10b981;--warning:#f59e0b}*{box-sizing:border-box;margin:0;padding:0}body{flex-direction:column;min-height:100vh;font-family:Inter,sans-serif;display:flex;overflow-x:hidden;background-color:var(--bg-base)!important;color:var(--text-white)!important}.site-nav{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--border-color);z-index:1000;background:#060606eb;height:80px;position:fixed;top:0;left:0;right:0}.nav-wrap{justify-content:space-between;align-items:center;max-width:1200px;height:100%;margin:0 auto;padding:0 24px;display:flex}.wordmark{color:#fff;letter-spacing:-.03em;font-family:Plus Jakarta Sans,sans-serif;font-size:1.4rem;font-weight:800;text-decoration:none}.wordmark sup{color:var(--accent);margin-left:2px;font-size:.75rem}.nav-right{align-items:center;gap:20px;display:flex}.nav-text-link{color:var(--text-muted);align-items:center;gap:6px;font-size:.9rem;font-weight:600;text-decoration:none;transition:color .2s;display:flex}.nav-text-link:hover{color:var(--accent)}.wizard-page{background:radial-gradient(circle at 50% 8%, #d4ff000f 0%, transparent 55%), var(--bg-base);flex:1;justify-content:center;padding:124px 24px 64px;display:flex}.wizard-inner{width:100%;max-width:900px;opacity:1!important;transform:none!important}.wizard-header{text-align:center;margin-bottom:2.5rem}.wizard-badge{color:var(--accent);text-transform:uppercase;letter-spacing:.06em;background:#d4ff001a;border:1px solid #d4ff004d;border-radius:999px;align-items:center;gap:8px;margin-bottom:14px;padding:6px 14px;font-size:.8rem;font-weight:700;display:inline-flex}.wizard-header h1{text-transform:uppercase;letter-spacing:-.02em;margin-bottom:10px;font-family:Plus Jakarta Sans,sans-serif;font-size:clamp(1.9rem,4vw,2.7rem);font-weight:800;line-height:1.15;color:#fff!important}.wizard-header p{max-width:620px;margin:0 auto;font-size:1rem;line-height:1.6;color:var(--text-muted)!important}.w-progress{justify-content:space-between;align-items:center;max-width:560px;margin-bottom:2.5rem;margin-left:auto;margin-right:auto;display:flex;position:relative}.w-line{z-index:1;background:#ffffff1a;height:2px;position:absolute;top:22px;left:24px;right:24px}.w-line-progress{background:var(--accent);z-index:1;width:0%;height:2px;transition:width .35s;position:absolute;top:22px;left:24px}.w-step-wrap{z-index:2;cursor:pointer;color:inherit;background:0 0;border:none;flex-direction:column;align-items:center;gap:6px;display:flex;position:relative}.w-step{background:var(--bg-surface);width:44px;height:44px;color:var(--text-dim);border:2px solid #ffffff26;border-radius:50%;justify-content:center;align-items:center;font-family:Plus Jakarta Sans,sans-serif;font-size:.95rem;font-weight:700;transition:all .3s;display:flex}.w-step.active{color:var(--accent);border-color:var(--accent);box-shadow:0 0 20px var(--accent-glow);background:#000;transform:scale(1.08)}.w-step.done{background:var(--accent);color:#000;border-color:var(--accent)}.w-step-label{text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);font-size:.72rem;font-weight:700}.w-card{border-radius:1.25rem;padding:2.5rem;box-shadow:0 24px 50px #0009;background:var(--bg-card)!important;border:1px solid var(--border-color)!important}.w-card h2{text-transform:uppercase;letter-spacing:-.02em;margin-bottom:6px;font-family:Plus Jakarta Sans,sans-serif;font-size:1.55rem;font-weight:700;color:#fff!important}.w-card p.w-hint{margin-bottom:1.75rem;font-size:.92rem;color:var(--text-muted)!important}.selector-grid-2{grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:1.75rem;display:grid}.selector-grid-3{grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:2rem;display:grid}.tile-btn{text-align:left;background:var(--bg-input);border:1px solid var(--border-color);cursor:pointer;color:var(--text-white);border-radius:.85rem;flex-direction:column;gap:4px;padding:1rem 1.15rem;transition:all .2s;display:flex}.tile-btn:hover{background:#ffffff08;border-color:#d4ff0073}.tile-btn.active{border-color:var(--accent);background:#d4ff0017;box-shadow:0 0 0 1px #d4ff0059}.tile-title{color:#fff;align-items:center;gap:8px;font-family:Plus Jakarta Sans,sans-serif;font-size:.96rem;font-weight:700;display:flex}.tile-btn.active .tile-title i{color:var(--accent)}.tile-sub{color:var(--text-muted);font-size:.78rem;line-height:1.4}.w-form{flex-direction:column;gap:1.25rem;display:flex}.sec-divider{text-transform:uppercase;letter-spacing:.06em;color:var(--accent);border-bottom:1px solid var(--border-color);justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding-bottom:8px;font-family:Plus Jakarta Sans,sans-serif;font-size:.88rem;font-weight:800;display:flex}.wf-grid{grid-template-columns:repeat(2,1fr);gap:1rem 1.15rem;display:grid}.wf-span-2{grid-column:1/-1}.wf-field{flex-direction:column;gap:.4rem;display:flex}.wf-field label{text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);font-size:.74rem;font-weight:700}.wf-field input[type=text],.wf-field input[type=tel],.wf-field input[type=number],.wf-field input[type=password],.wf-field input[type=date],.wf-field select{border-radius:.55rem;outline:none;width:100%;padding:.85rem 1rem;font-family:Inter,sans-serif;font-size:.9rem;transition:all .2s;background:var(--bg-input)!important;border:1px solid var(--border-color)!important;color:#fff!important}.wf-field input:focus,.wf-field select:focus{box-shadow:0 0 12px #d4ff002e;border-color:var(--border-focus)!important}.wf-field input::placeholder{color:var(--text-dim)}.upload-pair{align-items:center;gap:8px;display:flex}.upload-pair input[type=text]{flex:1;min-width:0}.upload-file-btn{color:var(--accent);cursor:pointer;white-space:nowrap;background:#d4ff001a;border:1px solid #d4ff0059;border-radius:.55rem;flex-shrink:0;align-items:center;gap:5px;padding:.82rem .85rem;font-size:.78rem;font-weight:700;display:inline-flex;position:relative;overflow:hidden}.upload-file-btn input[type=file]{opacity:0;cursor:pointer;position:absolute;inset:0}.builder-card{background:var(--bg-elevated);border:1px solid var(--border-color);border-radius:.85rem;flex-direction:column;gap:1rem;padding:1.25rem;display:flex}.builder-card-head{border-bottom:1px solid var(--border-color);justify-content:space-between;align-items:center;padding-bottom:8px;display:flex}.btn-sm-outline{border:1px solid var(--border-color);color:#fff;cursor:pointer;background:0 0;border-radius:6px;align-items:center;gap:5px;padding:6px 12px;font-size:.78rem;font-weight:700;display:inline-flex}.btn-sm-outline:hover{border-color:var(--accent);color:var(--accent)}.btn-sm-danger{color:#fca5a5;cursor:pointer;background:#ef44441f;border:1px solid #ef444466;border-radius:6px;padding:5px 10px;font-size:.75rem;font-weight:700}.equip-box{background:#d4ff000d;border:1px solid #d4ff0040;border-radius:.65rem;padding:.9rem 1rem}.equip-list{flex-wrap:wrap;gap:12px;margin-top:8px;display:flex}.equip-chk{color:#fff;cursor:pointer;align-items:center;gap:6px;font-size:.84rem;display:inline-flex}.notice-pill{color:#bfdbfe;background:#3b82f61a;border:1px solid #3b82f659;border-radius:.65rem;align-items:center;gap:10px;padding:.85rem 1rem;font-size:.84rem;display:flex}.w-actions{gap:1rem;margin-top:1.5rem;display:flex}.btn-prev{border:1px solid var(--border-color);color:#fff;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;background:0 0;border-radius:.6rem;flex:1;padding:1rem;font-family:Plus Jakarta Sans,sans-serif;font-size:.9rem;font-weight:700;transition:all .2s}.btn-prev:hover{background:#ffffff0f;border-color:#ffffff4d}.btn-next{background:var(--accent);color:#000;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;box-shadow:0 4px 18px var(--accent-glow);border:none;border-radius:.6rem;flex:2;justify-content:center;align-items:center;gap:8px;padding:1rem;font-family:Plus Jakarta Sans,sans-serif;font-size:.92rem;font-weight:800;text-decoration:none;transition:all .2s;display:inline-flex}.btn-next:hover{background:#e1ff33;transform:translateY(-1px);box-shadow:0 8px 24px #d4ff0066}.btn-next:disabled{opacity:.65;cursor:not-allowed;transform:none}.sr-only-select{opacity:0;pointer-events:none;width:1px;height:1px;position:absolute}.site-footer{border-top:1px solid var(--border-color);background:#050507;padding:24px}.footer-wrap{max-width:1200px;color:var(--text-muted);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin:0 auto;font-size:.85rem;display:flex}.footer-links{flex-wrap:wrap;gap:18px;display:flex}.footer-links a{color:var(--text-muted);font-weight:500;text-decoration:none}.footer-links a:hover{color:var(--accent)}.owner-nav-toggle{border:1px solid var(--border-color);color:#fff;cursor:pointer;background:#ffffff0f;border-radius:10px;justify-content:center;align-items:center;min-width:44px;min-height:44px;font-size:1.25rem;display:none}@media (width<=1024px){.wizard-page{padding:108px 20px 56px}.selector-grid-3{grid-template-columns:repeat(2,1fr)}}@media (width<=768px){body{overflow-x:clip}.site-nav{height:60px}.nav-wrap{padding:0 14px}.w-card{border-radius:1rem;padding:1.35rem 1rem}.selector-grid-2,.selector-grid-3,.wf-grid{grid-template-columns:1fr}.wizard-page{padding:82px 12px calc(32px + env(safe-area-inset-bottom))}.nav-right{gap:12px}.nav-text-link{min-height:44px;font-size:.82rem}.wf-field input,.wf-field select,.wf-field textarea{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;min-width:0;min-height:46px;font-size:15px!important}.upload-file-btn,.btn-sm-outline,.btn-sm-danger,.btn-prev,.btn-next,.w-step-wrap,#step3-form-body button{min-height:44px!important}#sv-photo-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.w-actions{border-top:1px solid #ffffff14;margin-top:1.25rem;padding:14px 0 4px;position:static}.btn-prev,.btn-next{padding:.85rem .9rem;font-size:.82rem}}@media (width<=640px){.owner-nav-toggle{display:inline-flex}.nav-right{-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--border-color);z-index:999;background:#0a0a0efa;flex-direction:column;align-items:stretch;gap:8px;padding:12px 16px;display:none;position:fixed;top:60px;left:0;right:0}.nav-right.mobile-open{display:flex}.nav-right .nav-text-link{background:#ffffff0a;border:1px solid #ffffff14;border-radius:10px;padding:10px 14px}}@media (width<=480px){#reg-pricing-preview>div:nth-child(2){grid-template-columns:1fr!important}.upload-pair{flex-wrap:wrap}.upload-pair input[type=text]{flex:160px}.sec-divider{flex-wrap:wrap}.builder-card{padding:1rem .85rem}}</style>
+  <link rel="icon" type="image/png" href="/assets/rownaa-logo.XXdoLoq1.png" />
   <script type="module" crossorigin src="/assets/modulepreload-polyfill.axk1WA_r.js"></script>
   <link rel="stylesheet" crossorigin href="/assets/checkout.B8UBeR3g.css">
-  <link rel="stylesheet" crossorigin href="/assets/mobile-app.CGFEaiVb.css">
+  <link rel="stylesheet" crossorigin href="/assets/mobile-app.CuDMtuzf.css">
 </head>
 
 <body>
 
   <header class="site-nav" id="site-nav">
     <div class="nav-wrap">
-      <a href="index.html" class="wordmark">ROWNAA<sup>®</sup></a>
-      <button type="button" class="owner-nav-toggle" id="owner-nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" onclick="toggleOwnerMobileNav()">
+      <a href="index.html" class="wordmark" style="display:inline-flex;align-items:center;gap:10px;">
+        <img src="/assets/rownaa-logo.XXdoLoq1.png" alt="Rownaa" style="height:34px;width:auto;object-fit:contain;" />
+      </a>
+      <button type="button" class="owner-nav-toggle" id="owner-nav-toggle" aria-label="Toggle navigation menu"
+        aria-expanded="false" onclick="toggleOwnerMobileNav()">
         <i class="ph ph-list"></i>
       </button>
       <nav class="nav-right" id="owner-nav-links" aria-label="Partner Navigation">
         <a href="index.html" class="nav-text-link"><i class="ph ph-house"></i> Home</a>
-        <a href="driver-register.html" class="nav-text-link"><i class="ph ph-steering-wheel"></i> For Drivers</a>
-        <a href="find-cars.html" class="nav-text-link"><i class="ph ph-car"></i> View Fleet</a>
+        <a href="services.html" class="nav-text-link"><i class="ph ph-briefcase"></i> Services</a>
+        <a href="find-cars.html" class="nav-text-link"><i class="ph ph-car"></i> Fleet</a>
+        <a href="driver-register.html" class="nav-text-link"><i class="ph ph-steering-wheel"></i> Apply as Driver</a>
         <a href="login-sliding.html" class="nav-text-link"><i class="ph ph-sign-in"></i> Sign In</a>
       </nav>
     </div>
@@ -39,9 +44,11 @@
   <main class="wizard-page">
     <div class="wizard-inner">
       <div class="wizard-header">
-        <div class="wizard-badge"><i class="ph-bold ph-shield-check"></i> Verified Partner Network · No OTP Required</div>
+        <div class="wizard-badge"><i class="ph-bold ph-shield-check"></i> Verified Partner Network · No OTP Required
+        </div>
         <h1>Partner with Rownaa</h1>
-        <p>Unified Car &amp; Ambulance registration across Case 1 (Owner-Driver), Case 2 (Owner &amp; Driver Separate), and Case 3 (Rental Organization). Only Admin-approved vehicles receive bookings.</p>
+        <p>Unified Car &amp; Ambulance registration across Case 1 (Owner-Driver), Case 2 (Owner &amp; Driver Separate),
+          and Case 3 (Rental Organization). Only Admin-approved vehicles receive bookings.</p>
       </div>
 
       <div class="w-progress" role="tablist" aria-label="Registration Steps">
@@ -64,21 +71,26 @@
       <!-- STEP 1: Domain, Case Selector & People -->
       <section class="w-card" id="w-step-1" aria-label="Step 1: Service Domain, Case and People Details">
         <h2>Step 1: Domain, Case &amp; Partner Details</h2>
-        <p class="w-hint">Select whether you are registering a Car or Ambulance, then choose your ownership &amp; driver structure.</p>
+        <p class="w-hint">Select whether you are registering a Car or Ambulance, then choose your ownership &amp; driver
+          structure.</p>
 
         <div class="w-form">
           <div>
-            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:8px;">1. Service Domain</div>
+            <div
+              style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:8px;">
+              1. Service Domain</div>
             <select id="reg-domain" class="sr-only-select" aria-label="Service Domain" onchange="onRegDomainChange()">
               <option value="car" selected>Car</option>
               <option value="ambulance">Ambulance</option>
             </select>
             <div class="selector-grid-2" role="radiogroup" aria-label="Service Domain Selector">
-              <button type="button" class="tile-btn active" id="tile-domain-car" role="radio" aria-checked="true" onclick="selectDomain('car')">
+              <button type="button" class="tile-btn active" id="tile-domain-car" role="radio" aria-checked="true"
+                onclick="selectDomain('car')">
                 <span class="tile-title"><i class="ph-bold ph-car"></i> Car Service</span>
                 <span class="tile-sub">Sedan, Noah, Chander Gari, HiAce, Luxury SUV / Prado</span>
               </button>
-              <button type="button" class="tile-btn" id="tile-domain-ambulance" role="radio" aria-checked="false" onclick="selectDomain('ambulance')">
+              <button type="button" class="tile-btn" id="tile-domain-ambulance" role="radio" aria-checked="false"
+                onclick="selectDomain('ambulance')">
                 <span class="tile-title"><i class="ph-bold ph-first-aid-kit"></i> Ambulance Service</span>
                 <span class="tile-sub">General, AC, ICU / Oxygen, or Freezer Van with Equipment</span>
               </button>
@@ -86,22 +98,27 @@
           </div>
 
           <div>
-            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:8px;">2. Ownership &amp; Driver Case</div>
+            <div
+              style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin-bottom:8px;">
+              2. Ownership &amp; Driver Case</div>
             <select id="reg-case" class="sr-only-select" aria-label="Registration Case" onchange="onRegCaseChange()">
               <option value="case_1" selected>Case 1: Owner is Driver</option>
               <option value="case_2">Case 2: Owner &amp; Driver Separate</option>
               <option value="case_3">Case 3: Rental Organization</option>
             </select>
             <div class="selector-grid-3" role="radiogroup" aria-label="Registration Case Selector">
-              <button type="button" class="tile-btn active" id="tile-case-1" role="radio" aria-checked="true" onclick="selectCase('case_1')">
+              <button type="button" class="tile-btn active" id="tile-case-1" role="radio" aria-checked="true"
+                onclick="selectCase('case_1')">
                 <span class="tile-title"><i class="ph-bold ph-user-check"></i> Case 1: Owner is Driver</span>
                 <span class="tile-sub">মালিক নিজেই ড্রাইভার — Single person, sole locked driver</span>
               </button>
-              <button type="button" class="tile-btn" id="tile-case-2" role="radio" aria-checked="false" onclick="selectCase('case_2')">
+              <button type="button" class="tile-btn" id="tile-case-2" role="radio" aria-checked="false"
+                onclick="selectCase('case_2')">
                 <span class="tile-title"><i class="ph-bold ph-users"></i> Case 2: Separate</span>
                 <span class="tile-sub">মালিক একজন, ড্রাইভার আরেকজন — Separate owner &amp; sole driver</span>
               </button>
-              <button type="button" class="tile-btn" id="tile-case-3" role="radio" aria-checked="false" onclick="selectCase('case_3')">
+              <button type="button" class="tile-btn" id="tile-case-3" role="radio" aria-checked="false"
+                onclick="selectCase('case_3')">
                 <span class="tile-title"><i class="ph-bold ph-buildings"></i> Case 3: Organization</span>
                 <span class="tile-sub">রেন্টাল প্রতিষ্ঠান / প্রতিষ্ঠান মালিক — Multi-vehicle &amp; multi-driver</span>
               </button>
@@ -124,7 +141,9 @@
                 <label for="c1-photo">Profile Photo (URL or Upload)</label>
                 <div class="upload-pair">
                   <input type="text" id="c1-photo" placeholder="https://... or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 1 Profile Photo" onchange="handleRegFileUpload(this, 'c1-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 1 Profile Photo"
+                      onchange="handleRegFileUpload(this, 'c1-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -151,14 +170,18 @@
                 <label for="c1-nid-front">NID Front Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="c1-nid-front" placeholder="URL or upload front" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 1 NID Front Photo" onchange="handleRegFileUpload(this, 'c1-nid-front')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 1 NID Front Photo"
+                      onchange="handleRegFileUpload(this, 'c1-nid-front')" /></label>
                 </div>
               </div>
               <div class="wf-field">
                 <label for="c1-nid-back">NID Back Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="c1-nid-back" placeholder="URL or upload back" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 1 NID Back Photo" onchange="handleRegFileUpload(this, 'c1-nid-back')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 1 NID Back Photo"
+                      onchange="handleRegFileUpload(this, 'c1-nid-back')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -173,7 +196,9 @@
                 <label for="c1-lic-photo">Driving License Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="c1-lic-photo" placeholder="URL or upload license image" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 1 Driving License Photo" onchange="handleRegFileUpload(this, 'c1-lic-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 1 Driving License Photo"
+                      onchange="handleRegFileUpload(this, 'c1-lic-photo')" /></label>
                 </div>
               </div>
             </div>
@@ -195,7 +220,9 @@
                 <label for="c2o-photo">Owner Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="c2o-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 2 Owner Photo" onchange="handleRegFileUpload(this, 'c2o-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 2 Owner Photo"
+                      onchange="handleRegFileUpload(this, 'c2o-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -214,14 +241,18 @@
                 <label for="c2o-nid-front">Owner NID Front</label>
                 <div class="upload-pair">
                   <input type="text" id="c2o-nid-front" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 2 Owner NID Front" onchange="handleRegFileUpload(this, 'c2o-nid-front')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 2 Owner NID Front"
+                      onchange="handleRegFileUpload(this, 'c2o-nid-front')" /></label>
                 </div>
               </div>
               <div class="wf-field">
                 <label for="c2o-nid-back">Owner NID Back</label>
                 <div class="upload-pair">
                   <input type="text" id="c2o-nid-back" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 2 Owner NID Back" onchange="handleRegFileUpload(this, 'c2o-nid-back')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 2 Owner NID Back"
+                      onchange="handleRegFileUpload(this, 'c2o-nid-back')" /></label>
                 </div>
               </div>
               <div class="wf-field wf-span-2">
@@ -244,7 +275,9 @@
                 <label for="c2d-photo">Driver Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="c2d-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 2 Driver Photo" onchange="handleRegFileUpload(this, 'c2d-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 2 Driver Photo"
+                      onchange="handleRegFileUpload(this, 'c2d-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -275,21 +308,27 @@
                 <label for="c2d-lic-photo">Driving License Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="c2d-lic-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 2 Driver License Photo" onchange="handleRegFileUpload(this, 'c2d-lic-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 2 Driver License Photo"
+                      onchange="handleRegFileUpload(this, 'c2d-lic-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
                 <label for="c2d-nid-front">Driver NID Front</label>
                 <div class="upload-pair">
                   <input type="text" id="c2d-nid-front" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 2 Driver NID Front" onchange="handleRegFileUpload(this, 'c2d-nid-front')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 2 Driver NID Front"
+                      onchange="handleRegFileUpload(this, 'c2d-nid-front')" /></label>
                 </div>
               </div>
               <div class="wf-field">
                 <label for="c2d-nid-back">Driver NID Back</label>
                 <div class="upload-pair">
                   <input type="text" id="c2d-nid-back" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Case 2 Driver NID Back" onchange="handleRegFileUpload(this, 'c2d-nid-back')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Case 2 Driver NID Back"
+                      onchange="handleRegFileUpload(this, 'c2d-nid-back')" /></label>
                 </div>
               </div>
             </div>
@@ -315,7 +354,9 @@
                 <label for="c3-owner-photo">Owner Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="c3-owner-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Organization Owner Photo" onchange="handleRegFileUpload(this, 'c3-owner-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Organization Owner Photo"
+                      onchange="handleRegFileUpload(this, 'c3-owner-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -346,7 +387,9 @@
                 <label for="c3-trade-photo">Trade License Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="c3-trade-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Trade License Photo" onchange="handleRegFileUpload(this, 'c3-trade-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Trade License Photo"
+                      onchange="handleRegFileUpload(this, 'c3-trade-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -357,14 +400,18 @@
                 <label for="c3-owner-nid-front">Owner NID Front</label>
                 <div class="upload-pair">
                   <input type="text" id="c3-owner-nid-front" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Organization Owner NID Front" onchange="handleRegFileUpload(this, 'c3-owner-nid-front')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Organization Owner NID Front"
+                      onchange="handleRegFileUpload(this, 'c3-owner-nid-front')" /></label>
                 </div>
               </div>
               <div class="wf-field">
                 <label for="c3-owner-nid-back">Owner NID Back</label>
                 <div class="upload-pair">
                   <input type="text" id="c3-owner-nid-back" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Organization Owner NID Back" onchange="handleRegFileUpload(this, 'c3-owner-nid-back')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Organization Owner NID Back"
+                      onchange="handleRegFileUpload(this, 'c3-owner-nid-back')" /></label>
                 </div>
               </div>
               <div class="wf-field wf-span-2">
@@ -375,7 +422,8 @@
 
             <div class="sec-divider">
               <span>Organization Drivers (অনেকজন যোগ করা যাবে)</span>
-              <button type="button" class="btn-sm-outline" onclick="addCase3Driver()"><i class="ph-bold ph-plus"></i> Add Another Driver</button>
+              <button type="button" class="btn-sm-outline" onclick="addCase3Driver()"><i class="ph-bold ph-plus"></i>
+                Add Another Driver</button>
             </div>
             <div id="c3-drivers-builder" style="display:flex; flex-direction:column; gap:14px; margin-top:12px;"></div>
           </div>
@@ -387,9 +435,11 @@
       </section>
 
       <!-- STEP 2: Vehicle / Multi-Vehicle Details & Live Tariff Preview -->
-      <section class="w-card" id="w-step-2" style="display:none" aria-label="Step 2: Vehicle Details, Photos and Documents">
+      <section class="w-card" id="w-step-2" style="display:none"
+        aria-label="Step 2: Vehicle Details, Photos and Documents">
         <h2>Step 2: Vehicle / Fleet Details</h2>
-        <p class="w-hint">Select category (Admin may adjust upon verification), upload 4-angle photos and 4 legal documents with expiry dates.</p>
+        <p class="w-hint">Select category (Admin may adjust upon verification), upload 4-angle photos and 4 legal
+          documents with expiry dates.</p>
 
         <div class="w-form">
           <!-- Single Vehicle Builder (Case 1 & Case 2) -->
@@ -427,9 +477,12 @@
             </div>
 
             <div id="sv-ambulance-equipment" class="equip-box" style="display:none; margin-top:16px;">
-              <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--accent);">Ambulance Equipment Checklist (সঙ্গে কী কী আছে)</div>
+              <div
+                style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--accent);">
+                Ambulance Equipment Checklist (সঙ্গে কী কী আছে)</div>
               <div class="equip-list">
-                <label class="equip-chk"><input type="checkbox" name="sv-eq" value="Oxygen Cylinder" /> Oxygen Cylinder</label>
+                <label class="equip-chk"><input type="checkbox" name="sv-eq" value="Oxygen Cylinder" /> Oxygen
+                  Cylinder</label>
                 <label class="equip-chk"><input type="checkbox" name="sv-eq" value="Stretcher" /> Stretcher</label>
                 <label class="equip-chk"><input type="checkbox" name="sv-eq" value="AC" /> AC</label>
                 <label class="equip-chk"><input type="checkbox" name="sv-eq" value="Freezer" /> Freezer</label>
@@ -437,38 +490,52 @@
               </div>
             </div>
 
-            <div class="sec-divider" style="margin-top:20px;"><span>4 Vehicle Photos (Front, Side, Inside, Back)</span></div>
+            <div class="sec-divider" style="margin-top:20px;"><span>4 Vehicle Photos (Front, Side, Inside, Back)</span>
+            </div>
             <div class="wf-grid" style="margin-top:14px;">
               <div class="wf-field">
                 <label for="sv-photo-front">Front Photo</label>
                 <div class="upload-pair">
-                  <input type="text" id="sv-photo-front" placeholder="URL or upload front" oninput="refreshSinglePhotoGrid()" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Vehicle Front Photo" onchange="handleRegFileUpload(this, 'sv-photo-front')" /></label>
+                  <input type="text" id="sv-photo-front" placeholder="URL or upload front"
+                    oninput="refreshSinglePhotoGrid()" />
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Vehicle Front Photo"
+                      onchange="handleRegFileUpload(this, 'sv-photo-front')" /></label>
                 </div>
               </div>
               <div class="wf-field">
                 <label for="sv-photo-side">Side Photo</label>
                 <div class="upload-pair">
-                  <input type="text" id="sv-photo-side" placeholder="URL or upload side" oninput="refreshSinglePhotoGrid()" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Vehicle Side Photo" onchange="handleRegFileUpload(this, 'sv-photo-side')" /></label>
+                  <input type="text" id="sv-photo-side" placeholder="URL or upload side"
+                    oninput="refreshSinglePhotoGrid()" />
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Vehicle Side Photo"
+                      onchange="handleRegFileUpload(this, 'sv-photo-side')" /></label>
                 </div>
               </div>
               <div class="wf-field">
                 <label for="sv-photo-inside">Inside Photo</label>
                 <div class="upload-pair">
-                  <input type="text" id="sv-photo-inside" placeholder="URL or upload inside" oninput="refreshSinglePhotoGrid()" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Vehicle Inside Photo" onchange="handleRegFileUpload(this, 'sv-photo-inside')" /></label>
+                  <input type="text" id="sv-photo-inside" placeholder="URL or upload inside"
+                    oninput="refreshSinglePhotoGrid()" />
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Vehicle Inside Photo"
+                      onchange="handleRegFileUpload(this, 'sv-photo-inside')" /></label>
                 </div>
               </div>
               <div class="wf-field">
                 <label for="sv-photo-back">Back Photo</label>
                 <div class="upload-pair">
-                  <input type="text" id="sv-photo-back" placeholder="URL or upload back" oninput="refreshSinglePhotoGrid()" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Vehicle Back Photo" onchange="handleRegFileUpload(this, 'sv-photo-back')" /></label>
+                  <input type="text" id="sv-photo-back" placeholder="URL or upload back"
+                    oninput="refreshSinglePhotoGrid()" />
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Vehicle Back Photo"
+                      onchange="handleRegFileUpload(this, 'sv-photo-back')" /></label>
                 </div>
               </div>
             </div>
-            <div id="sv-photo-preview-grid" style="display:none; grid-template-columns: repeat(4, 1fr); gap:10px; margin-top:12px;"></div>
+            <div id="sv-photo-preview-grid"
+              style="display:none; grid-template-columns: repeat(4, 1fr); gap:10px; margin-top:12px;"></div>
 
             <div class="sec-divider" style="margin-top:20px;"><span>4 Legal Documents &amp; Expiry Dates</span></div>
             <div class="wf-grid" style="margin-top:14px;">
@@ -476,7 +543,9 @@
                 <label for="sv-doc-bb-photo">Blue Book Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="sv-doc-bb-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Blue Book Photo" onchange="handleRegFileUpload(this, 'sv-doc-bb-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Blue Book Photo"
+                      onchange="handleRegFileUpload(this, 'sv-doc-bb-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -487,7 +556,9 @@
                 <label for="sv-doc-tt-photo">Tax Token Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="sv-doc-tt-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Tax Token Photo" onchange="handleRegFileUpload(this, 'sv-doc-tt-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Tax Token Photo"
+                      onchange="handleRegFileUpload(this, 'sv-doc-tt-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -498,7 +569,9 @@
                 <label for="sv-doc-fit-photo">Fitness Certificate Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="sv-doc-fit-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Fitness Photo" onchange="handleRegFileUpload(this, 'sv-doc-fit-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Fitness Photo"
+                      onchange="handleRegFileUpload(this, 'sv-doc-fit-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -509,7 +582,9 @@
                 <label for="sv-doc-ins-photo">Insurance Photo</label>
                 <div class="upload-pair">
                   <input type="text" id="sv-doc-ins-photo" placeholder="URL or upload" />
-                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file" accept="image/*" aria-label="Upload Insurance Photo" onchange="handleRegFileUpload(this, 'sv-doc-ins-photo')" /></label>
+                  <label class="upload-file-btn"><i class="ph ph-upload-simple"></i> Upload<input type="file"
+                      accept="image/*" aria-label="Upload Insurance Photo"
+                      onchange="handleRegFileUpload(this, 'sv-doc-ins-photo')" /></label>
                 </div>
               </div>
               <div class="wf-field">
@@ -520,7 +595,8 @@
 
             <div class="notice-pill" id="sv-driver-lock-note" style="margin-top:16px;">
               <i class="ph-fill ph-lock"></i>
-              <span>Single-owner vehicle policy: Only the registered owner-driver (Case 1) or designated driver (Case 2) can operate this vehicle.</span>
+              <span>Single-owner vehicle policy: Only the registered owner-driver (Case 1) or designated driver (Case 2)
+                can operate this vehicle.</span>
             </div>
           </div>
 
@@ -528,7 +604,8 @@
           <div id="case3-vehicles-section" style="display:none;">
             <div class="sec-divider">
               <span>Organization Fleet (অনেক গাড়ি / অ্যাম্বুলেন্স যোগ করা যাবে)</span>
-              <button type="button" class="btn-sm-outline" onclick="addCase3Vehicle()"><i class="ph-bold ph-plus"></i> Add Another Car / Ambulance</button>
+              <button type="button" class="btn-sm-outline" onclick="addCase3Vehicle()"><i class="ph-bold ph-plus"></i>
+                Add Another Car / Ambulance</button>
             </div>
             <div id="c3-vehicles-builder" style="display:flex; flex-direction:column; gap:16px; margin-top:14px;"></div>
           </div>
@@ -536,25 +613,32 @@
           <!-- Dynamic Live Tariff & 90% Net Payout Card -->
           <div id="reg-pricing-preview"
             style="background:rgba(212,255,0,0.06); border:1px solid rgba(212,255,0,0.28); border-radius:10px; padding:16px; margin-top:8px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
               <div style="font-weight:700; color:#fff; font-size:0.92rem; display:flex; align-items:center; gap:6px;">
                 <i class="ph-fill ph-currency-circle-dollar" style="color:var(--accent);"></i>
                 <span id="reg-tariff-title">Sedan (Standard)</span>
               </div>
-              <span style="font-size:0.75rem; background:var(--accent); color:#000; font-weight:800; padding:3px 9px; border-radius:4px;">90% Net Payout</span>
+              <span
+                style="font-size:0.75rem; background:var(--accent); color:#000; font-weight:800; padding:3px 9px; border-radius:4px;">90%
+                Net Payout</span>
             </div>
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; font-size:0.86rem;">
               <div>
-                <span style="color:var(--text-muted); display:block; font-size:0.75rem;">Admin Recommended Base Tariff</span>
+                <span style="color:var(--text-muted); display:block; font-size:0.75rem;">Admin Recommended Base
+                  Tariff</span>
                 <strong style="color:#fff; font-size:1.08rem;" id="reg-admin-base">৳ 2,000</strong>
               </div>
               <div>
-                <span style="color:var(--text-muted); display:block; font-size:0.75rem;">Your Guaranteed Net Earnings</span>
+                <span style="color:var(--text-muted); display:block; font-size:0.75rem;">Your Guaranteed Net
+                  Earnings</span>
                 <strong style="color:var(--accent); font-size:1.08rem;" id="reg-partner-payout">৳ 1,800 / trip</strong>
               </div>
             </div>
-            <p id="reg-tariff-note" style="font-size:0.74rem; color:var(--text-muted); margin-top:8px; line-height:1.45;">
-              Synced live with Admin Master Tariff. Rownaa keeps only a 10% platform fee. Admin can confirm or adjust vehicle category on approval.
+            <p id="reg-tariff-note"
+              style="font-size:0.74rem; color:var(--text-muted); margin-top:8px; line-height:1.45;">
+              Synced live with Admin Master Tariff. Rownaa keeps only a 10% platform fee. Admin can confirm or adjust
+              vehicle category on approval.
             </p>
           </div>
 
@@ -566,9 +650,11 @@
       </section>
 
       <!-- STEP 3: Payout, Portal Password & Submit -->
-      <section class="w-card" id="w-step-3" style="display:none" aria-label="Step 3: Payouts, Partner Portal Password and Submission">
+      <section class="w-card" id="w-step-3" style="display:none"
+        aria-label="Step 3: Payouts, Partner Portal Password and Submission">
         <h2>Step 3: Payouts &amp; Partner Portal Access</h2>
-        <p class="w-hint">Configure your bKash, Nagad, or Bank payout details and set a password to sign in to your Partner Portal immediately (no OTP needed).</p>
+        <p class="w-hint">Configure your bKash, Nagad, or Bank payout details and set a password to sign in to your
+          Partner Portal immediately (no OTP needed).</p>
 
         <div class="w-form" id="step3-form-body">
           <div class="wf-grid">
@@ -586,7 +672,8 @@
             </div>
             <div class="wf-field wf-span-2" id="reg-bank-extra-wrap" style="display:none;">
               <label for="reg-bank-details">Bank Name, Branch &amp; Account Holder Name *</label>
-              <input type="text" id="reg-bank-details" placeholder="e.g. City Bank, Gulshan Branch, A/C Holder: Rahim Uddin" />
+              <input type="text" id="reg-bank-details"
+                placeholder="e.g. City Bank, Gulshan Branch, A/C Holder: Rahim Uddin" />
             </div>
             <div class="wf-field">
               <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -600,7 +687,8 @@
             </div>
             <div class="wf-field">
               <label for="own-email">Recovery &amp; Portal Email *</label>
-              <input type="email" id="own-email" placeholder="owner@company.com (for password reset &amp; alerts)" required />
+              <input type="email" id="own-email" placeholder="owner@company.com (for password reset &amp; alerts)"
+                required />
             </div>
             <div class="wf-field">
               <label for="reg-password">Partner Portal Password (min 6 chars) *</label>
@@ -619,7 +707,8 @@
 
           <div class="notice-pill">
             <i class="ph-fill ph-info"></i>
-            <span>All vehicles &amp; drivers are registered as <strong>Pending Admin Approval</strong>. Only Admin-approved vehicles receive bookings.</span>
+            <span>All vehicles &amp; drivers are registered as <strong>Pending Admin Approval</strong>. Only
+              Admin-approved vehicles receive bookings.</span>
           </div>
 
           <div class="w-actions">
@@ -631,18 +720,25 @@
         </div>
 
         <div id="reg-success-card" style="display:none; text-align:center; padding:1rem 0;">
-          <div style="width:64px; height:64px; margin:0 auto 16px; border-radius:50%; background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.45); display:flex; align-items:center; justify-content:center; color:#34d399; font-size:2rem;">
+          <div
+            style="width:64px; height:64px; margin:0 auto 16px; border-radius:50%; background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.45); display:flex; align-items:center; justify-content:center; color:#34d399; font-size:2rem;">
             <i class="ph-bold ph-check-circle"></i>
           </div>
-          <h3 style="font-family:'Plus Jakarta Sans',sans-serif; font-size:1.5rem; margin-bottom:8px;">Application Submitted for Admin Approval</h3>
+          <h3 style="font-family:'Plus Jakarta Sans',sans-serif; font-size:1.5rem; margin-bottom:8px;">Application
+            Submitted for Admin Approval</h3>
           <p style="color:var(--text-muted); max-width:540px; margin:0 auto 18px; line-height:1.6;">
             Your fleet registration has been logged as <strong style="color:#fbbf24;">Pending Admin Approval</strong>.
             <strong>Only Admin-approved vehicles receive bookings.</strong>
           </p>
-          <div id="reg-success-details" style="background:var(--bg-elevated); border:1px solid var(--border-color); border-radius:10px; padding:16px; max-width:540px; margin:0 auto 24px; text-align:left; font-size:0.86rem; color:var(--text-muted);"></div>
+          <div id="reg-success-details"
+            style="background:var(--bg-elevated); border:1px solid var(--border-color); border-radius:10px; padding:16px; max-width:540px; margin:0 auto 24px; text-align:left; font-size:0.86rem; color:var(--text-muted);">
+          </div>
           <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-            <a href="owner-panel.html" class="btn-next" style="flex:0 1 auto; padding:1rem 2rem;">Go to Partner Portal &rarr;</a>
-            <a href="index.html" class="btn-prev" style="flex:0 1 auto; padding:1rem 1.5rem; text-decoration:none; display:inline-flex; align-items:center;">Back to Home</a>
+            <a href="owner-panel.html" class="btn-next" style="flex:0 1 auto; padding:1rem 2rem;">Go to Partner Portal
+              &rarr;</a>
+            <a href="index.html" class="btn-prev"
+              style="flex:0 1 auto; padding:1rem 1.5rem; text-decoration:none; display:inline-flex; align-items:center;">Back
+              to Home</a>
           </div>
         </div>
       </section>
@@ -652,7 +748,9 @@
   <footer class="site-footer">
     <div class="footer-wrap">
       <div>&copy; Rownaa Mobility Network. Verified Fleet Onboarding.</div>
-      <div>Developed by <a href="https://www.facebook.com/EvoRiseSolutions/" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;">EvoRise Solutions</a></div>
+      <div>Developed by <a href="https://www.facebook.com/EvoRiseSolutions/" target="_blank" rel="noopener noreferrer"
+          style="color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;">EvoRise
+          Solutions</a></div>
       <div class="footer-links">
         <a href="index.html">Home</a>
         <a href="find-cars.html">Browse Fleet</a>
@@ -1637,7 +1735,7 @@
         try {
           localStorage.setItem('rownaa_user', JSON.stringify(mockOwner));
           localStorage.setItem('rownaa_session_token', 'demo-token-owner');
-        } catch (e) {}
+        } catch (e) { }
         window.rownaaSession = mockOwner;
         if (window.AppState) window.AppState.user = mockOwner;
         if (btn) {
@@ -1660,9 +1758,9 @@
           try {
             localStorage.removeItem('rownaa_token');
             localStorage.removeItem('rownaa_session_token');
-          } catch (e) {}
+          } catch (e) { }
           if (data.user) {
-            try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (e) {}
+            try { localStorage.setItem('rownaa_user', JSON.stringify(data.user)); } catch (e) { }
             window.rownaaSession = data.user;
             if (window.AppState) window.AppState.user = data.user;
           }
@@ -1702,6 +1800,7 @@
       updateOwnerRegistrationPricingPreview();
     });
   </script>
+  <script src="js/site-media.js" defer></script>
 </body>
 
 </html>

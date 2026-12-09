@@ -10,6 +10,7 @@ const eventBus = require('./src/infrastructure/eventBus');
 const db = require('./src/config/db');
 const backupManager = require('./src/infrastructure/backupManager');
 const emailService = require('./src/infrastructure/emailService');
+const emailEngineService = require('./src/modules/email/email.service');
 const authService = require('./src/modules/auth/auth.service');
 const { resolveVerifiedSession } = require('./src/middlewares/authGuard');
 
@@ -101,6 +102,7 @@ if (require.main === module) {
         try {
             const dbCheck = await db.verifyConnection();
             backupManager.startScheduler();
+            emailEngineService.startScheduler();
             const authStatus = await authService.getAuthProviders();
 
             server.listen(PORT, () => {
@@ -124,6 +126,7 @@ if (require.main === module) {
     const shutdown = () => {
         console.log('\n[Server] Gracefully shutting down...');
         backupManager.stopScheduler();
+        emailEngineService.stopScheduler();
         server.close(async () => {
             try { await db.close(); } catch (_) {}
             console.log('[Server] HTTP, Socket & Database closed cleanly.');

@@ -21,7 +21,10 @@
   <link rel="stylesheet" href="css/dimensional-flow.css?v=8" />
   <link rel="stylesheet" href="css/city-lens.css?v=3" />
   <script src="js/auth.js"></script>
+  <script src="js/customer-tracker.js" defer></script>
+  <script src="js/ads-tracker.js?v=1" defer></script>
   <script src="js/mobile-ux.js?v=6" defer></script>
+  <link rel="icon" type="image/png" href="assets/rownaa-logo.png" />
 </head>
 
 <body class="uber-theme">
@@ -50,7 +53,7 @@
         </div>
         <div class="pwh-bar-right">
           <a href="login-sliding.html" class="pwh-btn-ghost pwh-btn-text" tabindex="-1">Log in</a>
-          <a href="register.html" class="pwh-btn-solid" tabindex="-1">Get started</a>
+          <a href="login-sliding.html?mode=signup" class="pwh-btn-solid" tabindex="-1">Get started</a>
           <button type="button" class="pwh-burger" id="pwh-burger-l" tabindex="-1" aria-label="Open menu">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="4" y1="8" x2="20" y2="8" />
@@ -102,7 +105,7 @@
         </div>
         <div class="pwh-bar-right">
           <a href="login-sliding.html" class="pwh-btn-ghost pwh-btn-text">Log in</a>
-          <a href="register.html" class="pwh-btn-solid">Get started</a>
+          <a href="login-sliding.html?mode=signup" class="pwh-btn-solid">Get started</a>
           <button type="button" class="pwh-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <line x1="4" y1="8" x2="20" y2="8" />
@@ -111,6 +114,23 @@
           </button>
         </div>
       </header>
+
+      <div class="pwh-head" id="pwh-head-r">BOOK A CAR,<br>ANYWHERE</div>
+
+      <div class="pwh-foot">
+        <p class="pwh-tagline">Verified chauffeur-driven sedans, Noah &amp; HiAce microbuses, and 24/7 ambulances
+          anywhere in Bangladesh.</p>
+        <div class="pwh-cta-row">
+          <a href="#booking-section" class="pwh-cta">Book now</a>
+        </div>
+      </div>
+
+      <div class="pwh-road" aria-hidden="true"></div>
+      <div class="pwh-cars">
+        <img src="assets/hero-cars-lineup.png?v=2"
+          alt="Rownaa fleet lineup: HiAce, Land Cruiser, Sedan, Ambulance, and Hilux ready for dispatch" width="7680"
+          height="2095" decoding="async" />
+      </div>
     </div>
 
     <!-- Desktop CreateMenu Popover (outside clipped faces so it opens cleanly from either side) -->
@@ -289,7 +309,7 @@
       <div class="pwh-sheet-actions">
         <a href="login-sliding.html"
           style="background:transparent; color:#ece7dd; border:1px solid rgba(236,231,221,0.28);">Log in</a>
-        <a href="register.html" style="background:#0a6847; color:#ffffff; border:none;">Get started</a>
+        <a href="login-sliding.html?mode=signup" style="background:#0a6847; color:#ffffff; border:none;">Get started</a>
       </div>
     </div>
   </section>
@@ -1714,13 +1734,12 @@
             <h2>Manage every <span class="rn-text-rotate rn-text-rotate--dark"
                 data-text-rotate="ride|vehicle|chauffeur|VAT invoice" data-rotate-interval="2400"
                 data-rotate-stagger="24">ride</span>.<br />All in one place.</h2>
-            <p>Access your Customer, Fleet Owner, or Chauffeur portal to track live trips, assign drivers, and download
+            <p>Access your Customer or unified Partner &amp; Chauffeur portal to manage vehicles, live trips, and download
               digital VAT receipts.</p>
           </div>
           <div class="rn-bolt-banner-actions">
             <a href="customer-panel.html" class="rn-wl-btn rn-wl-btn--dark">CUSTOMER PORTAL</a>
-            <a href="owner-panel.html" class="rn-wl-btn rn-wl-btn--dark">FLEET OWNER PORTAL</a>
-            <a href="driver-panel.html" class="rn-wl-btn rn-wl-btn--dark">CHAUFFEUR PORTAL</a>
+            <a href="owner-panel.html" class="rn-wl-btn rn-wl-btn--dark">PARTNER &amp; CHAUFFEUR PORTAL</a>
           </div>
         </div>
       </div>
@@ -1788,7 +1807,7 @@
           <div class="sf-group-links" id="sf-links-fleet">
             <a href="owner-register.html">Register your car</a>
             <a href="driver-register.html">Apply as chauffeur</a>
-            <a href="driver-panel.html">Chauffeur portal</a>
+            <a href="owner-panel.html">Partner &amp; chauffeur portal</a>
             <a href="find-cars.html">Browse fleet</a>
           </div>
         </div>
@@ -1802,7 +1821,7 @@
           </button>
           <div class="sf-group-links" id="sf-links-account">
             <a href="login-sliding.html">Log in</a>
-            <a href="register.html">Sign up</a>
+            <a href="login-sliding.html?mode=signup">Sign up</a>
             <a href="customer-panel.html">Customer dashboard</a>
             <a href="invoice.html">Invoice lookup</a>
           </div>

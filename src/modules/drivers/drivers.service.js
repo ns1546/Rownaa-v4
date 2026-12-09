@@ -17,14 +17,15 @@ class DriversService {
     async _resolveOwnerScope(user) {
         if (!user || user.role === 'admin') return null;
         const row = await db.queryOne('SELECT organizationId FROM users WHERE id = ?', [user.userId]);
-        return { ownerId: user.userId, organizationId: row?.organizationId || null };
+        return { ownerId: user.userId, userId: user.userId, organizationId: row?.organizationId || null };
     }
 
     _assertDriverScope(driver, scope) {
         if (!scope) return;
         const matchesOwner = driver.ownerId && driver.ownerId === scope.ownerId;
+        const matchesSelf = scope.userId && driver.userId && driver.userId === scope.userId;
         const matchesOrg = scope.organizationId && driver.organizationId && driver.organizationId === scope.organizationId;
-        if (!matchesOwner && !matchesOrg) {
+        if (!matchesOwner && !matchesSelf && !matchesOrg) {
             throw new AppError('Forbidden: Access denied to this driver record', 403);
         }
     }
@@ -72,14 +73,21 @@ class DriversService {
             throw new AppError('Driver phone number is required', 400);
         }
 
-        const existingDriver = await driversRepo.findByPhone(cleanPhone);
+        const rawDigits = cleanPhone.replace(/\D/g, '');
+        const normPhone = (rawDigits.startsWith('880') && rawDigits.length >= 13) ? `0${rawDigits.slice(3)}` : (rawDigits.startsWith('01') && rawDigits.length === 11 ? rawDigits : cleanPhone);
+        const phoneCandidates = [...new Set([cleanPhone, rawDigits, normPhone, normPhone.startsWith('01') ? `88${normPhone}` : normPhone, normPhone.startsWith('01') ? `+88${normPhone}` : normPhone].filter(Boolean))];
+        const existingDriver = await driversRepo.findByPhone(cleanPhone) || await db.queryOne(
+            `SELECT * FROM drivers WHERE phone IN (${phoneCandidates.map(() => '?').join(', ')}) LIMIT 1`,
+            phoneCandidates
+        );
         if (existingDriver) {
             throw new AppError(`A driver application with phone ${cleanPhone} is already registered.`, 409);
         }
 
+        const phPlaceholders = phoneCandidates.map(() => '?').join(', ');
         const existingUser = await db.queryOne(
-            'SELECT id FROM users WHERE phone = ? OR LOWER(username) = LOWER(?)' + (cleanEmail ? ' OR LOWER(email) = LOWER(?)' : ''),
-            cleanEmail ? [cleanPhone, cleanPhone, cleanEmail] : [cleanPhone, cleanPhone]
+            `SELECT id FROM users WHERE phone IN (${phPlaceholders}) OR LOWER(username) = LOWER(?)${cleanEmail ? ' OR LOWER(email) = LOWER(?)' : ''}`,
+            cleanEmail ? [...phoneCandidates, cleanPhone, cleanEmail] : [...phoneCandidates, cleanPhone]
         );
         if (existingUser) {
             throw new AppError('An account with this phone number or email already exists. Please sign in instead.', 409);
@@ -175,6 +183,7 @@ class DriversService {
         try {
             const cleanDigits = phone.replace(/\D/g, '').slice(-8);
             const username = `driver_${cleanDigits || randomUUID().slice(0, 6)}`;
+            const rawPass = driverData?.password ? String(driverData.password).trim() : '';
             const existingUser = await db.queryOne(
                 'SELECT id, role FROM users WHERE LOWER(username) = LOWER(?) OR phone = ?',
                 [username, phone.trim()]
@@ -185,7 +194,8 @@ class DriversService {
                 }
                 linkedUserId = existingUser.id;
             } else {
-                const hashedPass = await bcrypt.hash(randomUUID(), 10);
+                const passToHash = rawPass.length >= 6 ? rawPass : randomUUID();
+                const hashedPass = await bcrypt.hash(passToHash, 10);
                 await db.execute(
                     `INSERT INTO users (id, name, username, password, role, status, emailVerified, phone, createdAt)
                      VALUES (?, ?, ?, ?, 'driver', ?, 1, ?, ?)`,

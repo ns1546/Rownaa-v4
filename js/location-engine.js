@@ -611,16 +611,27 @@
         const cls = isA ? 'rownaa-pin-a' : 'rownaa-pin-b';
         const stemCls = isA ? 'is-a' : 'is-b';
         const readable = formatLocationName(labelText, opts.lat, opts.lng, isA ? 'Pickup' : 'Dropoff');
-        const cleanTxt = readable.split(',')[0].trim();
-        const short = (cleanTxt || (isA ? 'Pickup' : 'Dropoff')).slice(0, 18);
+        let cleanTxt = readable.split(',')[0].trim();
+        if (/hazrat shahjalal|dac\)/i.test(cleanTxt)) cleanTxt = 'Dhaka Airport (DAC)';
+        const rawShort = cleanTxt || (isA ? 'Pickup' : 'Dropoff');
+        const short = rawShort.length > 22 ? rawShort.slice(0, 21) + '…' : rawShort;
         const isBelow = opts.placement === 'below';
         const sideShift = opts.side === 'left' ? -28 : (opts.side === 'right' ? 28 : 0);
+        if (opts.compact) {
+            const anchorY = isBelow ? 6 : 34;
+            return L.divIcon({
+                className: '',
+                html: `<div class="rownaa-pin-wrap${isBelow ? ' is-below' : ''}" title="${esc(readable)}"><div class="rownaa-pin-badge ${cls}" style="padding:3px 6px;"><span class="rownaa-pin-letter">${esc(isA ? 'A' : 'B')}</span></div><div class="rownaa-pin-stem ${stemCls}"></div><div class="rownaa-pin-dot ${stemCls}"></div></div>`,
+                iconSize: [34, 40],
+                iconAnchor: [17 - Math.round(sideShift / 2), anchorY]
+            });
+        }
         const anchorY = isBelow ? 6 : 38;
         return L.divIcon({
             className: '',
-            html: `<div class="rownaa-pin-wrap${isBelow ? ' is-below' : ''}"><div class="rownaa-pin-badge ${cls}"><span class="rownaa-pin-letter">${esc(isA ? 'A' : 'B')}</span><span class="rownaa-pin-txt">${esc(short)}</span></div><div class="rownaa-pin-stem ${stemCls}"></div><div class="rownaa-pin-dot ${stemCls}"></div></div>`,
-            iconSize: [148, 44],
-            iconAnchor: [74 - sideShift, anchorY]
+            html: `<div class="rownaa-pin-wrap${isBelow ? ' is-below' : ''}"><div class="rownaa-pin-badge ${cls}" style="max-width:176px;"><span class="rownaa-pin-letter">${esc(isA ? 'A' : 'B')}</span><span class="rownaa-pin-txt" style="max-width:142px;">${esc(short)}</span></div><div class="rownaa-pin-stem ${stemCls}"></div><div class="rownaa-pin-dot ${stemCls}"></div></div>`,
+            iconSize: [176, 44],
+            iconAnchor: [88 - sideShift, anchorY]
         });
     }
 
