@@ -1,4 +1,5 @@
 const inventoryService = require('./inventory.service');
+const categoriesService = require('./categories.service');
 
 class InventoryController {
     async getAll(req, res, next) {
@@ -30,10 +31,57 @@ class InventoryController {
                 vehicleType,
                 user: req.user
             });
-            res.json({ success: true, count: cars.length, data: cars });
+            const includeCats = req.query.withCategories === '1' || req.query.withCategories === 'true';
+            const payload = { success: true, count: cars.length, data: cars };
+            if (includeCats) {
+                payload.categories = await categoriesService.listCategories({
+                    includeInactive: isAdmin && req.query.includeInactive === '1'
+                });
+            }
+            res.json(payload);
         } catch (err) {
             next(err);
         }
+    }
+
+    async listCategories(req, res, next) {
+        try {
+            const isAdmin = req.user?.role === 'admin';
+            const includeInactive = isAdmin && (req.query.includeInactive === '1' || req.query.includeInactive === 'true');
+            const categories = await categoriesService.listCategories({
+                includeInactive,
+                domain: req.query.domain || null
+            });
+            res.json({ success: true, count: categories.length, categories });
+        } catch (err) { next(err); }
+    }
+
+    async createCategory(req, res, next) {
+        try {
+            const category = await categoriesService.createCategory(req.body || {}, req.user);
+            res.status(201).json({ success: true, category });
+        } catch (err) { next(err); }
+    }
+
+    async updateCategory(req, res, next) {
+        try {
+            const category = await categoriesService.updateCategory(req.params.id, req.body || {}, req.user);
+            res.json({ success: true, category });
+        } catch (err) { next(err); }
+    }
+
+    async deleteCategory(req, res, next) {
+        try {
+            const result = await categoriesService.deleteCategory(req.params.id, req.user);
+            res.json({ success: true, ...result });
+        } catch (err) { next(err); }
+    }
+
+    async createPartnerProfile(req, res, next) {
+        try {
+            const result = await categoriesService.adminCreatePartnerProfile(req.body || {}, req.user);
+            res.status(201).json({ success: true, ...result });
+        } catch (err) { next(err); }
     }
 
     async getById(req, res, next) {

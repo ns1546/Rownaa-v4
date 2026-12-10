@@ -108,6 +108,7 @@
   <script src="js/admin-export-vault.js?v=1" defer></script>
   <script src="js/admin-universe-dispatch.js?v=1" defer></script>
   <script src="js/admin-trash-vault.js?v=1" defer></script>
+  <script src="js/admin-fleet-categories.js?v=1" defer></script>
   <script type="module" src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
@@ -1831,7 +1832,8 @@
           <i class="ph ph-shield-check"></i> Roles &amp; Users
         </a>
         <a href="javascript:void(0)" role="button" class="nav-item" onclick="switchTab('trash', this); return false;">
-          <i class="ph ph-trash"></i> Trash &amp; Recovery <span class="nav-badge" id="admin-badge-trash" style="display:none">0</span>
+          <i class="ph ph-trash"></i> Trash &amp; Recovery <span class="nav-badge" id="admin-badge-trash"
+            style="display:none">0</span>
         </a>
         <a href="javascript:void(0)" role="button" class="nav-item" onclick="switchTab('profile', this); return false;">
           <i class="ph ph-user-circle"></i> My Profile &amp; Password
@@ -2065,46 +2067,51 @@
             aria-label="Open Dispatch Performance SLA Command Center" onclick="openDispatchPerformanceCenter()"
             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDispatchPerformanceCenter();}">
             <div class="cb-tile-top" style="margin-bottom:8px; color:rgba(255,255,255,0.82);">
-                <span>Dispatch performance</span>
-                <i class="ph ph-gauge" aria-hidden="true"></i>
-              </div>
-              <div class="cb-gauge-wrap">
-                <svg viewBox="0 0 240 136" style="display:block; width:100%; height:auto; overflow:visible;" role="img"
-                  aria-label="Dispatch performance gauge">
-                  <g id="cb-gauge-ticks" style="color:var(--cb-oc-1);"></g>
-                  <path d="M30 125 A90 90 0 0 1 210 125" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="16"
-                    stroke-linecap="round" />
-                  <path id="cb-gauge-arc" d="M30 125 A90 90 0 0 1 210 125" fill="none" stroke="var(--cb-oc-1)"
-                    stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="88 100" />
-                  <circle id="cb-gauge-knob-outer" cx="203" cy="94" r="10" fill="var(--cb-ocean)"
-                    stroke="var(--cb-oc-1)" stroke-width="3" />
-                  <circle id="cb-gauge-knob-inner" cx="203" cy="94" r="4" fill="var(--cb-oc-1)" />
-                </svg>
-                <div class="cb-gauge-readout">
-                  <div class="cb-gauge-score" id="cb-gauge-score">88</div>
-                  <div class="cb-gauge-sub">of 100 points</div>
-                </div>
-              </div>
-              <div class="cb-gauge-insight" id="cb-gauge-insight">Checking live dispatch SLA...</div>
-              <div class="cb-gauge-note" id="cb-gauge-note">Live fleet clearance, driver readiness, and partner queue
-                balance.</div>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px; font-size:0.72rem; color:rgba(255,255,255,0.86);">
-                <div style="background:rgba(255,255,255,0.08); padding:5px 8px; border-radius:7px;">Unassigned: <strong id="cb-disp-unassigned">0</strong></div>
-                <div style="background:rgba(255,255,255,0.08); padding:5px 8px; border-radius:7px;">Drivers free: <strong id="cb-disp-drivers">0</strong></div>
-                <div style="background:rgba(255,255,255,0.08); padding:5px 8px; border-radius:7px;">Cars active: <strong id="cb-disp-cars">0</strong></div>
-                <div style="background:rgba(255,255,255,0.08); padding:5px 8px; border-radius:7px;">Partner queue: <strong id="cb-disp-queue">0</strong></div>
-              </div>
-              <div style="display:flex; justify-content:space-between; gap:8px; margin-top:10px; flex-wrap:wrap;">
-                <button type="button" class="cb-gauge-link"
-                  onclick="event.stopPropagation(); openDispatchPerformanceCenter()">
-                  Inspect Dispatch →
-                </button>
-                <button type="button" class="cb-gauge-link"
-                  onclick="event.stopPropagation(); navigateAndHighlightSection('regs', 'pnl-regs')">
-                  Partner queue →
-                </button>
+              <span>Dispatch performance</span>
+              <i class="ph ph-gauge" aria-hidden="true"></i>
+            </div>
+            <div class="cb-gauge-wrap">
+              <svg viewBox="0 0 240 136" style="display:block; width:100%; height:auto; overflow:visible;" role="img"
+                aria-label="Dispatch performance gauge">
+                <g id="cb-gauge-ticks" style="color:var(--cb-oc-1);"></g>
+                <path d="M30 125 A90 90 0 0 1 210 125" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="16"
+                  stroke-linecap="round" />
+                <path id="cb-gauge-arc" d="M30 125 A90 90 0 0 1 210 125" fill="none" stroke="var(--cb-oc-1)"
+                  stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="88 100" />
+                <circle id="cb-gauge-knob-outer" cx="203" cy="94" r="10" fill="var(--cb-ocean)" stroke="var(--cb-oc-1)"
+                  stroke-width="3" />
+                <circle id="cb-gauge-knob-inner" cx="203" cy="94" r="4" fill="var(--cb-oc-1)" />
+              </svg>
+              <div class="cb-gauge-readout">
+                <div class="cb-gauge-score" id="cb-gauge-score">88</div>
+                <div class="cb-gauge-sub">of 100 points</div>
               </div>
             </div>
+            <div class="cb-gauge-insight" id="cb-gauge-insight">Checking live dispatch SLA...</div>
+            <div class="cb-gauge-note" id="cb-gauge-note">Live fleet clearance, driver readiness, and partner queue
+              balance.</div>
+            <div
+              style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px; font-size:0.72rem; color:rgba(255,255,255,0.86);">
+              <div style="background:rgba(255,255,255,0.08); padding:5px 8px; border-radius:7px;">Unassigned: <strong
+                  id="cb-disp-unassigned">0</strong></div>
+              <div style="background:rgba(255,255,255,0.08); padding:5px 8px; border-radius:7px;">Drivers free: <strong
+                  id="cb-disp-drivers">0</strong></div>
+              <div style="background:rgba(255,255,255,0.08); padding:5px 8px; border-radius:7px;">Cars active: <strong
+                  id="cb-disp-cars">0</strong></div>
+              <div style="background:rgba(255,255,255,0.08); padding:5px 8px; border-radius:7px;">Partner queue: <strong
+                  id="cb-disp-queue">0</strong></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:8px; margin-top:10px; flex-wrap:wrap;">
+              <button type="button" class="cb-gauge-link"
+                onclick="event.stopPropagation(); openDispatchPerformanceCenter()">
+                Inspect Dispatch →
+              </button>
+              <button type="button" class="cb-gauge-link"
+                onclick="event.stopPropagation(); navigateAndHighlightSection('regs', 'pnl-regs')">
+                Partner queue →
+              </button>
+            </div>
+          </div>
 
           <div class="chart-card cb-col-8">
             <div class="cc-title">
@@ -2257,7 +2264,8 @@
               class="ph ph-identification-badge"></i> Drivers</div>
           <div class="pt-item" onclick="switchRegRegistryTab('organizations', this)"><i class="ph ph-buildings"></i>
             Organizations</div>
-          <div class="pt-item" data-zv-tab="export-vault" onclick="switchRegRegistryTab('export-vault', this)"><i class="ph ph-file-zip"></i> Encrypted ZIP Export</div>
+          <div class="pt-item" data-zv-tab="export-vault" onclick="switchRegRegistryTab('export-vault', this)"><i
+              class="ph ph-file-zip"></i> Encrypted ZIP Export</div>
         </div>
 
         <div id="regs-partners-section">
@@ -4595,9 +4603,11 @@
           style="background:var(--bg-panel); border:1px solid rgba(239,68,68,0.45); border-radius:var(--border-rad); padding:28px; width:100%; max-width:540px; max-height:90dvh; overflow-y:auto;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <h3 style="font-family:var(--font-display); font-size:1.18rem; font-weight:800; color:#f87171;">
-              <i class="ph ph-shield-warning"></i> Hardened 5-Gate Factory Reset</h3>
+              <i class="ph ph-shield-warning"></i> Hardened 5-Gate Factory Reset
+            </h3>
             <span id="wipe-step-badge"
-              style="font-size:0.74rem; font-weight:700; padding:4px 10px; border-radius:999px; background:rgba(239,68,68,0.16); color:#f87171;">Gate 1 of 5</span>
+              style="font-size:0.74rem; font-weight:700; padding:4px 10px; border-radius:999px; background:rgba(239,68,68,0.16); color:#f87171;">Gate
+              1 of 5</span>
           </div>
           <div id="wipe-err-box"
             style="display:none; margin-bottom:12px; padding:10px 12px; border-radius:8px; background:rgba(239,68,68,0.14); color:#fca5a5; font-size:0.82rem;">
@@ -4605,22 +4615,28 @@
 
           <div id="wipe-step-1">
             <p style="font-size:0.84rem; color:var(--text-secondary); line-height:1.55; margin-bottom:12px;">
-              Choose your reset scope. An encrypted <strong>AES-256-GCM full backup</strong> is automatically saved before any deletion so you can restore anytime. Your Super Admin login &amp; security vaults stay intact.
+              Choose your reset scope. An encrypted <strong>AES-256-GCM full backup</strong> is automatically saved
+              before any deletion so you can restore anytime. Your Super Admin login &amp; security vaults stay intact.
             </p>
             <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
-              <label style="display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--border-subtle); border-radius:8px; cursor:pointer; font-size:0.82rem;">
+              <label
+                style="display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--border-subtle); border-radius:8px; cursor:pointer; font-size:0.82rem;">
                 <input type="radio" name="wipe-scope" value="operational" checked style="margin-top:3px;" />
-                <span><strong>Operational Wipe</strong> — Clears Bookings, Payments, Vehicles, Drivers, Orgs, Users, Vouchers, Reviews &amp; Logs. Keeps Promo Posters &amp; Email Campaigns.</span>
+                <span><strong>Operational Wipe</strong> — Clears Bookings, Payments, Vehicles, Drivers, Orgs, Users,
+                  Vouchers, Reviews &amp; Logs. Keeps Promo Posters &amp; Email Campaigns.</span>
               </label>
-              <label style="display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid rgba(239,68,68,0.35); border-radius:8px; cursor:pointer; font-size:0.82rem;">
+              <label
+                style="display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid rgba(239,68,68,0.35); border-radius:8px; cursor:pointer; font-size:0.82rem;">
                 <input type="radio" name="wipe-scope" value="factory_reset" style="margin-top:3px;" />
-                <span><strong style="color:#f87171;">Full Factory Reset</strong> — Clears ALL operational data PLUS Promo Posters, uploaded poster files &amp; Email Campaigns.</span>
+                <span><strong style="color:#f87171;">Full Factory Reset</strong> — Clears ALL operational data PLUS
+                  Promo Posters, uploaded poster files &amp; Email Campaigns.</span>
               </label>
             </div>
             <label for="wipe-ack-backup"
               style="display:flex; align-items:flex-start; gap:10px; font-size:0.84rem; color:var(--text-primary); cursor:pointer;">
               <input type="checkbox" id="wipe-ack-backup" style="margin-top:3px;" />
-              <span><strong>Gate 1:</strong> I confirm Super Admin authorization and mandatory encrypted pre-reset backup creation.</span>
+              <span><strong>Gate 1:</strong> I confirm Super Admin authorization and mandatory encrypted pre-reset
+                backup creation.</span>
             </label>
             <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
               <button type="button" class="btn btn-outline" onclick="closeWipeWizard()">Cancel</button>
@@ -4630,43 +4646,58 @@
 
           <div id="wipe-step-2" style="display:none;">
             <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:12px;">
-              <strong>Gate 2 (Re-Authentication):</strong> Enter your Super Admin password. 3 wrong attempts trigger a 15-minute security lockout.
+              <strong>Gate 2 (Re-Authentication):</strong> Enter your Super Admin password. 3 wrong attempts trigger a
+              15-minute security lockout.
             </p>
-            <label for="wipe-admin-password" class="f-label" style="display:block; margin-bottom:6px;">Super Admin Password *</label>
-            <input type="password" id="wipe-admin-password" class="f-input" style="width:100%;" placeholder="Enter Super Admin password" />
+            <label for="wipe-admin-password" class="f-label" style="display:block; margin-bottom:6px;">Super Admin
+              Password *</label>
+            <input type="password" id="wipe-admin-password" class="f-input" style="width:100%;"
+              placeholder="Enter Super Admin password" />
             <div style="display:flex; justify-content:space-between; gap:10px; margin-top:20px;">
               <button type="button" class="btn btn-outline" onclick="wipeWizardGo(1)">← Back</button>
-              <button type="button" id="btn-wipe-req-challenge" class="btn btn-primary" onclick="requestFactoryResetChallengeUI(this)">Verify &amp; Issue Security Challenge →</button>
+              <button type="button" id="btn-wipe-req-challenge" class="btn btn-primary"
+                onclick="requestFactoryResetChallengeUI(this)">Verify &amp; Issue Security Challenge →</button>
             </div>
           </div>
 
           <div id="wipe-step-3" style="display:none;">
             <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:10px;">
-              <strong>Gate 3 (Dynamic Challenge &amp; Cooldown):</strong> Enter the single-use challenge code below after the anti-rush cooldown finishes.
+              <strong>Gate 3 (Dynamic Challenge &amp; Cooldown):</strong> Enter the single-use challenge code below
+              after the anti-rush cooldown finishes.
             </p>
-            <div style="padding:10px 14px; border-radius:8px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+            <div
+              style="padding:10px 14px; border-radius:8px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
               <span style="font-size:0.82rem; color:var(--text-secondary);">Challenge Code:</span>
-              <code id="wipe-challenge-display" style="font-size:1.05rem; font-weight:800; color:#f87171; letter-spacing:1px;">--</code>
+              <code id="wipe-challenge-display"
+                style="font-size:1.05rem; font-weight:800; color:#f87171; letter-spacing:1px;">--</code>
             </div>
-            <label for="wipe-challenge-code" class="f-label" style="display:block; margin-bottom:6px;">Type Challenge Code *</label>
-            <input type="text" id="wipe-challenge-code" class="f-input" style="width:100%; font-family:monospace; text-transform:uppercase;" placeholder="FR-XXXXXX" />
+            <label for="wipe-challenge-code" class="f-label" style="display:block; margin-bottom:6px;">Type Challenge
+              Code *</label>
+            <input type="text" id="wipe-challenge-code" class="f-input"
+              style="width:100%; font-family:monospace; text-transform:uppercase;" placeholder="FR-XXXXXX" />
             <div id="wipe-email-otp-wrap" style="display:none; margin-top:12px;">
-              <label for="wipe-email-otp" class="f-label" style="display:block; margin-bottom:6px;">Email Security OTP <span id="wipe-email-masked" style="color:var(--text-tertiary);"></span> *</label>
-              <input type="text" id="wipe-email-otp" class="f-input" style="width:100%; font-family:monospace;" placeholder="6-digit OTP from email" />
+              <label for="wipe-email-otp" class="f-label" style="display:block; margin-bottom:6px;">Email Security OTP
+                <span id="wipe-email-masked" style="color:var(--text-tertiary);"></span> *</label>
+              <input type="text" id="wipe-email-otp" class="f-input" style="width:100%; font-family:monospace;"
+                placeholder="6-digit OTP from email" />
             </div>
             <div id="wipe-cooldown-note" style="font-size:0.78rem; color:#fbbf24; margin-top:10px;"></div>
             <div style="display:flex; justify-content:space-between; gap:10px; margin-top:20px;">
               <button type="button" class="btn btn-outline" onclick="wipeWizardGo(2)">← Back</button>
-              <button type="button" id="btn-wipe-gate4" class="btn btn-primary" onclick="wipeWizardNext(4)">Continue to Gate 4 →</button>
+              <button type="button" id="btn-wipe-gate4" class="btn btn-primary" onclick="wipeWizardNext(4)">Continue to
+                Gate 4 →</button>
             </div>
           </div>
 
           <div id="wipe-step-4" style="display:none;">
             <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:12px;">
-              <strong>Gate 4 (Exact Confirmation Phrase):</strong> Type <code style="color:#f87171;">FACTORY RESET ROWNAA</code> exactly below.
+              <strong>Gate 4 (Exact Confirmation Phrase):</strong> Type <code
+                style="color:#f87171;">FACTORY RESET ROWNAA</code> exactly below.
             </p>
-            <label for="wipe-confirm-phrase" class="f-label" style="display:block; margin-bottom:6px;">Confirmation Phrase *</label>
-            <input type="text" id="wipe-confirm-phrase" class="f-input" style="width:100%; font-family:monospace;" placeholder="FACTORY RESET ROWNAA" />
+            <label for="wipe-confirm-phrase" class="f-label" style="display:block; margin-bottom:6px;">Confirmation
+              Phrase *</label>
+            <input type="text" id="wipe-confirm-phrase" class="f-input" style="width:100%; font-family:monospace;"
+              placeholder="FACTORY RESET ROWNAA" />
             <div style="display:flex; justify-content:space-between; gap:10px; margin-top:20px;">
               <button type="button" class="btn btn-outline" onclick="wipeWizardGo(3)">← Back</button>
               <button type="button" class="btn btn-primary" onclick="wipeWizardNext(5)">Continue to Gate 5 →</button>
@@ -4675,7 +4706,8 @@
 
           <div id="wipe-step-5" style="display:none;">
             <p style="font-size:0.84rem; color:#fca5a5; line-height:1.5; margin-bottom:14px;">
-              <strong>Gate 5 (Final Execution):</strong> An encrypted AES-256-GCM snapshot will be stored in the Restore Ledger immediately before clearing the selected data scope.
+              <strong>Gate 5 (Final Execution):</strong> An encrypted AES-256-GCM snapshot will be stored in the Restore
+              Ledger immediately before clearing the selected data scope.
             </p>
             <label for="wipe-final-ack"
               style="display:flex; align-items:flex-start; gap:10px; font-size:0.84rem; color:var(--text-primary); cursor:pointer;">
@@ -4685,7 +4717,8 @@
             <div style="display:flex; justify-content:space-between; gap:10px; margin-top:22px;">
               <button type="button" class="btn btn-outline" onclick="wipeWizardGo(4)">← Back</button>
               <button type="button" id="btn-exec-wipe" class="btn btn-primary"
-                style="background:#dc2626; border-color:#dc2626; color:#fff;" onclick="executeFourStepWipe(this)">Backup &amp; Execute Reset</button>
+                style="background:#dc2626; border-color:#dc2626; color:#fff;" onclick="executeFourStepWipe(this)">Backup
+                &amp; Execute Reset</button>
             </div>
           </div>
         </div>
@@ -4867,14 +4900,16 @@
             <h1 class="ph-title">Fleet Inventory.</h1>
             <p class="ph-subtitle">Manage available vehicles across all categories.</p>
           </div>
-          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
             <button class="btn btn-outline" onclick="toggleInventoryTrash()" id="btn-inv-trash">View
               Trash</button>
-            <button class="btn btn-outline" onclick="openStaffFleetRegModal()"><i class="ph ph-buildings"></i>
-              Partner
-              Fleet Reg</button>
+            <button class="btn btn-outline" onclick="openQuickPartnerModal('owner_driver')"><i
+                class="ph ph-user-plus"></i>
+              + Driver / Owner</button>
+            <button class="btn btn-outline" onclick="openCategoryProfileModal()"><i class="ph ph-squares-four"></i>
+              + Category Profile</button>
             <button class="btn btn-primary" id="btn-inv-add-vehicle" onclick="openVehicleProfileModal()"><i
-                class="ph ph-plus"></i> Add New Vehicle</button>
+                class="ph ph-plus"></i> Add New Car</button>
           </div>
         </div>
 
@@ -4893,6 +4928,8 @@
             <i class="ph ph-plus"></i> Add
           </button>
         </div>
+
+        <div id="admin-category-profiles-section" class="animate-slide d-1"></div>
 
         <div id="inv-filter-bar" class="filter-bar m-collapsible-filters animate-slide d-1"
           style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
@@ -4990,15 +5027,14 @@
               </div>
               <div>
                 <label class="f-label" style="display:block; margin-bottom:6px;">Category / Type *</label>
-                <select id="veh-prof-category" aria-label="Vehicle category" class="f-input" style="width:100%;">
-                  <option value="Sedan (Economy)">Sedan (Economy)</option>
-                  <option value="Sedan (Standard)">Sedan (Standard)</option>
-                  <option value="Sedan (Premium)">Sedan (Premium)</option>
-                  <option value="Microbus">Microbus (Noah / X-Noah)</option>
-                  <option value="Van / Microbus">Van / HiAce (11-14 Seats)</option>
-                  <option value="Luxury SUV">Luxury SUV (Prado / Harrier)</option>
-                  <option value="Ambulance (AC)">Ambulance (AC)</option>
-                  <option value="Ambulance (ICU)">Ambulance (ICU)</option>
+                <select id="veh-prof-category" aria-label="Vehicle category" class="f-input" style="width:100%;"
+                  onchange="onVehicleCategoryChanged(this.value)">
+                  <option value="sedan_economy">Sedan Economy</option>
+                  <option value="sedan_standard">Sedan (Standard)</option>
+                  <option value="sedan_premium">Sedan Premium</option>
+                  <option value="noah">Noah</option>
+                  <option value="hiace">HiAce</option>
+                  <option value="luxury_prado">Luxury (Prado/Camry)</option>
                 </select>
               </div>
             </div>
@@ -5033,12 +5069,200 @@
                   value="hourly, airport, intercity, tour" />
               </div>
             </div>
+
+            <div class="modal-grid-2">
+              <div>
+                <label class="f-label"
+                  style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <span>Owner / Partner</span>
+                  <a href="javascript:void(0)" onclick="openQuickPartnerModal('owner')"
+                    style="font-size:0.72rem; color:var(--accent); font-weight:700;">+ New Owner</a>
+                </label>
+                <select id="veh-prof-owner" aria-label="Vehicle Owner" class="f-input" style="width:100%;">
+                  <option value="">Platform Fleet (No specific owner)</option>
+                </select>
+              </div>
+              <div>
+                <label class="f-label"
+                  style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <span>Assigned Chauffeur / Driver</span>
+                  <a href="javascript:void(0)" onclick="openQuickPartnerModal('driver')"
+                    style="font-size:0.72rem; color:var(--accent); font-weight:700;">+ New Driver</a>
+                </label>
+                <select id="veh-prof-driver" aria-label="Assigned Driver" class="f-input" style="width:100%;">
+                  <option value="">Unassigned (Assign later)</option>
+                </select>
+              </div>
+            </div>
           </div>
 
           <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:22px; flex-wrap:wrap;">
             <button type="button" class="btn btn-outline" onclick="closeVehicleProfileModal()">Cancel</button>
             <button type="button" class="btn btn-primary" onclick="saveVehicleProfile()"><i class="ph ph-check"></i>
               Save Vehicle Profile</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal: Create / Edit Vehicle Category Profile -->
+      <div id="categoryProfileModal" onclick="if(event.target===this)closeCategoryProfileModal()"
+        style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(8px); z-index:9999; align-items:center; justify-content:center; padding:20px; overflow-y:auto;">
+        <div
+          style="background:var(--bg-panel); border:1px solid var(--border-strong); border-radius:var(--border-rad); padding:28px; width:100%; max-width:540px; max-height:90dvh; overflow-y:auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; gap:12px;">
+            <h3 id="cat-prof-modal-title"
+              style="font-family:var(--font-display); font-size:1.2rem; font-weight:800; margin:0;">Create Vehicle
+              Category Profile</h3>
+            <button type="button" class="btn-icon" aria-label="Close category modal" style="border:none;"
+              onclick="closeCategoryProfileModal()"><i class="ph ph-x"></i></button>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:13px;">
+            <div class="modal-photo-row">
+              <img id="cat-prof-preview" src="assets/real/toyota-premio.jpg" alt="Category Preview"
+                style="width:110px; height:72px; border-radius:8px; object-fit:cover; background:#111; border:1px solid var(--border-strong); flex-shrink:0;" />
+              <div style="flex:1 1 180px; min-width:0;">
+                <label class="f-label" style="display:block; margin-bottom:4px;">Category Cover Photo URL or
+                  Upload</label>
+                <input type="text" id="cat-prof-image" class="f-input"
+                  style="width:100%; font-size:0.8rem; margin-bottom:6px;"
+                  placeholder="assets/real/toyota-premio.jpg or https://..."
+                  oninput="document.getElementById('cat-prof-preview').src = this.value || 'assets/real/toyota-premio.jpg'" />
+                <input type="file" id="cat-prof-file" accept="image/*" onchange="handleCategoryPhotoUpload(this)"
+                  style="font-size:0.75rem; color:var(--text-secondary); max-width:100%;" />
+              </div>
+            </div>
+            <div class="modal-grid-2">
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Category Name *</label>
+                <input type="text" id="cat-prof-name" class="f-input" style="width:100%;"
+                  placeholder="e.g. Executive SUV" />
+              </div>
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Category Key / ID</label>
+                <input type="text" id="cat-prof-id" class="f-input" style="width:100%; font-family:monospace;"
+                  placeholder="auto-generated if blank" />
+              </div>
+            </div>
+            <div class="modal-grid-3">
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Domain</label>
+                <select id="cat-prof-domain" class="f-input" style="width:100%;">
+                  <option value="car">Car / Fleet</option>
+                  <option value="ambulance">Ambulance</option>
+                </select>
+              </div>
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Base 4h Rate (৳)</label>
+                <input type="number" id="cat-prof-rate" class="f-input" style="width:100%;" value="2500" min="0" />
+              </div>
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Per-KM Rate (৳)</label>
+                <input type="number" id="cat-prof-perkm" class="f-input" style="width:100%;" value="40" min="0" />
+              </div>
+            </div>
+            <div class="modal-grid-2">
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Default Seats</label>
+                <input type="number" id="cat-prof-seats" class="f-input" style="width:100%;" value="4" min="1"
+                  max="60" />
+              </div>
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Default Bags</label>
+                <input type="number" id="cat-prof-bags" class="f-input" style="width:100%;" value="2" min="0"
+                  max="30" />
+              </div>
+            </div>
+            <div>
+              <label class="f-label" style="display:block; margin-bottom:6px;">Public Description</label>
+              <input type="text" id="cat-prof-desc" class="f-input" style="width:100%;"
+                placeholder="Short description visible in Customer Panel & Find Cars" />
+            </div>
+            <div style="display:flex; gap:18px; flex-wrap:wrap; font-size:0.84rem;">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                <input type="checkbox" id="cat-prof-public" checked /> Show in Customer Panel &amp; Public Fleet
+              </label>
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                <input type="checkbox" id="cat-prof-active" checked /> Active Category
+              </label>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:20px;">
+            <button type="button" class="btn btn-outline" onclick="closeCategoryProfileModal()">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="saveCategoryProfile(this)">Save Category
+              Profile</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal: Admin Quick-Create Driver / Owner Profile -->
+      <div id="quickPartnerModal" onclick="if(event.target===this)closeQuickPartnerModal()"
+        style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(8px); z-index:9999; align-items:center; justify-content:center; padding:20px; overflow-y:auto;">
+        <div
+          style="background:var(--bg-panel); border:1px solid var(--border-strong); border-radius:var(--border-rad); padding:28px; width:100%; max-width:520px; max-height:90dvh; overflow-y:auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <h3 style="font-family:var(--font-display); font-size:1.2rem; font-weight:800; margin:0;">Create Verified
+              Driver / Owner Profile</h3>
+            <button type="button" class="btn-icon" aria-label="Close partner modal" style="border:none;"
+              onclick="closeQuickPartnerModal()"><i class="ph ph-x"></i></button>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+              <label class="f-label" style="display:block; margin-bottom:6px;">Account Type *</label>
+              <select id="qp-mode" class="f-input" style="width:100%;">
+                <option value="owner_driver">Solo Owner-Driver (Chauffeur &amp; Car Owner)</option>
+                <option value="owner">Fleet Owner Only</option>
+                <option value="driver">Chauffeur Driver Only</option>
+              </select>
+            </div>
+            <div class="modal-grid-2">
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Full Name *</label>
+                <input type="text" id="qp-name" class="f-input" style="width:100%;"
+                  placeholder="e.g. Md. Karim Uddin" />
+              </div>
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Phone Number *</label>
+                <input type="text" id="qp-phone" class="f-input" style="width:100%;" placeholder="017XXXXXXXX" />
+              </div>
+            </div>
+            <div class="modal-grid-2">
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Email (Optional)</label>
+                <input type="email" id="qp-email" class="f-input" style="width:100%;"
+                  placeholder="driver@example.com" />
+              </div>
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">City / Hub Zone</label>
+                <input type="text" id="qp-zone" class="f-input" style="width:100%;" value="Dhaka" />
+              </div>
+            </div>
+            <div class="modal-grid-2">
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Driving License #</label>
+                <input type="text" id="qp-license" class="f-input" style="width:100%;" placeholder="DL-DH-..." />
+              </div>
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">NID Number</label>
+                <input type="text" id="qp-nid" class="f-input" style="width:100%;" placeholder="10 or 17 digit NID" />
+              </div>
+            </div>
+            <div class="modal-grid-2">
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Organization Name (Optional)</label>
+                <input type="text" id="qp-org" class="f-input" style="width:100%;"
+                  placeholder="e.g. Dhaka Prime Motors" />
+              </div>
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Initial Password (Optional)</label>
+                <input type="password" id="qp-password" class="f-input" style="width:100%;"
+                  placeholder="Auto-generated if blank" />
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:20px;">
+            <button type="button" class="btn btn-outline" onclick="closeQuickPartnerModal()">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="saveQuickPartnerProfile(this)">Create Verified
+              Profile</button>
           </div>
         </div>
       </div>
@@ -9711,7 +9935,7 @@
       if (!m) return;
       const existing = id ? adminVouchersCache.find(v => v.id === id) : null;
       document.getElementById('vch-edit-id').value = existing ? existing.id : '';
-      document.getElementById('voucher-modal-title').textContent = existing ? `Edit Voucher (${existing.code})` : 'Create Admin Voucher';
+      document.getElementById('voucher-modal-title').textContent = existing ? `Edit Voucher(${ existing.code })` : 'Create Admin Voucher';
       document.getElementById('vch-code').value = existing ? existing.code : '';
       document.getElementById('vch-code').disabled = Boolean(existing);
       document.getElementById('vch-title').value = existing ? (existing.title || '') : '';
@@ -9758,13 +9982,13 @@
         applicableService: document.getElementById('vch-applicableService').value || 'all',
         maxUsesTotal: maxTotalRaw ? Number(maxTotalRaw) : null,
         maxUsesPerUser: maxPerUserRaw ? Number(maxPerUserRaw) : null,
-        expiresAt: expRaw ? `${expRaw}T23:59:59.000Z` : null,
+        expiresAt: expRaw ? `${ expRaw } T23: 59: 59.000Z` : null,
         firstRideOnly: document.getElementById('vch-firstRideOnly').checked,
         isActive: document.getElementById('vch-isActive').checked
       };
       if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
       try {
-        const res = await fetch(editId ? `/api/vouchers/${encodeURIComponent(editId)}` : '/api/vouchers', {
+        const res = await fetch(editId ? `/ api / vouchers / ${ encodeURIComponent(editId) } ` : '/api/vouchers', {
           method: editId ? 'PUT' : 'POST',
           credentials: 'include',
           headers: getAdminAuthHeaders(),
@@ -9787,17 +10011,17 @@
     window.toggleAdminVoucher = async function (id) {
       if (!id) return;
       try {
-        const res = await fetch(`/api/vouchers/${encodeURIComponent(id)}/toggle`, {
-          method: 'PATCH',
-          credentials: 'include',
+        const res = await fetch(`/ api / vouchers / ${ encodeURIComponent(id) }/toggle`, {
+      method: 'PATCH',
+        credentials: 'include',
           headers: getAdminAuthHeaders()
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.success) alert(data.error || 'Could not toggle voucher status.');
-        await renderAdminVouchers();
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) alert(data.error || 'Could not toggle voucher status.');
+    await renderAdminVouchers();
       } catch (e) {
-        alert('Network error toggling voucher.');
-      }
+      alert('Network error toggling voucher.');
+    }
     };
 
     window.deleteAdminVoucher = async function (id) {
@@ -10424,13 +10648,13 @@
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
               <button type="button" class="btn btn-outline btn-sm" data-pay-id="${escHtml(p.id)}" onclick="openAdminPaymentModal(this.dataset.payId)"><i class="ph ph-path"></i> Track</button>
               ${isPendingManual
-                ? `<button type="button" class="btn btn-primary btn-sm" data-pay-id="${escHtml(p.id)}" onclick="verifyAdminManualPayment(this.dataset.payId,'approve',this)"><i class="ph ph-check"></i> Verify</button>
+              ? `<button type="button" class="btn btn-primary btn-sm" data-pay-id="${escHtml(p.id)}" onclick="verifyAdminManualPayment(this.dataset.payId,'approve',this)"><i class="ph ph-check"></i> Verify</button>
                    <button type="button" class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger);" data-pay-id="${escHtml(p.id)}" onclick="verifyAdminManualPayment(this.dataset.payId,'reject',this)"><i class="ph ph-x"></i> Reject</button>`
-                : (canQuickMarkPaid
-                  ? `<button type="button" class="btn btn-primary btn-sm" data-pay-id="${escHtml(p.id)}" onclick="verifyAdminManualPayment(this.dataset.payId,'approve',this)"><i class="ph ph-check"></i> Mark Paid</button>`
-                  : (canRetryReject
-                    ? `<button type="button" class="btn btn-outline btn-sm" data-pay-id="${escHtml(p.id)}" onclick="verifyAdminManualPayment(this.dataset.payId,'approve',this)">Approve Override</button>`
-                    : (p.bookingId ? `<a href="invoice.html?id=${encodeURIComponent(p.bookingId)}" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;"><i class="ph ph-receipt"></i> Invoice</a>` : '')))}
+              : (canQuickMarkPaid
+                ? `<button type="button" class="btn btn-primary btn-sm" data-pay-id="${escHtml(p.id)}" onclick="verifyAdminManualPayment(this.dataset.payId,'approve',this)"><i class="ph ph-check"></i> Mark Paid</button>`
+                : (canRetryReject
+                  ? `<button type="button" class="btn btn-outline btn-sm" data-pay-id="${escHtml(p.id)}" onclick="verifyAdminManualPayment(this.dataset.payId,'approve',this)">Approve Override</button>`
+                  : (p.bookingId ? `<a href="invoice.html?id=${encodeURIComponent(p.bookingId)}" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;"><i class="ph ph-receipt"></i> Invoice</a>` : '')))}
             </div>
           `;
 
@@ -10616,27 +10840,27 @@
         }
         return `"${s.replace(/"/g, '""')}"`;
       };
-    let csv = 'Date,Booking ID,Service,Car Fare,Decoration (100% Rownaa),Commission (10% Car),Net to Owner (90% Car),Status\n';
-    completed.forEach(b => {
-      const carFare = (b.carFare !== undefined && b.carFare !== null)
-        ? Number(b.carFare)
-        : (parseInt(String(b.price || '0').replace(/[^0-9]/g, ''), 10) || 2500);
-      const decCharge = Number(b.decorationCharge || 0);
-      const fee = Math.round(carFare * 0.10);
-      const net = carFare - fee;
-      csv += `${csvCell((b.dateTime || '').split(' ')[0])},${csvCell(b.id)},${csvCell(b.service || '')},${carFare},${decCharge},${fee},${net},${csvCell(b.status)}\n`;
-    });
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    if (typeof URL.createObjectURL === 'function') {
-      link.href = URL.createObjectURL(blob);
-    } else {
-      link.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
-    }
-    link.setAttribute('download', `rownaa-financial-report-${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+      let csv = 'Date,Booking ID,Service,Car Fare,Decoration (100% Rownaa),Commission (10% Car),Net to Owner (90% Car),Status\n';
+      completed.forEach(b => {
+        const carFare = (b.carFare !== undefined && b.carFare !== null)
+          ? Number(b.carFare)
+          : (parseInt(String(b.price || '0').replace(/[^0-9]/g, ''), 10) || 2500);
+        const decCharge = Number(b.decorationCharge || 0);
+        const fee = Math.round(carFare * 0.10);
+        const net = carFare - fee;
+        csv += `${csvCell((b.dateTime || '').split(' ')[0])},${csvCell(b.id)},${csvCell(b.service || '')},${carFare},${decCharge},${fee},${net},${csvCell(b.status)}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      if (typeof URL.createObjectURL === 'function') {
+        link.href = URL.createObjectURL(blob);
+      } else {
+        link.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+      }
+      link.setAttribute('download', `rownaa-financial-report-${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     };
 
     window.handleCustSearch = function (e) {
@@ -11797,8 +12021,9 @@
       if (normId === 'pricing' && typeof window.renderPricingAdmin === 'function') {
         window.renderPricingAdmin();
       }
-      if (normId === 'inventory' && typeof renderInventory === 'function') {
-        renderInventory();
+      if (normId === 'inventory') {
+        if (typeof window.renderAdminCategoryProfiles === 'function') window.renderAdminCategoryProfiles();
+        if (typeof renderInventory === 'function') renderInventory();
       }
       if (normId === 'subs' && typeof renderAdminPlans === 'function') {
         renderAdminPlans();
@@ -12535,7 +12760,8 @@
       <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
         <h2 id="ji-title" style="font-family:var(--font-display); font-size:1.15rem; margin:0;">Customer Journey &amp;
           Outreach</h2>
-        <button type="button" class="btn-icon" aria-label="Close modal" onclick="window.closeJourneyOutreachModal()" style="border:none; cursor:pointer;"><i class="ph ph-x"></i></button>
+        <button type="button" class="btn-icon" aria-label="Close modal" onclick="window.closeJourneyOutreachModal()"
+          style="border:none; cursor:pointer;"><i class="ph ph-x"></i></button>
       </div>
 
       <div id="ji-summary"

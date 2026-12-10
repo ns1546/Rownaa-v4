@@ -100,16 +100,17 @@ class InventoryRepository {
 
         await db.execute(
             `INSERT INTO inventory (
-                id, name, category, image, seats, bags, hasAc, serviceTags, 
+                id, name, category, categoryId, image, seats, bags, hasAc, serviceTags, 
                 baseRate, isActive, ownerId, registration, createdAt,
                 lat, lng, currentZone,
                 organizationId, vehicleType, registrationCase, primaryDriverId, approvalStatus,
                 model, year, color, equipmentChecklist, photosJson, documentsJson
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 car.id,
                 car.name,
                 car.category,
+                car.categoryId || null,
                 car.image || 'assets/hero-car.png',
                 car.seats || 4,
                 car.bags || 2,
@@ -151,7 +152,7 @@ class InventoryRepository {
 
         await db.execute(
             `UPDATE inventory SET
-                name = ?, category = ?, image = ?, seats = ?, bags = ?,
+                name = ?, category = ?, categoryId = ?, image = ?, seats = ?, bags = ?,
                 hasAc = ?, serviceTags = ?, baseRate = ?, isActive = ?,
                 ownerId = ?, registration = ?, deletedAt = ?,
                 lat = ?, lng = ?, currentZone = ?,
@@ -162,6 +163,7 @@ class InventoryRepository {
             [
                 merged.name,
                 merged.category,
+                merged.categoryId || null,
                 merged.image,
                 merged.seats,
                 merged.bags,

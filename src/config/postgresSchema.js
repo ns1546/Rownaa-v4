@@ -525,6 +525,28 @@ ALTER TABLE notifications ADD COLUMN IF NOT EXISTS "deletedAt" TEXT;
 ALTER TABLE notifications ADD COLUMN IF NOT EXISTS "deletedBy" TEXT;
 ALTER TABLE customer_journey_sessions ADD COLUMN IF NOT EXISTS "deletedAt" TEXT;
 ALTER TABLE customer_journey_sessions ADD COLUMN IF NOT EXISTS "deletedBy" TEXT;
+
+CREATE TABLE IF NOT EXISTS vehicle_categories (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    domain TEXT DEFAULT 'car',
+    description TEXT,
+    image TEXT,
+    seats INTEGER DEFAULT 4,
+    bags INTEGER DEFAULT 2,
+    "hasAc" INTEGER DEFAULT 1,
+    "baseRate" DOUBLE PRECISION DEFAULT 2000,
+    "perKmRate" DOUBLE PRECISION DEFAULT 40,
+    "serviceTags" TEXT DEFAULT '["hourly","airport","intercity","corporate","tour"]',
+    "sortOrder" INTEGER DEFAULT 0,
+    "isActive" INTEGER DEFAULT 1,
+    "showInPublic" INTEGER DEFAULT 1,
+    "deletedAt" TEXT,
+    "deletedBy" TEXT,
+    "createdAt" TEXT NOT NULL,
+    "updatedAt" TEXT
+);
+ALTER TABLE inventory ADD COLUMN IF NOT EXISTS "categoryId" TEXT;
 `;
 
 module.exports = { POSTGRES_DDL };

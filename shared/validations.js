@@ -181,6 +181,7 @@ const calculatePricingSchema = z.object({
 const staffVehicleSchema = z.object({
     name: z.string().min(2).max(120),
     category: z.string().min(2).max(80),
+    categoryId: z.string().max(100).optional().nullable(),
     vehicleType: z.enum(['car', 'ambulance']).optional(),
     model: z.string().optional(),
     year: z.union([z.string(), z.number()]).transform(v => String(v)).optional(),
@@ -371,6 +372,39 @@ const createCarSchema = z.object({
 });
 
 const updateCarSchema = createCarSchema.partial();
+
+const createCategoryProfileSchema = z.object({
+    id: z.string().trim().min(2).max(80).regex(/^[a-z0-9_-]+$/i, 'Category ID may only contain letters, numbers, _ or -').optional(),
+    name: z.string().trim().min(2).max(100),
+    domain: z.enum(['car', 'ambulance']).optional().default('car'),
+    description: z.string().trim().max(400).optional().nullable(),
+    image: safeImageDataOrPath(8_000_000).optional().nullable(),
+    seats: z.union([z.number(), z.string()]).transform(v => parseInt(v, 10) || 4).pipe(z.number().int().min(1).max(60)).optional().default(4),
+    bags: z.union([z.number(), z.string()]).transform(v => parseInt(v, 10) || 2).pipe(z.number().int().min(0).max(40)).optional().default(2),
+    hasAc: z.union([z.boolean(), z.number()]).transform(v => Boolean(v)).optional().default(true),
+    baseRate: z.union([z.number(), z.string()]).transform(v => Number(v) || 0).pipe(z.number().min(0).max(1000000)).optional().default(2000),
+    perKmRate: z.union([z.number(), z.string()]).transform(v => Number(v) || 0).pipe(z.number().min(0).max(10000)).optional().default(40),
+    serviceTags: z.union([z.array(z.string()), z.string()]).optional(),
+    sortOrder: z.union([z.number(), z.string()]).transform(v => parseInt(v, 10) || 0).optional().default(0),
+    isActive: z.union([z.boolean(), z.number()]).transform(v => Boolean(v)).optional().default(true),
+    showInPublic: z.union([z.boolean(), z.number()]).transform(v => Boolean(v)).optional().default(true),
+    syncPricing: z.boolean().optional().default(true),
+});
+
+const updateCategoryProfileSchema = createCategoryProfileSchema.partial();
+
+const adminCreatePartnerProfileSchema = z.object({
+    mode: z.enum(['owner_driver', 'owner', 'driver']).default('owner_driver'),
+    name: z.string().trim().min(2).max(120),
+    phone: z.string().trim().min(5).max(40),
+    email: z.string().trim().email().max(150).optional().or(z.literal('')).nullable(),
+    password: safePasswordStr.optional().or(z.literal('')).nullable(),
+    licenseNumber: z.string().trim().max(80).optional().nullable(),
+    nidNumber: z.string().trim().max(60).optional().nullable(),
+    organizationName: z.string().trim().max(140).optional().nullable(),
+    zones: z.string().trim().max(120).optional().default('Dhaka'),
+    status: z.enum(['approved', 'pending']).optional().default('approved'),
+});
 
 const approveVehicleSchema = z.object({
     approvalStatus: z.enum(['approved', 'rejected', 'pending']),
@@ -956,6 +990,9 @@ module.exports = {
     approveOrganizationSchema,
     createCarSchema,
     updateCarSchema,
+    createCategoryProfileSchema,
+    updateCategoryProfileSchema,
+    adminCreatePartnerProfileSchema,
     updateProfileSchema,
     payoutMethodSchema,
     customerNoteSchema,

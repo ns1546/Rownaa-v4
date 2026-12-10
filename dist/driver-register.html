@@ -2394,13 +2394,15 @@
               <div class="f-group">
                 <label class="f-label" style="font-size:0.75rem;">Car Category</label>
                 <select class="f-control no-prefix" aria-label="Car category" onchange="updateVehicleField(${idx}, 'carCategory', this.value)">
-                  <option value="sedan_economy" ${v.carCategory === 'sedan_economy' ? 'selected' : ''}>Sedan Economy</option>
-                  <option value="sedan_standard" ${(v.carCategory || 'sedan_standard') === 'sedan_standard' ? 'selected' : ''}>Sedan (Standard)</option>
-                  <option value="sedan_premium" ${v.carCategory === 'sedan_premium' ? 'selected' : ''}>Sedan Premium</option>
-                  <option value="noah" ${v.carCategory === 'noah' ? 'selected' : ''}>Noah</option>
-                  <option value="chander_gari" ${v.carCategory === 'chander_gari' ? 'selected' : ''}>Chander Gari</option>
-                  <option value="hiace" ${v.carCategory === 'hiace' ? 'selected' : ''}>HiAce</option>
-                  <option value="luxury_prado" ${v.carCategory === 'luxury_prado' ? 'selected' : ''}>Luxury (Prado/Camry)</option>
+                  ${(Array.isArray(window._liveVehicleCategories) && window._liveVehicleCategories.filter(c => c.domain !== 'ambulance').length > 0
+                    ? window._liveVehicleCategories.filter(c => c.domain !== 'ambulance').map(c => `<option value="${escHtml(c.id)}" ${(v.carCategory || 'sedan_standard') === c.id ? 'selected' : ''}>${escHtml(c.name)} (৳${Number(c.baseRate || 2000).toLocaleString()})</option>`).join('')
+                    : `<option value="sedan_economy" ${v.carCategory === 'sedan_economy' ? 'selected' : ''}>Sedan Economy</option>
+                       <option value="sedan_standard" ${(v.carCategory || 'sedan_standard') === 'sedan_standard' ? 'selected' : ''}>Sedan (Standard)</option>
+                       <option value="sedan_premium" ${v.carCategory === 'sedan_premium' ? 'selected' : ''}>Sedan Premium</option>
+                       <option value="noah" ${v.carCategory === 'noah' ? 'selected' : ''}>Noah</option>
+                       <option value="chander_gari" ${v.carCategory === 'chander_gari' ? 'selected' : ''}>Chander Gari</option>
+                       <option value="hiace" ${v.carCategory === 'hiace' ? 'selected' : ''}>HiAce</option>
+                       <option value="luxury_prado" ${v.carCategory === 'luxury_prado' ? 'selected' : ''}>Luxury (Prado/Camry)</option>`)}
                 </select>
               </div>
             `}
@@ -4067,6 +4069,16 @@
 
       loadDriverSettings();
       applyDriverSettings();
+
+      fetch('/api/inventory/categories')
+        .then(r => r.json())
+        .then(d => {
+          if (d && d.success && Array.isArray(d.categories)) {
+            window._liveVehicleCategories = d.categories;
+            if (typeof renderVehicles === 'function') renderVehicles();
+          }
+        })
+        .catch(() => {});
 
       const savedLang = localStorage.getItem('rownaa_lang') || 'en';
       setLanguage(savedLang);

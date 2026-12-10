@@ -6392,15 +6392,18 @@
 
     window.loadCustomerBookingVehicles = async function () {
       let cars = [];
+      let liveCategories = [];
       try {
-        if (window.InventoryManager && typeof window.InventoryManager.getAll === 'function') {
-          cars = await window.InventoryManager.getAll();
-        } else if (window.location.protocol !== 'file:') {
-          const res = await fetch('/api/inventory');
+        if (window.location.protocol !== 'file:') {
+          const res = await fetch('/api/inventory?withCategories=1');
           if (res.ok) {
             const d = await res.json();
             cars = d.data || d.inventory || d.cars || [];
+            liveCategories = Array.isArray(d.categories) ? d.categories : [];
           }
+        } else if (window.InventoryManager && typeof window.InventoryManager.getAll === 'function') {
+          cars = await window.InventoryManager.getAll();
+          liveCategories = await window.InventoryManager.getCategories();
         }
       } catch (e) { }
 
@@ -6413,11 +6416,27 @@
       );
       window._cachedCustomerInventory = activeCars;
 
-      // Group vehicles by normalized Vehicle Type (category) so customers only see distinct Vehicle Types, not duplicate snake_case keys
       const typeMap = new Map();
+      // 1. Seed every active public Category Profile (synced with Pricing Engine)
+      for (const cat of liveCategories) {
+        if (cat.domain === 'ambulance' || cat.isActive === false || cat.showInPublic === false) continue;
+        const key = mapCategoryToSelectValue(cat.id || cat.name, cat.name);
+        typeMap.set(key, {
+          id: cat.id,
+          typeName: cat.name,
+          sampleName: cat.name,
+          image: cat.image || 'assets/real/toyota-premio.jpg',
+          seats: Number(cat.seats) || 4,
+          bags: Number(cat.bags) || 2,
+          minRate: Number(cat.lowestCarRate || cat.baseRate) || 2000,
+          count: Number(cat.vehicleCount) || 0
+        });
+      }
+
+      // 2. Merge individual active approved cars into their Category Profile
       for (const car of activeCars) {
         const rawType = _formatCustLabel(car.category || 'Standard Sedan', 'Standard Sedan');
-        const key = mapCategoryToSelectValue(rawType, car.name || rawType);
+        const key = mapCategoryToSelectValue(car.categoryId || rawType, car.name || rawType);
         if (!typeMap.has(key)) {
           typeMap.set(key, {
             id: car.id,

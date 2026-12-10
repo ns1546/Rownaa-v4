@@ -1,5 +1,6 @@
 const { randomUUID } = require('crypto');
 const inventoryRepo = require('./inventory.repository');
+const categoriesService = require('./categories.service');
 const { AppError } = require('../../middlewares/errorHandler');
 const cache = require('../../infrastructure/cache');
 
@@ -96,8 +97,15 @@ class InventoryService {
             ? (carData.approvalStatus || 'approved')
             : (process.env.NODE_ENV === 'production' ? 'pending' : 'approved');
 
+        const catMeta = await categoriesService.resolveCategoryMeta(
+            safeData.categoryId || safeData.category,
+            safeData.vehicleType || 'car'
+        ).catch(() => ({ categoryId: safeData.categoryId || null, categoryName: safeData.category }));
+
         const created = await inventoryRepo.create({
             ...safeData,
+            category: catMeta.categoryName || safeData.category,
+            categoryId: safeData.categoryId || catMeta.categoryId || null,
             id,
             ownerId,
             vehicleType: safeData.vehicleType || 'car',

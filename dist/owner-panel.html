@@ -2392,6 +2392,17 @@
     ];
 
     function getOwnerCategoryOptions(domain) {
+      if (Array.isArray(window._liveOwnerCategories) && window._liveOwnerCategories.length > 0) {
+        const filtered = window._liveOwnerCategories.filter(c => (c.domain || 'car') === (domain === 'ambulance' ? 'ambulance' : 'car') && c.isActive !== false);
+        if (filtered.length > 0) {
+          return filtered.map(c => ({
+            id: c.id,
+            name: `${c.name} (${c.seats || 4} Seats)`,
+            seats: Number(c.seats || 4),
+            baseFare: Number(c.baseRate || 2000)
+          }));
+        }
+      }
       if (domain === 'ambulance') {
         const live = window.PricingEngine?.config?.ambulance?.categories;
         if (Array.isArray(live) && live.length > 0) {
@@ -2477,6 +2488,13 @@
     window.openAddVehicleModal = async function () {
       const modal = document.getElementById('addVehicleModal');
       if (!modal) return;
+      try {
+        const res = await fetch('/api/inventory/categories');
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && Array.isArray(data.categories)) {
+          window._liveOwnerCategories = data.categories;
+        }
+      } catch (_) {}
       const domainEl = document.getElementById('newVehDomain');
       if (domainEl) domainEl.value = 'car';
       onOwnerVehDomainChange();

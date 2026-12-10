@@ -85,6 +85,15 @@ const DEFAULT_FLEET = window.DEFAULT_FLEET = [
   }
 ];
 
+const DEFAULT_CATEGORIES_FALLBACK = [
+  { id: 'sedan_economy', name: 'Sedan Economy', domain: 'car', seats: 4, bags: 2, hasAc: true, baseRate: 1600, perKmRate: 40, image: 'assets/real/toyota-axio.jpg', vehicleCount: 0, isActive: true, showInPublic: true },
+  { id: 'sedan_standard', name: 'Sedan (Standard)', domain: 'car', seats: 4, bags: 2, hasAc: true, baseRate: 2000, perKmRate: 40, image: 'assets/real/toyota-premio.jpg', vehicleCount: 0, isActive: true, showInPublic: true },
+  { id: 'sedan_premium', name: 'Sedan Premium', domain: 'car', seats: 4, bags: 2, hasAc: true, baseRate: 2800, perKmRate: 40, image: 'assets/real/toyota-premio.jpg', vehicleCount: 0, isActive: true, showInPublic: true },
+  { id: 'noah', name: 'Noah', domain: 'car', seats: 7, bags: 4, hasAc: true, baseRate: 3000, perKmRate: 40, image: 'assets/real/toyota-noah.jpg', vehicleCount: 0, isActive: true, showInPublic: true },
+  { id: 'hiace', name: 'HiAce', domain: 'car', seats: 11, bags: 6, hasAc: true, baseRate: 4000, perKmRate: 45, image: 'assets/real/toyota-hiace.jpg', vehicleCount: 0, isActive: true, showInPublic: true },
+  { id: 'luxury_prado', name: 'Luxury (Prado/Camry)', domain: 'car', seats: 6, bags: 3, hasAc: true, baseRate: 4500, perKmRate: 50, image: 'assets/real/toyota-prado.jpg', vehicleCount: 0, isActive: true, showInPublic: true }
+];
+
 function getInvAuthHeaders(isJson = false) {
   const h = isJson ? { 'Content-Type': 'application/json' } : {};
   try {
@@ -301,6 +310,23 @@ class InventoryManagerClass {
       console.error(err);
       return false;
     }
+  }
+
+  async getCategories(opts = {}) {
+    if (isFileMode()) return DEFAULT_CATEGORIES_FALLBACK.slice();
+    try {
+      const qs = new URLSearchParams();
+      if (opts.includeInactive) qs.set('includeInactive', '1');
+      if (opts.domain) qs.set('domain', opts.domain);
+      const qStr = qs.toString();
+      const res = await fetch(`/api/inventory/categories${qStr ? '?' + qStr : ''}`, {
+        headers: getInvAuthHeaders(),
+        credentials: 'include'
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && Array.isArray(data.categories)) return data.categories;
+    } catch (_) {}
+    return DEFAULT_CATEGORIES_FALLBACK.slice();
   }
 
   async delete(id, hard = false) {

@@ -654,6 +654,29 @@ db.serialize(() => {
         db.run(`ALTER TABLE ${tbl} ADD COLUMN deletedBy TEXT`, () => {});
     });
 
+    // Vehicle Category Profiles (unified with Pricing Engine & Fleet Inventory)
+    db.run(`CREATE TABLE IF NOT EXISTS vehicle_categories (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        domain TEXT DEFAULT 'car',
+        description TEXT,
+        image TEXT,
+        seats INTEGER DEFAULT 4,
+        bags INTEGER DEFAULT 2,
+        hasAc INTEGER DEFAULT 1,
+        baseRate REAL DEFAULT 2000,
+        perKmRate REAL DEFAULT 40,
+        serviceTags TEXT DEFAULT '["hourly","airport","intercity","corporate","tour"]',
+        sortOrder INTEGER DEFAULT 0,
+        isActive INTEGER DEFAULT 1,
+        showInPublic INTEGER DEFAULT 1,
+        deletedAt TEXT,
+        deletedBy TEXT,
+        createdAt TEXT NOT NULL,
+        updatedAt TEXT
+    )`);
+    db.run(`ALTER TABLE inventory ADD COLUMN categoryId TEXT`, () => {});
+
     // Seed initial active drivers ONLY outside production so live fleet stays authentic
     if (process.env.NODE_ENV !== 'production') {
         db.get('SELECT COUNT(*) as count FROM drivers', (err, row) => {

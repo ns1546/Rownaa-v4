@@ -36,4 +36,16 @@ describe('Portal Black & White Theme System & Zero-Invisible-Text Guard', () => 
     expect(code).toContain('contrastRatio');
     expect(code).toContain('data-rn-orig-color');
   });
+
+  test('all portal HTML inline scripts compile cleanly with zero syntax errors', () => {
+    const pages = ['admin-panel.html', 'customer-panel.html', 'owner-panel.html', 'driver-register.html', 'find-cars.html'];
+    const re = /<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/gi;
+    for (const file of pages) {
+      const html = fs.readFileSync(path.join(rootDir, file), 'utf8');
+      let m;
+      while ((m = re.exec(html)) !== null) {
+        expect(() => new vm.Script(m[1], { filename: file })).not.toThrow();
+      }
+    }
+  });
 });

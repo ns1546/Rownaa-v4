@@ -454,40 +454,42 @@
     };
 
     let cars = [];
+    let liveCategories = [];
     try {
-      const res = await window.InventoryManager.getPaginated({ ...activeOpts, vehicleType: 'car' });
+      const [res, cats] = await Promise.all([
+        window.InventoryManager.getPaginated({ ...activeOpts, vehicleType: 'car' }),
+        window.InventoryManager.getCategories ? window.InventoryManager.getCategories({ domain: 'car' }) : Promise.resolve([])
+      ]);
       cars = (res && res.data) ? [...res.data] : [];
       cars = cars.filter(c =>
         c.vehicleType !== 'ambulance' &&
         c.isActive !== false && c.isActive !== 0 &&
         (!c.approvalStatus || c.approvalStatus === 'approved')
       );
+      liveCategories = Array.isArray(cats) ? cats.filter(c => c.isActive !== false && c.showInPublic !== false) : [];
     } catch (err) {
       console.warn('[FindCars] Inventory fetch error:', err);
       cars = [];
-    }
-
-    if (countEl) {
-      countEl.textContent = `${cars.length} verified ${cars.length === 1 ? 'vehicle' : 'vehicles'} ready for dispatch`;
-    }
-
-    if (!cars || cars.length === 0) {
-      grid.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 48px 24px; background: #ffffff; border: 1px solid rgba(17,19,21,0.09); border-radius: 14px;">
-          <h3 style="color: #111315; margin-bottom: 6px; font-size: 1.125rem;">No vehicles match your filters</h3>
-          <p style="color: #4a4f56; margin-bottom: 18px; font-size: 0.875rem;">Try clearing your search or switching pickup city.</p>
-          <button type="button" class="btn-primary" onclick="resetFilters()">Show all categories</button>
-        </div>
-      `;
-      return;
     }
 
     const searchQ = (document.getElementById('fc-search')?.value || '').trim();
     const activeClass = document.querySelector('#f-class .type-btn.active')?.dataset?.class || '';
     const showCategoriesOnly = !window._fcSelectedCategory && !searchQ && !activeClass;
 
-    if (showCategoriesOnly) {
+    if (showCategoriesOnly && (cars.length > 0 || liveCategories.length > 0)) {
       const catMap = new Map();
+      liveCategories.forEach(cat => {
+        catMap.set(cat.name, {
+          name: cat.name,
+          id: cat.id,
+          count: Number(cat.vehicleCount) || 0,
+          minPrice: Number(cat.lowestCarRate || cat.baseRate) || 2000,
+          seats: Number(cat.seats || 4),
+          image: cat.image || 'assets/real/toyota-premio.jpg',
+          sample: { name: cat.name, image: cat.image }
+        });
+      });
+
       cars.forEach(car => {
         const catName = String(car.category || 'Sedan').trim();
         if (!catMap.has(catName)) {
@@ -506,30 +508,49 @@
       let catHtml = '';
       catMap.forEach(entry => {
         const safeCat = escFcHtml(entry.name);
-        const photo = resolveModelPhoto(entry.sample.name, entry.name, entry.sample.image);
+        const photo = resolveModelPhoto(entry.sample?.name || entry.name, entry.name, entry.sample?.image || entry.image);
         const startPrice = Number.isFinite(entry.minPrice) ? entry.minPrice : 2000;
+        const badgeTxt = entry.count > 0 ? `${entry.count} ${entry.count === 1 ? 'car' : 'cars'}` : 'Instant Booking';
+        const metaTxt = entry.count > 0
+          ? `${entry.count} verified ${entry.count === 1 ? 'vehicle' : 'vehicles'}`
+          : `${entry.seats || 4} Seats · Category Profile`;
         catHtml += `
-        <div class="car-card" style="cursor:pointer;" data-fc-cat="${safeCat}" onclick="selectFcCategory(this.dataset.fcCat)">
+        <div class="car-card" style="cursor:pointer;" data-fc-cat="${safeCat}" data-fc-count="${entry.count}" onclick="if(Number(this.dataset.fcCount)>0){selectFcCategory(this.dataset.fcCat);}else{window.location.href='customer-panel.html?category='+encodeURIComponent(this.dataset.fcCat);}">
           <div class="cc-img">
             <img src="${photo.src}" alt="${safeCat}" loading="lazy" onerror="this.onerror=null;this.src='${photo.fallback}'" />
-            <div class="cc-badge">${entry.count} ${entry.count === 1 ? 'car' : 'cars'}</div>
+            <div class="cc-badge">${badgeTxt}</div>
           </div>
           <div class="cc-body">
             <h3 class="cc-title">${safeCat}</h3>
             <div class="cc-meta">
-              <span class="cm-item">${entry.count} verified ${entry.count === 1 ? 'vehicle' : 'vehicles'}</span>
+              <span class="cm-item">${metaTxt}</span>
               <span class="cm-item">Chauffeur included</span>
             </div>
             <div class="cc-footer">
               <div class="cc-price">From ৳${startPrice.toLocaleString()}</div>
               <div class="cc-actions">
-                <button type="button" class="btn-select" data-fc-cat="${safeCat}" onclick="event.stopPropagation(); selectFcCategory(this.dataset.fcCat)">View category →</button>
+                <button type="button" class="btn-select" data-fc-cat="${safeCat}" data-fc-count="${entry.count}" onclick="event.stopPropagation(); if(Number(this.dataset.fcCount)>0){selectFcCategory(this.dataset.fcCat);}else{window.location.href='customer-panel.html?category='+encodeURIComponent(this.dataset.fcCat);}">${entry.count > 0 ? 'View category →' : 'Book category →'}</button>
               </div>
             </div>
           </div>
         </div>`;
       });
       grid.innerHTML = catHtml;
+      return;
+    }
+
+    if (countEl) {
+      countEl.textContent = `${cars.length} verified ${cars.length === 1 ? 'vehicle' : 'vehicles'} ready for dispatch`;
+    }
+
+    if (!cars || cars.length === 0) {
+      grid.innerHTML = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 48px 24px; background: #ffffff; border: 1px solid rgba(17,19,21,0.09); border-radius: 14px;">
+          <h3 style="color: #111315; margin-bottom: 6px; font-size: 1.125rem;">No vehicles match your filters</h3>
+          <p style="color: #4a4f56; margin-bottom: 18px; font-size: 0.875rem;">Try clearing your search or switching pickup city.</p>
+          <button type="button" class="btn-primary" onclick="resetFilters()">Show all categories</button>
+        </div>
+      `;
       return;
     }
 
