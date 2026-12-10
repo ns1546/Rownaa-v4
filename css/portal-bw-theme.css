@@ -1,0 +1,916 @@
+/* ==========================================================================
+   ROWNAA PORTALS — BLACK & WHITE THEME SYSTEM (Zero-Invisible-Text Spec)
+   Supports: Customer Portal, Partner & Chauffeur Portal, Driver Portal,
+   and Admin Command Center across Desktop & Mobile viewports.
+   ========================================================================== */
+
+/* 1. Header Segmented Switcher Pill */
+.rn-bw-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  flex-shrink: 0;
+  height: 34px;
+}
+
+.rn-bw-opt {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  white-space: nowrap;
+}
+
+.rn-bw-opt i {
+  font-size: 0.85rem;
+}
+
+.rn-bw-opt.is-active[data-bw="dark"] {
+  background: #ffffff;
+  color: #090a0d;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.rn-bw-opt.is-active[data-bw="light"] {
+  background: #0f172a;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+}
+
+html[data-theme="light"] .rn-bw-toggle {
+  background: #e2e8f0;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+html[data-theme="light"] .rn-bw-opt {
+  color: #475569;
+}
+
+html[data-theme="light"] .rn-bw-opt:hover:not(.is-active) {
+  color: #0f172a;
+}
+
+@media (max-width: 520px) {
+  .rn-bw-toggle {
+    height: 30px;
+    padding: 2px;
+  }
+  .rn-bw-opt {
+    height: 24px;
+    padding: 0 7px;
+    font-size: 0.68rem;
+  }
+  .rn-bw-opt .rn-bw-lbl {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   2. WHITE MODE (LIGHT THEME) TOKENS — Overrides :root & body.corbel-admin
+   ========================================================================== */
+html[data-theme="light"],
+html[data-theme="light"] body,
+html[data-theme="light"] body.corbel-admin {
+  --bg: #f4f6f9;
+  --card: #ffffff;
+  --elevated: #eef2f6;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: rgba(15, 23, 42, 0.12);
+
+  --bg-base: #f4f6f9;
+  --bg-panel: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --bg-hover: #e2e8f0;
+
+  --border-subtle: rgba(15, 23, 42, 0.10);
+  --border-strong: rgba(15, 23, 42, 0.22);
+
+  /* High-contrast Deep Emerald / Ink accent so text/borders on White never wash out */
+  --accent: #0f766e;
+  --accent-dim: rgba(15, 118, 110, 0.10);
+  --accent-glow: rgba(15, 118, 110, 0.22);
+
+  --cb-ocean: #e6f4f1;
+  --cb-oc-1: #0f766e;
+  --cb-c1: #0d9488;
+  --cb-primary-soft: rgba(15, 118, 110, 0.12);
+  --cb-line: rgba(15, 23, 42, 0.10);
+  --cb-line-2: rgba(15, 23, 42, 0.18);
+  --cb-muted: #475569;
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-tertiary: #475569;
+  --text-muted: #475569;
+
+  --success: #047857;
+  --success-bg: rgba(16, 185, 129, 0.14);
+  --warning: #b45309;
+  --warning-bg: rgba(245, 158, 11, 0.15);
+  --danger: #b91c1c;
+  --danger-bg: rgba(239, 68, 68, 0.12);
+  --info: #1d4ed8;
+  --info-bg: rgba(59, 130, 246, 0.12);
+
+  background-color: #f4f6f9 !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+html[data-theme="dark"],
+html:not([data-theme="light"]) {
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   3. STRUCTURAL SHELL OVERRIDES (Headers, Sidebars, Mobile Navs, Containers)
+   ========================================================================== */
+html[data-theme="light"] .sidebar,
+html[data-theme="light"] body.corbel-admin .sidebar {
+  background: #ffffff !important;
+  border-right: 1px solid rgba(15, 23, 42, 0.10) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .top-header,
+html[data-theme="light"] body.corbel-admin .top-header,
+html[data-theme="light"] .drv-header {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.10) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .header-title,
+html[data-theme="light"] #head-title,
+html[data-theme="light"] .drv-brand,
+html[data-theme="light"] .logo,
+html[data-theme="light"] .brand-text,
+html[data-theme="light"] .panel-title,
+html[data-theme="light"] .ph-title {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .nav-item,
+html[data-theme="light"] .nav-btn,
+html[data-theme="light"] .sidebar .nav-item {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] .nav-item:hover,
+html[data-theme="light"] .nav-btn:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .nav-item.active,
+html[data-theme="light"] .nav-btn.active,
+html[data-theme="light"] body.corbel-admin .sidebar .nav-item.active {
+  background: rgba(15, 118, 110, 0.10) !important;
+  color: #0f766e !important;
+  border-color: rgba(15, 118, 110, 0.25) !important;
+}
+
+/* Mobile Bottom Nav & Floating Bars */
+html[data-theme="light"] .mobile-nav,
+html[data-theme="light"] .m-nav,
+html[data-theme="light"] .mobile-bnav,
+html[data-theme="light"] .mobile-bottom-nav,
+html[data-theme="light"] .cust-mobile-book-bar {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] .mn-item {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .mn-item.active {
+  color: #0f172a !important;
+  background: rgba(15, 118, 110, 0.10) !important;
+}
+
+html[data-theme="light"] .mn-item.active .mn-icon,
+html[data-theme="light"] .mn-item.active .mn-label {
+  color: #0f766e !important;
+}
+
+/* ==========================================================================
+   4. CARDS, TILES, TABLES, DROPDOWNS & MODALS
+   ========================================================================== */
+html[data-theme="light"] .card,
+html[data-theme="light"] .kpi-card,
+html[data-theme="light"] .trip-card,
+html[data-theme="light"] .stat-card,
+html[data-theme="light"] .booking-card,
+html[data-theme="light"] .veh-card,
+html[data-theme="light"] .table-wrap,
+html[data-theme="light"] .chart-card,
+html[data-theme="light"] .panel-card,
+html[data-theme="light"] .m-app-hero,
+html[data-theme="light"] .m-app-card,
+html[data-theme="light"] .m-app-search-pill,
+html[data-theme="light"] .gb-place-pill,
+html[data-theme="light"] .cust-mobile-account-card,
+html[data-theme="light"] .modal-box,
+html[data-theme="light"] .modal-card,
+html[data-theme="light"] .modal-content,
+html[data-theme="light"] #notif-dropdown,
+html[data-theme="light"] body.corbel-admin .cb-tile,
+html[data-theme="light"] body.corbel-admin .cb-appearance-card,
+html[data-theme="light"] body.corbel-admin .admin-quick-hub > button {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.10) !important;
+  color: #0f172a !important;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Garibook-style Customer Service Tiles in crisp White Mode */
+html[data-theme="light"] .gb-svc-tile {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] .gb-svc-tile:hover {
+  border-color: #0f766e !important;
+  box-shadow: 0 8px 20px rgba(15, 118, 110, 0.12) !important;
+}
+
+html[data-theme="light"] .gb-svc-label {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .gb-place-ico {
+  background: #eef2f6 !important;
+  color: #0f766e !important;
+}
+
+/* Corbel Admin Gauge Card in Light Mode */
+html[data-theme="light"] body.corbel-admin .cb-gauge-card {
+  background: linear-gradient(155deg, #ecfdf5 0%, #ffffff 100%) !important;
+  border: 1px solid rgba(15, 118, 110, 0.22) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] body.corbel-admin .cb-gauge-score,
+html[data-theme="light"] body.corbel-admin .cb-gauge-insight {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] body.corbel-admin .cb-gauge-sub,
+html[data-theme="light"] body.corbel-admin .cb-gauge-note {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] body.corbel-admin .cb-gauge-link {
+  color: #0f766e !important;
+}
+
+html[data-theme="light"] body.corbel-admin .cb-live-pill {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(16, 185, 129, 0.30) !important;
+  color: #047857 !important;
+}
+
+/* Customer Mobile Home Search & Pill Adjustments */
+html[data-theme="light"] .m-app-search-title,
+html[data-theme="light"] .m-app-greeting-title {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .m-app-search-sub,
+html[data-theme="light"] .m-app-greeting-sub {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .m-app-now-chip {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html[data-theme="light"] .m-app-search-icon {
+  background: #eef2f6 !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .m-app-verified-pill {
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #047857 !important;
+  border: 1px solid rgba(16, 185, 129, 0.3) !important;
+}
+
+/* Tables */
+html[data-theme="light"] table {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] thead,
+html[data-theme="light"] th {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  border-bottom-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html[data-theme="light"] td {
+  color: #0f172a !important;
+  border-bottom-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] tbody tr:hover {
+  background: #f8fafc !important;
+}
+
+/* ==========================================================================
+   5. BUTTONS, INPUTS, SELECTS, SEGMENTS & BADGES (High-Contrast Guarantee)
+   ========================================================================== */
+html[data-theme="light"] .btn-primary,
+html[data-theme="light"] body.corbel-admin .btn-primary,
+html[data-theme="light"] body.corbel-admin .btn-accent,
+html[data-theme="light"] #notif-badge {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+
+html[data-theme="light"] .btn-primary:hover,
+html[data-theme="light"] body.corbel-admin .btn-primary:hover {
+  background: #1e293b !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .btn-outline,
+html[data-theme="light"] .btn-icon,
+html[data-theme="light"] .btn-portal-switch,
+html[data-theme="light"] .btn-header-action,
+html[data-theme="light"] .seg-btn,
+html[data-theme="light"] .tab-btn,
+html[data-theme="light"] .filter-btn {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
+}
+
+html[data-theme="light"] .btn-outline:hover,
+html[data-theme="light"] .btn-icon:hover,
+html[data-theme="light"] .btn-portal-switch:hover,
+html[data-theme="light"] .btn-header-action:hover {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .seg-btn.active,
+html[data-theme="light"] .tab-btn.active,
+html[data-theme="light"] .filter-btn.active {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+
+html[data-theme="light"] .btn-location-action {
+  background: rgba(15, 118, 110, 0.10) !important;
+  border-color: rgba(15, 118, 110, 0.30) !important;
+  color: #0f766e !important;
+}
+
+/* Form Inputs / Selects / Textareas */
+html[data-theme="light"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+html[data-theme="light"] select,
+html[data-theme="light"] select.btn,
+html[data-theme="light"] textarea,
+html[data-theme="light"] .form-control,
+html[data-theme="light"] .input {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder {
+  color: #64748b !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="light"] select option {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Dark theme modals & backdrops */
+html[data-theme="light"] .modal-overlay {
+  background: rgba(15, 23, 42, 0.45) !important;
+}
+
+/* Status pills & badges */
+html[data-theme="light"] .badge {
+  background: rgba(15, 118, 110, 0.12) !important;
+  color: #0f766e !important;
+  border-color: rgba(15, 118, 110, 0.25) !important;
+}
+
+html[data-theme="light"] .badge-ok {
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #047857 !important;
+}
+
+html[data-theme="light"] .badge-warn {
+  background: rgba(245, 158, 11, 0.15) !important;
+  color: #b45309 !important;
+}
+
+/* Typography Headings & Generic Paragraph Readability */
+html[data-theme="light"] h1,
+html[data-theme="light"] h2,
+html[data-theme="light"] h3,
+html[data-theme="light"] h4,
+html[data-theme="light"] label,
+html[data-theme="light"] strong {
+  color: #0f172a;
+}
+
+/* Preserve Vibrant Poster Banner White Copy over Dark Artwork */
+html[data-theme="light"] .gb-poster-viewport,
+html[data-theme="light"] .gb-poster-slide,
+html[data-theme="light"] .gb-poster-slide *,
+html[data-theme="light"] .gb-poster-card,
+html[data-theme="light"] .gb-poster-card *,
+html[data-theme="light"] [data-bw-preserve="true"],
+html[data-theme="light"] [data-bw-preserve="true"] * {
+  color: #ffffff;
+}
+
+html[data-theme="light"] .gb-poster-title,
+html[data-theme="light"] .gb-poster-sub,
+html[data-theme="light"] .gb-poster-cta {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .gb-poster-badge {
+  background: rgba(15, 23, 42, 0.78) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+/* ==========================================================================
+   6. PORTAL-SPECIFIC INLINE STYLE SHEET COMPONENTS (Customer, Owner, Admin)
+   ========================================================================== */
+html[data-theme="light"].auth-checking {
+  background: #f4f6f9 !important;
+}
+
+/* Customer Ongoing Trip Spotlight, Live Tracker, Planner & Car Cards */
+html[data-theme="light"] .stat-box,
+html[data-theme="light"] .cust-ongoing-spotlight,
+html[data-theme="light"] .svc-card,
+html[data-theme="light"] .uber-route-card,
+html[data-theme="light"] .car-card,
+html[data-theme="light"] .data-card,
+html[data-theme="light"] .kpi-box,
+html[data-theme="light"] .owner-modal-card,
+html[data-theme="light"] #review-modal-panel,
+html[data-theme="light"] .rn-tracker-sheet,
+html[data-theme="light"] .uber-plan-continue-bar,
+html[data-theme="light"] #pnl-book .svc-form {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #0f172a !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] .rn-tracker-shell,
+html[data-theme="light"] .rn-spot-loc-row,
+html[data-theme="light"] .uber-sugg-row,
+html[data-theme="light"] .cc-img {
+  background: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.10) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .rn-spot-track-btn {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+
+html[data-theme="light"] .rn-spot-call-btn,
+html[data-theme="light"] .rn-tracker-icon-btn,
+html[data-theme="light"] .uber-sugg-ico {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html[data-theme="light"] .gb-place-title,
+html[data-theme="light"] .gb-place-go,
+html[data-theme="light"] #review-modal-panel .sp-title {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .rn-spot-status-pill.is-live,
+html[data-theme="light"] .st-approved,
+html[data-theme="light"] .status-badge.active {
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #047857 !important;
+  border-color: rgba(16, 185, 129, 0.30) !important;
+}
+
+html[data-theme="light"] .rn-spot-status-pill.is-ready {
+  background: rgba(15, 118, 110, 0.12) !important;
+  color: #0f766e !important;
+  border-color: rgba(15, 118, 110, 0.28) !important;
+}
+
+html[data-theme="light"] .rn-spot-progress-seg.is-done,
+html[data-theme="light"] .rn-spot-dot {
+  background: #0f766e !important;
+}
+
+/* Pill Tabs, Owner Tabs & Admin Payment Tabs */
+html[data-theme="light"] .trip-tab-pill,
+html[data-theme="light"] .tab-item,
+html[data-theme="light"] .pt-item,
+html[data-theme="light"] .svc-tabs > button {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html[data-theme="light"] .trip-tab-pill:hover,
+html[data-theme="light"] .tab-item:hover,
+html[data-theme="light"] .pt-item:hover {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .trip-tab-pill.active,
+html[data-theme="light"] .tab-item.active,
+html[data-theme="light"] #pnl-bookings .tab-item.active,
+html[data-theme="light"] .pt-item.active,
+html[data-theme="light"] .svc-tabs > *.active,
+html[data-theme="light"] .svc-tab.active {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+
+html[data-theme="light"] .trip-tab-count,
+html[data-theme="light"] .cc-badge,
+html[data-theme="light"] .badge-count {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .trip-tab-pill.active .trip-tab-count {
+  background: rgba(255, 255, 255, 0.20) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .avatar {
+  background: #0f172a !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .gb-poster-nav {
+  background: rgba(15, 23, 42, 0.72) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .gb-poster-dot.active {
+  background: #0f172a !important;
+}
+
+html[data-theme="light"] #btn-admin-notif-bell {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+}
+
+/* ==========================================================================
+   7. MOBILE-APP.CSS & CUSTOMER BOOKING STAGE EXPLICIT LIGHT-MODE OVERRIDES
+   (Matches or exceeds specificity of #pnl-book[data-uber-stage="rides"] ...)
+   ========================================================================== */
+html[data-theme="light"] .gb-place-go {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  color: #0f766e !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] .m-uber-home-card,
+html[data-theme="light"] #m-uber-recent-destinations {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] .m-uber-recent-row {
+  color: #0f172a !important;
+  border-bottom-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] .m-uber-recent-row .m-uber-recent-ico {
+  background: #eef2f6 !important;
+  color: #0f766e !important;
+}
+
+html[data-theme="light"] .m-app-wallet-strip {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+}
+
+html[data-theme="light"] .m-app-wallet-cell {
+  border-right-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] .m-app-wallet-num {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .m-app-wallet-lbl {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .m-app-partner-hero {
+  background: linear-gradient(145deg, #ecfdf5 0%, #ffffff 65%, #f8fafc 100%) !important;
+  border: 1px solid rgba(15, 118, 110, 0.25) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
+  color: #0f172a !important;
+}
+
+/* Booking / Ride Stage Cards (Mobile & Desktop) */
+html[data-theme="light"] .form-section,
+html[data-theme="light"] .summary-panel,
+html[data-theme="light"] #pnl-book .svc-form,
+html[data-theme="light"] #pnl-book[data-uber-stage="rides"] .svc-form.active,
+html[data-theme="light"] #pnl-book[data-uber-stage="rides"] #book-preferences-section,
+html[data-theme="light"] #pnl-book[data-uber-stage="rides"] .sp-body,
+html[data-theme="light"] #pnl-book[data-uber-stage="rides"] .uber-sheet-route-bar,
+html[data-theme="light"] #pnl-book[data-uber-stage="rides"] #cust-inline-route-card,
+html[data-theme="light"] .sp-body,
+html[data-theme="light"] .sp-head {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #0f172a !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] .sp-key,
+html[data-theme="light"] .sp-note,
+html[data-theme="light"] .f-label,
+html[data-theme="light"] .fs-title,
+html[data-theme="light"] .sp-val.empty {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .sp-val,
+html[data-theme="light"] .sp-total,
+html[data-theme="light"] .sp-head {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .sp-divider {
+  background: rgba(15, 23, 42, 0.10) !important;
+}
+
+html[data-theme="light"] .btn-submit {
+  background: #0f172a !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] #pnl-book[data-uber-stage="plan"] .uber-plan-continue-bar {
+  background: #0f172a !important;
+  color: #ffffff !important;
+}
+
+/* Segmented Controls & Tab Tracks */
+html[data-theme="light"] .seg-control,
+html[data-theme="light"] #pnl-bookings .tabs,
+html[data-theme="light"] #pnl-books .page-tabs {
+  background: #f1f5f9 !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+}
+
+html[data-theme="light"] .seg-control .seg-btn {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html[data-theme="light"] .seg-control .seg-btn.active {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+
+/* Accordions, Bottom Sheets, Filter Drawers & Mobile Row Cards */
+html[data-theme="light"] .m-app-sheet,
+html[data-theme="light"] #pnl-profile .m-acc-card,
+html[data-theme="light"] .m-acc-card,
+html[data-theme="light"] .inv-mob-card,
+html[data-theme="light"] .ob-card,
+html[data-theme="light"] .owner-section,
+html[data-theme="light"] .trip-row,
+html[data-theme="light"] .booking-row,
+html[data-theme="light"] .act-row,
+html[data-theme="light"] .activity-row,
+html[data-theme="light"] .fleet-card,
+html[data-theme="light"] .fc-card,
+html[data-theme="light"] .cyc-card,
+html[data-theme="light"] .m-app-svc-tile,
+html[data-theme="light"] .m-collapsible-filters,
+html[data-theme="light"] body:not(.uber-theme) .bs-inner,
+html[data-theme="light"] body:not(.uber-theme) table.mobile-card-table tr {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.10) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .inv-mob-name {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .inv-mob-thumb,
+html[data-theme="light"] .cust-mobile-wiz-back,
+html[data-theme="light"] .m-compact-pill-btn,
+html[data-theme="light"] .m-filter-toggle-btn,
+html[data-theme="light"] .uber-toggle-pill,
+html[data-theme="light"] .cc-plate {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html[data-theme="light"] .m-acc-card .m-acc-body,
+html[data-theme="light"] .m-app-sheet-head {
+  border-color: rgba(15, 23, 42, 0.10) !important;
+}
+
+html[data-theme="light"] .m-acc-caret {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .m-app-sheet-handle {
+  background: rgba(15, 23, 42, 0.25) !important;
+}
+
+html[data-theme="light"] .rownaa-toast {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.2) !important;
+}
+
+/* ==========================================================================
+   8. EXPLICIT OVERRIDES FOR ALL MOBILE-APP.CSS !IMPORTANT & DRAWER RULES
+   ========================================================================== */
+html[data-theme="light"] .sh-title,
+html[data-theme="light"] .section-title,
+html[data-theme="light"] .sec-title,
+html[data-theme="light"] .pnl-title,
+html[data-theme="light"] #slide-panel .sec-title,
+html[data-theme="light"] .kpi-val,
+html[data-theme="light"] .stat-val,
+html[data-theme="light"] .kpi-value,
+html[data-theme="light"] #kpi-owner-mobile-earnings,
+html[data-theme="light"] .tr-route,
+html[data-theme="light"] .trip-route,
+html[data-theme="light"] .bk-route,
+html[data-theme="light"] .car-name,
+html[data-theme="light"] .cc-name,
+html[data-theme="light"] .fleet-name,
+html[data-theme="light"] .ob-time-chip,
+html[data-theme="light"] .ob-rider-line,
+html[data-theme="light"] .ob-rt-txt,
+html[data-theme="light"] .m-acc-mobile-heading,
+html[data-theme="light"] .m-acc-trigger {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .kpi-label,
+html[data-theme="light"] .stat-label,
+html[data-theme="light"] .kpi-name,
+html[data-theme="light"] .gb-place-sub,
+html[data-theme="light"] #gb-dash-home-sub,
+html[data-theme="light"] #gb-dash-work-sub,
+html[data-theme="light"] #dashboard-trips .tr-date,
+html[data-theme="light"] #dashboard-trips .trip-date,
+html[data-theme="light"] #dashboard-trips .bk-date,
+html[data-theme="light"] .empty-state i,
+html[data-theme="light"] .no-data i,
+html[data-theme="light"] .empty-state p,
+html[data-theme="light"] .no-data p {
+  color: #475569 !important;
+}
+
+/* Customer Mobile Ride Service Tabs (.s-tab) */
+html[data-theme="light"] #pnl-book .svc-tabs > *,
+html[data-theme="light"] #pnl-book .svc-tabs > .s-tab {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html[data-theme="light"] #pnl-book .svc-tabs > *.active,
+html[data-theme="light"] #pnl-book .svc-tabs > .s-tab.active {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+
+html[data-theme="light"] #pnl-book .svc-tabs > *.active i,
+html[data-theme="light"] #pnl-book .svc-tabs > .s-tab.active i {
+  color: #ffffff !important;
+}
+
+/* Mobile Filter Drawer Buttons, Route Chips, Accordion & Details Buttons */
+html[data-theme="light"] .m-filter-toggle-btn,
+html[data-theme="light"] #btn-cust-fleet-filters,
+html[data-theme="light"] #btn-owner-book-filters,
+html[data-theme="light"] #btn-owner-fleet-filters,
+html[data-theme="light"] .ob-mobile-details-btn,
+html[data-theme="light"] .ob-mobile-details-btn > span,
+html[data-theme="light"] .ct-mobile-toggle,
+html[data-theme="light"] .uber-pin-chip,
+html[data-theme="light"] .sort-pill,
+html[data-theme="light"] .time-filter-pill,
+html[data-theme="light"] .m-app-back-btn,
+html[data-theme="light"] .top-header .m-portal-switcher-btn,
+html[data-theme="light"] .mobile-drawer-close-btn {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+}
+
+html[data-theme="light"] .ob-mobile-details-btn > span {
+  background: transparent !important;
+  border: none !important;
+}
+
+html[data-theme="light"] #btn-mobile-logout {
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+  border-color: #fca5a5 !important;
+}
+
+/* Slide-Over Drawers & Mobile Table Cards */
+html[data-theme="light"] #slide-panel,
+html[data-theme="light"] #slide-panel .sp-body,
+html[data-theme="light"] table.mobile-card-table tbody,
+html[data-theme="light"] table.mobile-card-table tr,
+html[data-theme="light"] table.mobile-card-table td,
+html[data-theme="light"] .m-sheet-table tbody,
+html[data-theme="light"] .m-sheet-table tr,
+html[data-theme="light"] .m-sheet-table tr.m-in-sheet td,
+html[data-theme="light"] tbody#owner-payouts,
+html[data-theme="light"] tbody#owner-payouts tr,
+html[data-theme="light"] tbody#owner-payouts td,
+html[data-theme="light"] body:not(.uber-theme) .car-card,
+html[data-theme="light"] body:not(.uber-theme) .fleet-card,
+html[data-theme="light"] body:not(.uber-theme) .fc-card,
+html[data-theme="light"] body:not(.uber-theme) .cyc-card,
+html[data-theme="light"] body:not(.uber-theme) .bs-inner,
+html[data-theme="light"] body:not(.uber-theme) .bs-tabs,
+html[data-theme="light"] .m-compact-search-box input {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html[data-theme="light"] table.mobile-card-table tr.m-app-list-tr td.m-primary-cell,
+html[data-theme="light"] .m-sheet-table tr.m-in-sheet td::before {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] table.mobile-card-table tr.m-app-list-tr td.m-sub-cell {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .profile-card.m-acc-card {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.10) !important;
+  color: #0f172a !important;
+}
+
+
+
