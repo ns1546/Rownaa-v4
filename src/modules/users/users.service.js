@@ -49,9 +49,12 @@ class UsersService {
         };
     }
 
-    async updateProfile(userId, { name, email, username, phone, zones, avatar, payoutMethods }) {
+    async updateProfile(userId, { name, email, username, phone, zones, avatar, payoutMethods }, actorUser = null) {
         const existing = await usersRepo.findById(userId);
         if (!existing) throw new AppError('User not found', 404);
+        if (actorUser && actorUser.userId !== userId) {
+            await this._assertSuperAdminPrivilege(actorUser, existing);
+        }
         const safeName = name !== undefined ? sanitizePlainText(name, existing.name || 'Customer') : undefined;
 
         let cleanEmail;
@@ -59,13 +62,13 @@ class UsersService {
         if (email !== undefined) {
             const trimmed = String(email || '').trim().toLowerCase();
             if (trimmed) {
-                const emailOwner = await db.queryOne('SELECT id FROM users WHERE LOWER(email) = LOWER(?) AND id != ?', [trimmed, userId]);
+                const emailOwner = await db.queryOne('SELECT id FROM users WHERE LOWER(email) = LOWER(?) AND id != ? AND deletedAt IS NULL', [trimmed, userId]);
                 if (emailOwner) {
                     throw new AppError('Another account is already using this email address.', 409);
                 }
                 cleanEmail = trimmed;
-                if (existing.role === 'admin' || existing.role === 'owner') {
-                    nextEmailVerified = 1;
+                if (trimmed !== String(existing.email || '').toLowerCase()) {
+                    nextEmailVerified = (actorUser?.role === 'admin' && actorUser?.userId !== userId) ? 1 : 0;
                 }
             }
         }
@@ -74,11 +77,29 @@ class UsersService {
         if (username !== undefined) {
             const trimmedUser = String(username || '').trim();
             if (trimmedUser) {
-                const userOwner = await db.queryOne('SELECT id FROM users WHERE LOWER(username) = LOWER(?) AND id != ?', [trimmedUser, userId]);
+                const userOwner = await db.queryOne('SELECT id FROM users WHERE LOWER(username) = LOWER(?) AND id != ? AND deletedAt IS NULL', [trimmedUser, userId]);
                 if (userOwner) {
                     throw new AppError('Another account is already using this username.', 409);
                 }
                 cleanUsername = trimmedUser;
+            }
+        }
+
+        if (phone !== undefined) {
+            const { buildPhoneVariants, normalizePhoneTail } = require('../../utils/phoneUtils');
+            const pTail = normalizePhoneTail(phone);
+            if (pTail) {
+                const pVars = buildPhoneVariants(phone);
+                if (pVars.length > 0) {
+                    const ph = pVars.map(() => '?').join(', ');
+                    const phoneOwner = await db.queryOne(
+                        `SELECT id FROM users WHERE phone IN (${ph}) AND id != ? AND deletedAt IS NULL LIMIT 1`,
+                        [...pVars, userId]
+                    ).catch(() => null);
+                    if (phoneOwner) {
+                        throw new AppError('Another account is already registered with this phone number.', 409);
+                    }
+                }
             }
         }
 
@@ -119,18 +140,36 @@ class UsersService {
 
     async _assertSuperAdminPrivilege(actorUser, targetUser = null) {
         const actorId = actorUser?.userId;
-        const actorStaff = actorId
-            ? await db.queryOne('SELECT role FROM staff_members WHERE userId = ?', [actorId]).catch(() => null)
-            : null;
-        const isActorSubStaff = Boolean(actorStaff && actorStaff.role && actorStaff.role !== 'Super Admin');
-        if (isActorSubStaff) {
-            if (!targetUser || targetUser.id === 'usr-admin-1' || targetUser.role === 'admin') {
-                throw new AppError('Forbidden: Super Admin privilege required for this security action', 403);
+        if (!actorId || actorUser?.role !== 'admin') {
+            throw new AppError('Forbidden: Super Admin privilege required for this security action', 403);
+        }
+        const actorRow = await db.queryOne('SELECT id, username, email, role, status FROM users WHERE id = ?', [actorId]).catch(() => null);
+        if (!actorRow || actorRow.role !== 'admin') {
+            throw new AppError('Forbidden: Administrator account not active', 403);
+        }
+        const actorStaff = await db.queryOne(
+            'SELECT role FROM staff_members WHERE userId = ? OR (email IS NOT NULL AND LOWER(email) = LOWER(?)) LIMIT 1',
+            [actorId, actorRow.email || '']
+        ).catch(() => null);
+
+        if (actorStaff && actorStaff.role !== 'Super Admin') {
+            throw new AppError('Forbidden: Super Admin privilege required for this security action', 403);
+        }
+
+        const isKnownPrimaryAdmin = actorId === 'usr-admin-1'
+            || actorId === 'admin-1'
+            || String(actorRow.username || '').toLowerCase() === 'admin'
+            || actorStaff?.role === 'Super Admin';
+        if (!isKnownPrimaryAdmin) {
+            // Only fall back when no explicit Super Admin exists yet in staff_members/users
+            const existingSuper = await db.queryOne("SELECT s.id FROM staff_members s INNER JOIN users u ON u.id = s.userId WHERE s.role = 'Super Admin' AND u.deletedAt IS NULL LIMIT 1").catch(() => null);
+            if (existingSuper) {
+                throw new AppError('Forbidden: Only Super Admin can perform this privilege operation', 403);
             }
-            const targetStaff = await db.queryOne('SELECT role FROM staff_members WHERE userId = ?', [targetUser.id]).catch(() => null);
-            if (targetStaff?.role === 'Super Admin') {
-                throw new AppError('Forbidden: Super Admin account cannot be modified by staff members', 403);
-            }
+        }
+
+        if (targetUser && targetUser.id === 'usr-admin-1' && actorId !== 'usr-admin-1') {
+            throw new AppError('Forbidden: Primary Super Admin account cannot be altered by another user', 403);
         }
     }
 
@@ -225,7 +264,8 @@ class UsersService {
         return await usersRepo.listStaff();
     }
 
-    async createStaff({ name, email, role, hub, password }) {
+    async createStaff({ name, email, role, hub, password }, actorUser = null) {
+        await this._assertSuperAdminPrivilege(actorUser);
         const cleanName = String(name || '').trim();
         const cleanEmail = String(email || '').trim().toLowerCase();
         const cleanRole = String(role || 'Dispatch Manager').trim();
@@ -233,6 +273,9 @@ class UsersService {
 
         if (!cleanName || !cleanEmail) {
             throw new AppError('Staff name and email are required', 400);
+        }
+        if (cleanRole.toLowerCase() === 'super admin') {
+            throw new AppError('Forbidden: Additional Super Admin roles cannot be assigned via staff creation', 403);
         }
 
         const existing = await usersRepo.findStaffByEmail(cleanEmail);
@@ -249,6 +292,9 @@ class UsersService {
         const rawPass = password && String(password).length >= 6 ? String(password) : randomUUID();
         const hashed = await bcrypt.hash(rawPass, 10);
         const existingUser = await db.queryOne('SELECT id, role FROM users WHERE LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?)', [cleanEmail, cleanEmail]);
+        if (existingUser && existingUser.role !== 'admin') {
+            throw new AppError('A non-admin account already uses this email. Use a dedicated staff email.', 409);
+        }
         let linkedUserId = existingUser ? existingUser.id : userId;
 
         const resStaff = await db.transaction(async (tx) => {
@@ -258,8 +304,6 @@ class UsersService {
                      VALUES (?, ?, ?, ?, ?, 'admin', 'approved', 1, ?)`,
                     [userId, cleanName, cleanEmail, cleanEmail, hashed, now]
                 );
-            } else if (existingUser.role !== 'admin') {
-                await tx.execute("UPDATE users SET role = 'admin', status = 'approved' WHERE id = ?", [existingUser.id]);
             }
             await tx.execute(
                 `INSERT INTO staff_members (id, userId, name, email, role, permissions, hub, status, createdAt)
@@ -272,7 +316,8 @@ class UsersService {
         return resStaff;
     }
 
-    async toggleStaffStatus(id, desiredStatus) {
+    async toggleStaffStatus(id, desiredStatus, actorUser = null) {
+        await this._assertSuperAdminPrivilege(actorUser);
         const existing = await usersRepo.findStaffById(id);
         if (!existing) throw new AppError('Staff member not found', 404);
         if (existing.role === 'Super Admin') {
@@ -296,7 +341,8 @@ class UsersService {
         return updated;
     }
 
-    async deleteStaff(id) {
+    async deleteStaff(id, actorUser = null) {
+        await this._assertSuperAdminPrivilege(actorUser);
         const existing = await usersRepo.findStaffById(id);
         if (!existing) throw new AppError('Staff member not found', 404);
         if (existing.role === 'Super Admin') {
@@ -318,6 +364,7 @@ class UsersService {
     async deleteUser(id, actor) {
         const target = await usersRepo.findById(id);
         if (!target) throw new AppError('User account not found', 404);
+        await this._assertSuperAdminPrivilege(actor, target);
         if (actor && actor.userId === id) {
             throw new AppError('You cannot delete your own active admin account.', 400);
         }

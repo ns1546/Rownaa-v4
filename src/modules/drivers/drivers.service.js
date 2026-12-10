@@ -185,12 +185,15 @@ class DriversService {
             const username = `driver_${cleanDigits || randomUUID().slice(0, 6)}`;
             const rawPass = driverData?.password ? String(driverData.password).trim() : '';
             const existingUser = await db.queryOne(
-                'SELECT id, role FROM users WHERE LOWER(username) = LOWER(?) OR phone = ?',
+                'SELECT id, role, organizationId FROM users WHERE (LOWER(username) = LOWER(?) OR phone = ?) AND deletedAt IS NULL',
                 [username, phone.trim()]
             );
             if (existingUser) {
                 if (existingUser.role !== 'driver') {
                     throw new AppError('Phone number already belongs to a non-driver account.', 409);
+                }
+                if (!isAdmin && scope?.organizationId && existingUser.organizationId && existingUser.organizationId !== scope.organizationId) {
+                    throw new AppError('Driver account is already linked to another organization.', 409);
                 }
                 linkedUserId = existingUser.id;
             } else {

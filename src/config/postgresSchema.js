@@ -504,6 +504,27 @@ CREATE TABLE IF NOT EXISTS customer_journey_events (
     metadata_json TEXT,
     created_at TEXT NOT NULL
 );
+
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS "deletedAt" TEXT;
+ALTER TABLE bookings ADD COLUMN IF NOT EXISTS "deletedBy" TEXT;
+ALTER TABLE inventory ADD COLUMN IF NOT EXISTS "deletedAt" TEXT;
+ALTER TABLE inventory ADD COLUMN IF NOT EXISTS "deletedBy" TEXT;
+ALTER TABLE drivers ADD COLUMN IF NOT EXISTS "deletedAt" TEXT;
+ALTER TABLE drivers ADD COLUMN IF NOT EXISTS "deletedBy" TEXT;
+ALTER TABLE organizations ADD COLUMN IF NOT EXISTS "deletedAt" TEXT;
+ALTER TABLE organizations ADD COLUMN IF NOT EXISTS "deletedBy" TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS "deletedAt" TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS "deletedBy" TEXT;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS "deletedAt" TEXT;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS "deletedBy" TEXT;
+ALTER TABLE vouchers ADD COLUMN IF NOT EXISTS "deletedAt" TEXT;
+ALTER TABLE vouchers ADD COLUMN IF NOT EXISTS "deletedBy" TEXT;
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS "deletedAt" TEXT;
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS "deletedBy" TEXT;
+ALTER TABLE notifications ADD COLUMN IF NOT EXISTS "deletedAt" TEXT;
+ALTER TABLE notifications ADD COLUMN IF NOT EXISTS "deletedBy" TEXT;
+ALTER TABLE customer_journey_sessions ADD COLUMN IF NOT EXISTS "deletedAt" TEXT;
+ALTER TABLE customer_journey_sessions ADD COLUMN IF NOT EXISTS "deletedBy" TEXT;
 `;
 
 module.exports = { POSTGRES_DDL };

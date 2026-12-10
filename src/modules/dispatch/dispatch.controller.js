@@ -43,6 +43,15 @@ class DispatchController {
         }
     }
 
+    async metrics(req, res, next) {
+        try {
+            const metrics = await dispatchService.getDispatchMetrics();
+            res.json({ success: true, ...metrics });
+        } catch (err) {
+            next(err);
+        }
+    }
+
     async findNearby(req, res, next) {
         try {
             const result = await dispatchService.findNearbyFleet(req.body, { user: req.user });

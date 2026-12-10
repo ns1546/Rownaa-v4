@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { randomUUID } = require('crypto');
+const { randomUUID, randomBytes, createHash } = require('crypto');
 const bcrypt = require('bcryptjs');
 const platformRepo = require('./platform.repository');
 const db = require('../../config/db');
@@ -13,6 +13,18 @@ const emailService = require('../../infrastructure/emailService');
 const gatewaysAdapter = require('../payments/gateways.adapter');
 const smsService = require('../sms/sms.service');
 const eventBus = require('../../infrastructure/eventBus');
+
+const factoryResetChallenges = new Map();
+const factoryResetLocks = new Map();
+
+function maskEmail(email) {
+    const raw = String(email || '').trim();
+    const parts = raw.split('@');
+    if (parts.length !== 2) return '***';
+    const local = parts[0];
+    const shown = local.slice(0, Math.min(2, local.length));
+    return `${shown}***@${parts[1]}`;
+}
 
 const DEFAULT_SETTINGS = {
     services: {
@@ -569,17 +581,64 @@ class PlatformService {
         if (!adminUser || adminUser.role !== 'admin') {
             throw new AppError('Forbidden: Super Admin authorization required', 403);
         }
-        const adminRow = await db.queryOne('SELECT id, username, password, status FROM users WHERE id = ?', [adminUser.userId]);
-        if (!adminRow) throw new AppError('Administrator account not found.', 404);
+        const adminRow = await db.queryOne('SELECT id, username, email, password, status, deletedAt FROM users WHERE id = ?', [adminUser.userId]);
+        if (!adminRow || adminRow.deletedAt) throw new AppError('Administrator account not found.', 404);
         const st = String(adminRow.status || '').toLowerCase();
         if (st === 'deactivated' || st === 'suspended' || st === 'rejected') {
             throw new AppError('Forbidden: Administrator account is inactive.', 403);
         }
-        const staffRow = await db.queryOne('SELECT role FROM staff_members WHERE userId = ?', [adminUser.userId]).catch(() => null);
-        if (staffRow && staffRow.role && staffRow.role !== 'Super Admin') {
+        const staffRow = await db.queryOne(
+            'SELECT role FROM staff_members WHERE userId = ? OR (email IS NOT NULL AND LOWER(email) = LOWER(?)) LIMIT 1',
+            [adminUser.userId, adminRow.email || '']
+        ).catch(() => null);
+        if (staffRow && staffRow.role !== 'Super Admin') {
             throw new AppError('Forbidden: Only Super Admin can perform destructive database restore or wipe operations.', 403);
         }
+        const isKnownPrimaryAdmin = adminUser.userId === 'usr-admin-1'
+            || adminUser.userId === 'admin-1'
+            || String(adminRow.username || '').toLowerCase() === 'admin'
+            || staffRow?.role === 'Super Admin';
+        if (!isKnownPrimaryAdmin) {
+            const existingSuper = await db.queryOne(
+                "SELECT s.id FROM staff_members s INNER JOIN users u ON u.id = s.userId WHERE s.role = 'Super Admin' AND u.deletedAt IS NULL LIMIT 1"
+            ).catch(() => null);
+            if (existingSuper) {
+                throw new AppError('Forbidden: Only Super Admin can perform destructive database operations.', 403);
+            }
+        }
         return adminRow;
+    }
+
+    async _verifyAdminPasswordWithLockout(adminRow, currentPassword, actorId) {
+        const now = Date.now();
+        const lockKey = actorId || adminRow.id;
+        const lockState = factoryResetLocks.get(lockKey);
+        if (lockState && lockState.lockedUntil && now < lockState.lockedUntil) {
+            const waitMins = Math.max(1, Math.ceil((lockState.lockedUntil - now) / 60000));
+            throw new AppError(`Too many incorrect security passwords. Factory reset locked for ${waitMins} minute(s).`, 429);
+        }
+        if (!adminRow.password) {
+            throw new AppError('Administrator account password is not configured.', 404);
+        }
+        const passOk = await bcrypt.compare(String(currentPassword || ''), adminRow.password);
+        if (!passOk) {
+            const attempts = (lockState?.attempts || 0) + 1;
+            const lockUntil = attempts >= 3 ? (now + 15 * 60 * 1000) : 0;
+            factoryResetLocks.set(lockKey, { attempts, lockedUntil: lockUntil });
+            if (lockUntil) {
+                await auditLogger.log({
+                    actorId: lockKey,
+                    actorRole: 'admin',
+                    action: 'FACTORY_RESET_LOCKED',
+                    entityType: 'database',
+                    entityId: 'security_lock',
+                    summary: 'Factory reset security locked for 15 minutes after 3 consecutive wrong passwords'
+                }).catch(() => {});
+                throw new AppError('Security lock triggered: 3 failed password attempts. Locked for 15 minutes.', 429);
+            }
+            throw new AppError(`Admin password is incorrect (${attempts}/3 attempts before 15-min lock).`, 403);
+        }
+        factoryResetLocks.delete(lockKey);
     }
 
     async restoreDatabaseBackup(backupId, adminUser) {
@@ -610,35 +669,8 @@ class PlatformService {
         }
     }
 
-    async wipeOperationalData({ confirmBackupAck, currentPassword, confirmPhrase, stepToken }, adminUser) {
-        const adminRow = await this._assertSuperAdminActive(adminUser);
-        // Step 1: Backup & scope acknowledgment
-        if (confirmBackupAck !== true) {
-            throw new AppError('Step 1 incomplete: You must acknowledge backup creation before wiping data.', 400);
-        }
-        // Step 2: Verify live Admin password
-        if (!adminRow.password) {
-            throw new AppError('Administrator account password is not configured.', 404);
-        }
-        const passOk = await bcrypt.compare(String(currentPassword || ''), adminRow.password);
-        if (!passOk) {
-            throw new AppError('Step 2 failed: Admin password is incorrect.', 403);
-        }
-        // Step 3: Exact confirmation phrase
-        if (String(confirmPhrase || '').trim() !== 'DELETE ALL DATA') {
-            throw new AppError('Step 3 failed: You must type DELETE ALL DATA exactly.', 400);
-        }
-        // Step 4: Final confirmation token
-        if (stepToken !== 'STEP4_CONFIRMED') {
-            throw new AppError('Step 4 incomplete: Final confirmation is required.', 400);
-        }
-
-        // Automatically create encrypted hot backup capturing ALL data before deletion
-        const preWipeBackup = await backupManager.createBackup({
-            triggeredBy: adminUser.userId,
-            notes: 'Auto pre-wipe full backup (saved before Admin Delete All Data)'
-        });
-
+    async _executeWipeTransaction({ scope = 'operational', preWipeBackup, adminUser }) {
+        const isFactoryReset = scope === 'factory_reset';
         const tablesToWipe = [
             'payments',
             'booking_assignments',
@@ -659,6 +691,9 @@ class PlatformService {
             'customer_journey_events',
             'customer_journey_sessions'
         ];
+        if (isFactoryReset) {
+            tablesToWipe.push('email_campaigns');
+        }
 
         const deletedCounts = {};
         await db.transaction(async (tx) => {
@@ -674,14 +709,70 @@ class PlatformService {
                 await tx.execute(`DELETE FROM "${tbl}"`);
                 deletedCounts[tbl] = Number(cntRow?.c || 0);
             }
-            const nonAdminRow = await tx.queryOne("SELECT COUNT(*) AS c FROM users WHERE role != 'admin'").catch(() => ({ c: 0 }));
-            await tx.execute("DELETE FROM users WHERE role != 'admin'");
-            deletedCounts.nonAdminUsers = Number(nonAdminRow?.c || 0);
+            // Delete non-Super-Admin users BEFORE subordinate staff_members so nobody can re-escalate post-wipe
+            const nonSuperAdmins = await tx.queryAll(
+                `SELECT u.id FROM users u
+                 LEFT JOIN staff_members s ON s.userId = u.id
+                 WHERE u.id != ?
+                   AND (u.role != 'admin' OR COALESCE(s.role, '') != 'Super Admin')
+                   AND LOWER(COALESCE(u.username, '')) != 'admin'
+                   AND u.id != 'usr-admin-1'`,
+                [adminUser.userId]
+            ).catch(() => []);
+            const nonSuperIds = nonSuperAdmins.map(r => r.id).filter(Boolean);
+            if (nonSuperIds.length > 0) {
+                const ph = nonSuperIds.map(() => '?').join(', ');
+                await tx.execute(`DELETE FROM users WHERE id IN (${ph})`, nonSuperIds);
+                deletedCounts.nonSuperAdminUsers = nonSuperIds.length;
+            } else {
+                const nonAdminRow = await tx.queryOne("SELECT COUNT(*) AS c FROM users WHERE role != 'admin'").catch(() => ({ c: 0 }));
+                await tx.execute("DELETE FROM users WHERE role != 'admin'");
+                deletedCounts.nonSuperAdminUsers = Number(nonAdminRow?.c || 0);
+            }
             await tx.execute("DELETE FROM staff_members WHERE role != 'Super Admin'");
         });
 
+        if (isFactoryReset) {
+            await platformRepo.setSetting('customerPosters', [], adminUser.userId);
+            const postersDir = path.resolve(__dirname, '../../../assets/posters');
+            try {
+                if (fs.existsSync(postersDir)) {
+                    for (const f of fs.readdirSync(postersDir)) {
+                        fs.unlinkSync(path.join(postersDir, f));
+                    }
+                }
+            } catch (_) {}
+            eventBus.publish('posters:updated', { posters: [] }, { broadcastWs: true });
+        }
+
         await cache.delPattern('*');
-        eventBus.publish('system:reloaded', { action: 'wipe', backupId: preWipeBackup.id }, { broadcastWs: true });
+        eventBus.publish('system:reloaded', { action: isFactoryReset ? 'factory_reset' : 'wipe', backupId: preWipeBackup.id }, { broadcastWs: true });
+        return deletedCounts;
+    }
+
+    async wipeOperationalData({ confirmBackupAck, currentPassword, confirmPhrase, stepToken }, adminUser) {
+        const adminRow = await this._assertSuperAdminActive(adminUser);
+        if (confirmBackupAck !== true) {
+            throw new AppError('Step 1 incomplete: You must acknowledge backup creation before wiping data.', 400);
+        }
+        await this._verifyAdminPasswordWithLockout(adminRow, currentPassword, adminUser.userId);
+        if (String(confirmPhrase || '').trim() !== 'DELETE ALL DATA') {
+            throw new AppError('Step 3 failed: You must type DELETE ALL DATA exactly.', 400);
+        }
+        if (stepToken !== 'STEP4_CONFIRMED') {
+            throw new AppError('Step 4 incomplete: Final confirmation is required.', 400);
+        }
+
+        const preWipeBackup = await backupManager.createBackup({
+            triggeredBy: adminUser.userId,
+            notes: 'Auto pre-wipe full backup (saved before Admin Delete All Data)'
+        });
+
+        const deletedCounts = await this._executeWipeTransaction({
+            scope: 'operational',
+            preWipeBackup,
+            adminUser
+        });
 
         await auditLogger.log({
             actorId: adminUser.userId,
@@ -695,6 +786,147 @@ class PlatformService {
 
         return {
             wiped: true,
+            backupId: preWipeBackup.id,
+            backupFileName: preWipeBackup.fileName,
+            deletedCounts
+        };
+    }
+
+    async requestFactoryResetChallenge({ scope = 'operational', currentPassword }, adminUser) {
+        const adminRow = await this._assertSuperAdminActive(adminUser);
+        await this._verifyAdminPasswordWithLockout(adminRow, currentPassword, adminUser.userId);
+
+        const now = Date.now();
+        const rawCd = process.env.FACTORY_RESET_COOLDOWN_MS;
+        const cooldownMs = (rawCd !== undefined && rawCd !== '' && !Number.isNaN(Number(rawCd)))
+            ? Math.max(0, Number(rawCd))
+            : 5000;
+        const challengeId = `frc-${randomUUID()}`;
+        const challengeCode = `FR-${randomBytes(3).toString('hex').toUpperCase()}`;
+
+        let emailOtpRequired = false;
+        let emailOtpHash = null;
+        let emailSentToMasked = null;
+
+        if (emailService.isConfigured() && adminRow.email) {
+            const rawOtp = String(Math.floor(100000 + Math.random() * 900000));
+            emailOtpHash = createHash('sha256').update(rawOtp).digest('hex');
+            emailOtpRequired = true;
+            emailSentToMasked = maskEmail(adminRow.email);
+            await emailService.sendMail({
+                to: adminRow.email,
+                subject: `Rownaa Security Alert: Factory Reset Verification Code (${rawOtp})`,
+                text: `Your single-use Factory Reset security OTP is ${rawOtp}. Challenge Code: ${challengeCode}. Scope: ${scope}. Expires in 10 minutes.`,
+                html: `<div style="font-family:Inter,Arial,sans-serif;padding:24px;background:#0f172a;color:#f8fafc;border-radius:12px;">
+                    <h2 style="margin:0 0 8px;color:#f87171;">High-Security Factory Reset Verification</h2>
+                    <p style="margin:0 0 16px;color:#cbd5e1;">A Super Admin initiated a <strong>${scope === 'factory_reset' ? 'Full Factory Reset' : 'Operational Data Wipe'}</strong>.</p>
+                    <div style="font-size:28px;font-weight:800;letter-spacing:6px;padding:14px 20px;background:#1e293b;border:1px solid #ef4444;border-radius:8px;display:inline-block;color:#ffffff;">${rawOtp}</div>
+                    <p style="margin:16px 0 0;font-size:12px;color:#94a3b8;">Challenge Code: ${challengeCode} · Expires in 10 minutes. If this was not you, change your admin password immediately.</p>
+                </div>`,
+                purpose: 'factory_reset_otp',
+                userId: adminRow.id
+            });
+        }
+
+        // Purge expired challenges before inserting new one
+        for (const [k, v] of factoryResetChallenges.entries()) {
+            if (v.expiresAt < now) factoryResetChallenges.delete(k);
+        }
+
+        const record = {
+            challengeId,
+            adminId: adminUser.userId,
+            scope,
+            challengeCode,
+            emailOtpRequired,
+            emailOtpHash,
+            minExecuteAfter: now + cooldownMs,
+            expiresAt: now + 10 * 60 * 1000,
+            used: false
+        };
+        factoryResetChallenges.set(challengeId, record);
+
+        await auditLogger.log({
+            actorId: adminUser.userId,
+            actorRole: 'admin',
+            action: 'FACTORY_RESET_CHALLENGE_ISSUED',
+            entityType: 'database',
+            entityId: challengeId,
+            summary: `Issued 5-Gate Factory Reset challenge (${scope}) for ${adminRow.username}`
+        }).catch(() => {});
+
+        return {
+            challengeId,
+            challengeCode,
+            scope,
+            cooldownSeconds: Math.ceil(cooldownMs / 1000),
+            minExecuteAfter: new Date(record.minExecuteAfter).toISOString(),
+            expiresAt: new Date(record.expiresAt).toISOString(),
+            emailOtpRequired,
+            emailSentToMasked
+        };
+    }
+
+    async executeFactoryReset({ scope = 'operational', challengeId, challengeCode, currentPassword, confirmPhrase, confirmBackupAck, emailOtp }, adminUser) {
+        const adminRow = await this._assertSuperAdminActive(adminUser);
+        if (confirmBackupAck !== true) {
+            throw new AppError('Gate 1 failed: Mandatory encrypted pre-reset backup acknowledgment is required.', 400);
+        }
+        await this._verifyAdminPasswordWithLockout(adminRow, currentPassword, adminUser.userId);
+
+        const challenge = factoryResetChallenges.get(challengeId);
+        const now = Date.now();
+        if (!challenge || challenge.used || challenge.adminId !== adminUser.userId || challenge.expiresAt < now) {
+            throw new AppError('Gate 3 failed: Security challenge is invalid, expired, or already used.', 400);
+        }
+        if (challenge.scope !== scope) {
+            throw new AppError('Gate 3 failed: Scope does not match the issued security challenge.', 400);
+        }
+        if (now < challenge.minExecuteAfter) {
+            const remainSec = Math.max(1, Math.ceil((challenge.minExecuteAfter - now) / 1000));
+            throw new AppError(`Security cooldown active: please wait ${remainSec} more second(s) before confirming destructive reset.`, 400);
+        }
+        if (String(challengeCode || '').trim().toUpperCase() !== challenge.challengeCode) {
+            throw new AppError('Gate 3 failed: Dynamic security challenge code does not match.', 403);
+        }
+        if (challenge.emailOtpRequired) {
+            const otpHash = createHash('sha256').update(String(emailOtp || '').trim()).digest('hex');
+            if (!emailOtp || otpHash !== challenge.emailOtpHash) {
+                throw new AppError('Gate 4 failed: Invalid Email OTP verification code.', 403);
+            }
+        }
+        if (String(confirmPhrase || '').trim() !== 'FACTORY RESET ROWNAA') {
+            throw new AppError('Gate 4 failed: Confirmation phrase must match "FACTORY RESET ROWNAA" exactly.', 400);
+        }
+
+        challenge.used = true;
+        factoryResetChallenges.delete(challengeId);
+
+        // Gate 5: Create encrypted pre-reset snapshot BEFORE clearing tables
+        const preWipeBackup = await backupManager.createBackup({
+            triggeredBy: adminUser.userId,
+            notes: `Mandatory Encrypted Pre-Reset Snapshot (${scope})`
+        });
+
+        const deletedCounts = await this._executeWipeTransaction({
+            scope,
+            preWipeBackup,
+            adminUser
+        });
+
+        await auditLogger.log({
+            actorId: adminUser.userId,
+            actorRole: 'admin',
+            action: 'FACTORY_RESET_EXECUTED_WITH_BACKUP',
+            entityType: 'database',
+            entityId: preWipeBackup.id,
+            summary: `Executed 5-Gate ${scope === 'factory_reset' ? 'Full Factory Reset' : 'Operational Wipe'}. Backup: ${preWipeBackup.fileName}`,
+            metadata: { scope, challengeId, backupId: preWipeBackup.id, deletedCounts }
+        });
+
+        return {
+            resetExecuted: true,
+            scope,
             backupId: preWipeBackup.id,
             backupFileName: preWipeBackup.fileName,
             deletedCounts
@@ -772,7 +1004,7 @@ class PlatformService {
         }
 
         // 2. Check pending drivers
-        const pendingDrivers = await db.queryAll("SELECT id, name, phone FROM drivers WHERE approvalStatus = 'pending'");
+        const pendingDrivers = await db.queryAll("SELECT id, name, phone FROM drivers WHERE approvalStatus = 'pending' AND deletedAt IS NULL");
         for (const d of pendingDrivers) {
             alerts.push({
                 type: 'pending_driver',
@@ -880,9 +1112,10 @@ class PlatformService {
         } catch (_) {}
     }
 
-    async listCustomerPosters({ includeInactive = false } = {}) {
+    async listCustomerPosters({ includeInactive = false, includeTrashed = false } = {}) {
         const settings = await this.getSettings();
-        const posters = Array.isArray(settings.customerPosters) ? [...settings.customerPosters] : [];
+        const raw = Array.isArray(settings.customerPosters) ? [...settings.customerPosters] : [];
+        const posters = includeTrashed ? raw : raw.filter(p => !p.deletedAt);
         posters.sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
         return includeInactive ? posters : posters.filter(p => p.isActive !== false);
     }
@@ -969,17 +1202,21 @@ class PlatformService {
     }
 
     async deleteCustomerPoster(id, adminUser) {
-        const posters = await this.listCustomerPosters({ includeInactive: true });
-        const exists = posters.some(p => p.id === id);
-        if (!exists) {
+        const allPosters = await this.listCustomerPosters({ includeInactive: true, includeTrashed: true });
+        const targetIdx = allPosters.findIndex(p => p.id === id && !p.deletedAt);
+        if (targetIdx < 0) {
             throw new AppError('Customer poster not found', 404);
         }
-        const nextList = posters.filter(p => p.id !== id);
-        this._deletePosterLocalFiles(id);
+        const now = new Date().toISOString();
+        const nextList = allPosters.map((p, idx) =>
+            idx === targetIdx ? { ...p, deletedAt: now, deletedBy: adminUser?.userId || 'admin' } : p
+        );
         await platformRepo.setSetting('customerPosters', nextList, adminUser?.userId || 'admin');
-        eventBus.publish('posters:updated', { posters: nextList }, { broadcastWs: true });
-        eventBus.publish('settings:updated', { updatedAt: new Date().toISOString() }, { broadcastWs: true });
-        return { deletedPosterId: id, posters: nextList };
+        const activeList = nextList.filter(p => !p.deletedAt);
+        eventBus.publish('posters:updated', { posters: activeList.filter(p => p.isActive !== false) }, { broadcastWs: true });
+        eventBus.publish('settings:updated', { updatedAt: now }, { broadcastWs: true });
+        eventBus.publish('trash:updated', { action: 'trashed', entityType: 'poster', id }, { room: 'admin', broadcastWs: true });
+        return { deletedPosterId: id, trashed: true, posters: activeList };
     }
 }
 

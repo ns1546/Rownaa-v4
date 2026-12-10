@@ -91,7 +91,7 @@ class CustomerActivityService {
     async getCustomerFullProfile(customerId) {
         const user = await db.queryOne(
             `SELECT id, name, username, email, avatar, role, status, phone, zones, createdAt
-             FROM users WHERE id = ?`,
+             FROM users WHERE id = ? AND deletedAt IS NULL`,
             [customerId]
         );
         if (!user) {
@@ -108,7 +108,7 @@ class CustomerActivityService {
         );
 
         const reviews = await db.queryAll(
-            `SELECT * FROM reviews WHERE customerId = ? ORDER BY createdAt DESC`,
+            `SELECT * FROM reviews WHERE customerId = ? AND deletedAt IS NULL ORDER BY createdAt DESC`,
             [user.id]
         );
 
@@ -127,7 +127,7 @@ class CustomerActivityService {
             ).catch(() => []);
         }
         const allDrivers = await db.queryAll(
-            `SELECT id, name, phone, email, licenseNumber, licenseExpiry, photo, status, approvalStatus, vehicleId FROM drivers`
+            `SELECT id, name, phone, email, licenseNumber, licenseExpiry, photo, status, approvalStatus, vehicleId FROM drivers WHERE deletedAt IS NULL`
         ).catch(() => []);
 
         const driverById = new Map();

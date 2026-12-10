@@ -19,7 +19,7 @@ function sanitizeSourcePage(raw) {
     if (!raw || typeof raw !== 'string') return 'login-sliding.html';
     const allowed = ['login-sliding.html', 'login.html', 'register.html', 'login-cinematic.html', 'checkout.html'];
     const clean = raw.split('?')[0].split('#')[0].trim();
-    return allowed.includes(clean) ? raw : 'login-sliding.html';
+    return allowed.includes(clean) ? clean : 'login-sliding.html';
 }
 
 function extractRequestOrigin(req) {

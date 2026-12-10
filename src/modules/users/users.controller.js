@@ -72,7 +72,7 @@ class UsersController {
             if (!targetUserId) {
                 return res.status(400).json({ success: false, error: 'User ID is required' });
             }
-            const updated = await usersService.updateProfile(targetUserId, req.body);
+            const updated = await usersService.updateProfile(targetUserId, req.body, req.user);
             res.json({ success: true, message: 'Profile updated successfully', user: updated });
         } catch (err) { next(err); }
     }
@@ -102,21 +102,21 @@ class UsersController {
 
     async createStaff(req, res, next) {
         try {
-            const member = await usersService.createStaff(req.body || {});
+            const member = await usersService.createStaff(req.body || {}, req.user);
             res.status(201).json({ success: true, message: 'Staff access granted', staff: member });
         } catch (err) { next(err); }
     }
 
     async toggleStaffStatus(req, res, next) {
         try {
-            const updated = await usersService.toggleStaffStatus(req.params.id, req.body?.status);
+            const updated = await usersService.toggleStaffStatus(req.params.id, req.body?.status, req.user);
             res.json({ success: true, staff: updated });
         } catch (err) { next(err); }
     }
 
     async deleteStaff(req, res, next) {
         try {
-            await usersService.deleteStaff(req.params.id);
+            await usersService.deleteStaff(req.params.id, req.user);
             res.json({ success: true, message: 'Staff access revoked' });
         } catch (err) { next(err); }
     }

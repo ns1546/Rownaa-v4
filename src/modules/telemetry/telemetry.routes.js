@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const telemetryController = require('./telemetry.controller');
+const { authGuard, requireRole } = require('../../middlewares/authGuard');
 
-// Public system telemetry endpoint for monitoring & uptime bots
-router.get('/', telemetryController.getMetrics);
+// Admin-only system telemetry endpoint (protects pool/cache/runtime internals)
+router.get('/', authGuard, requireRole('admin'), telemetryController.getMetrics);
 
 module.exports = router;

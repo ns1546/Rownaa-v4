@@ -1762,7 +1762,11 @@
       } catch (err) {
         if (resultDiv) {
           resultDiv.style.color = 'var(--danger)';
-          resultDiv.innerHTML = '<i class="ph-bold ph-warning-circle"></i> Connection error: ' + err.message;
+          resultDiv.textContent = '';
+          const iconEl = document.createElement('i');
+          iconEl.className = 'ph-bold ph-warning-circle';
+          resultDiv.appendChild(iconEl);
+          resultDiv.appendChild(document.createTextNode(' Connection error: ' + String(err?.message || 'Request failed')));
         }
       }
     }

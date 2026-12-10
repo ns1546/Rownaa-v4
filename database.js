@@ -636,6 +636,24 @@ db.serialize(() => {
     db.run(`CREATE INDEX IF NOT EXISTS idx_cje_session ON customer_journey_events(session_id, created_at ASC)`);
     db.run(`CREATE INDEX IF NOT EXISTS idx_cje_customer ON customer_journey_events(customer_id, created_at DESC)`);
 
+    // 21. System-Wide Soft-Delete & Trash Recovery Columns (deletedAt, deletedBy)
+    const softDeleteTables = [
+        'bookings',
+        'inventory',
+        'drivers',
+        'organizations',
+        'users',
+        'payments',
+        'vouchers',
+        'reviews',
+        'notifications',
+        'customer_journey_sessions'
+    ];
+    softDeleteTables.forEach((tbl) => {
+        db.run(`ALTER TABLE ${tbl} ADD COLUMN deletedAt TEXT`, () => {});
+        db.run(`ALTER TABLE ${tbl} ADD COLUMN deletedBy TEXT`, () => {});
+    });
+
     // Seed initial active drivers ONLY outside production so live fleet stays authentic
     if (process.env.NODE_ENV !== 'production') {
         db.get('SELECT COUNT(*) as count FROM drivers', (err, row) => {

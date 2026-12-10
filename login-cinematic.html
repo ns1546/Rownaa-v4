@@ -584,7 +584,7 @@
           termOut.style.display = 'block';
           termOut.classList.add('visible');
           termOut.style.color = 'var(--error, #ef4444)';
-          termOut.innerHTML = '> REGISTRATION_ERROR: ' + (data.error || 'COULD NOT COMPLETE ENROLLMENT.');
+          termOut.textContent = '> REGISTRATION_ERROR: ' + (data.error || 'COULD NOT COMPLETE ENROLLMENT.');
         }
       })
       .catch(err => {
@@ -597,8 +597,9 @@
 
     // Typewriter effect function for terminal
     function typeWriter(element, text, index) {
+      if (index === 0) element.textContent = '';
       if (index < text.length) {
-        element.innerHTML += text.charAt(index);
+        element.textContent += text.charAt(index);
         setTimeout(() => typeWriter(element, text, index + 1), 30);
       }
     }

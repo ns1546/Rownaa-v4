@@ -4,6 +4,8 @@ const { authGuard, optionalAuth, requireRole } = require('../../middlewares/auth
 const { validate } = require('../../middlewares/validator');
 const {
     wipeOperationalDataSchema,
+    factoryResetChallengeSchema,
+    factoryResetExecuteSchema,
     uploadRestoreSchema,
     createPlanSchema,
     updatePlanSchema,
@@ -36,6 +38,8 @@ function createSettingsRouter() {
     router.post('/db/backups/:id/restore', authGuard, requireRole('admin'), (req, res, next) => platformController.restoreDatabaseBackup(req, res, next));
     router.post('/db/restore-upload', express.json({ limit: '25mb' }), authGuard, requireRole('admin'), validate(uploadRestoreSchema), (req, res, next) => platformController.restoreDatabaseFromUpload(req, res, next));
     router.post('/db/wipe', authGuard, requireRole('admin'), validate(wipeOperationalDataSchema), (req, res, next) => platformController.wipeOperationalData(req, res, next));
+    router.post('/db/factory-reset/challenge', authGuard, requireRole('admin'), validate(factoryResetChallengeSchema), (req, res, next) => platformController.requestFactoryResetChallenge(req, res, next));
+    router.post('/db/factory-reset/execute', authGuard, requireRole('admin'), validate(factoryResetExecuteSchema), (req, res, next) => platformController.executeFactoryReset(req, res, next));
     router.get('/db/backups/:id/download', authGuard, requireRole('admin'), (req, res, next) => platformController.downloadDatabaseBackup(req, res, next));
     router.get('/audit-logs', authGuard, requireRole('admin'), (req, res, next) => platformController.listAuditLogs(req, res, next));
     router.post('/site-photos', express.json({ limit: '15mb' }), authGuard, requireRole('admin'), (req, res, next) => platformController.uploadSitePhoto(req, res, next));

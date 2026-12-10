@@ -14,7 +14,7 @@ class NotificationsRepository {
 
     _buildFilterConditions(userIdOrList, filters = {}) {
         const { clause: userClause, params: userParams } = this._userFilterClause(userIdOrList);
-        const conditions = [userClause];
+        const conditions = [userClause, 'deletedAt IS NULL'];
         const params = [...userParams];
 
         if (filters.fromDate) {
@@ -71,7 +71,7 @@ class NotificationsRepository {
 
     async countUnread(userId) {
         const { clause, params } = this._userFilterClause(userId);
-        const row = await db.queryOne(`SELECT COUNT(*) as count FROM notifications WHERE ${clause} AND isRead = 0`, params);
+        const row = await db.queryOne(`SELECT COUNT(*) as count FROM notifications WHERE ${clause} AND deletedAt IS NULL AND isRead = 0`, params);
         return row ? Number(row.count || 0) : 0;
     }
 

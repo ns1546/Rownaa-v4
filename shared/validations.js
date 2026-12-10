@@ -426,7 +426,10 @@ const updateUserRoleSchema = z.object({
 const createStaffSchema = z.object({
     name: z.string().min(2).max(120),
     email: z.string().email().max(150),
-    role: z.string().min(2).max(80).optional(),
+    role: z.string().min(2).max(80).refine(
+        v => String(v || '').trim().toLowerCase() !== 'super admin',
+        'Cannot assign Super Admin role via staff invite'
+    ).optional(),
     hub: z.string().max(120).optional(),
     password: safePasswordStr.optional(),
 });
@@ -560,6 +563,49 @@ const wipeOperationalDataSchema = z.object({
     currentPassword: z.string().min(1).max(100),
     confirmPhrase: z.string().trim().min(1).max(50),
     stepToken: z.literal('STEP4_CONFIRMED'),
+});
+
+const factoryResetChallengeSchema = z.object({
+    scope: z.enum(['operational', 'factory_reset']).optional().default('operational'),
+    currentPassword: z.string().min(1).max(120),
+});
+
+const factoryResetExecuteSchema = z.object({
+    scope: z.enum(['operational', 'factory_reset']).optional().default('operational'),
+    challengeId: z.string().trim().min(8).max(120),
+    challengeCode: z.string().trim().min(4).max(32),
+    currentPassword: z.string().min(1).max(120),
+    confirmPhrase: z.string().trim().min(1).max(60),
+    confirmBackupAck: z.literal(true),
+    emailOtp: z.string().trim().max(20).optional().nullable(),
+});
+
+const trashEntityTypeEnum = z.enum([
+    'booking', 'vehicle', 'driver', 'organization', 'user',
+    'payment', 'voucher', 'poster', 'review', 'notification', 'analytics_session'
+]);
+
+const trashBulkActionSchema = z.object({
+    items: z.array(z.object({
+        entityType: trashEntityTypeEnum,
+        id: z.string().trim().min(1).max(160),
+    })).min(1).max(200).optional(),
+    entityType: trashEntityTypeEnum.optional(),
+    ids: z.array(z.string().trim().min(1).max(160)).min(1).max(200).optional(),
+}).superRefine((val, ctx) => {
+    const hasItems = Array.isArray(val.items) && val.items.length > 0;
+    const hasLegacy = Boolean(val.entityType && Array.isArray(val.ids) && val.ids.length > 0);
+    if (!hasItems && !hasLegacy) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['items'],
+            message: 'Provide at least one item reference in items or entityType + ids'
+        });
+    }
+});
+
+const trashEmptySchema = z.object({
+    entityType: trashEntityTypeEnum.optional(),
 });
 
 const uploadRestoreSchema = z.object({
@@ -935,6 +981,11 @@ module.exports = {
     resetPasswordSchema,
     googleAuthSchema,
     wipeOperationalDataSchema,
+    factoryResetChallengeSchema,
+    factoryResetExecuteSchema,
+    trashEntityTypeEnum,
+    trashBulkActionSchema,
+    trashEmptySchema,
     uploadRestoreSchema,
     voucherCreateSchema,
     voucherUpdateSchema,

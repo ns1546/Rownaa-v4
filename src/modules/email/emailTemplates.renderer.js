@@ -10,10 +10,12 @@ function esc(str) {
     }[ch] || ch));
 }
 
-function interpolate(str, vars = {}) {
+function interpolate(str, vars = {}, { escapeValues = false } = {}) {
     return String(str ?? '').replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_, key) => {
         const val = vars[key];
-        return val === undefined || val === null ? '' : String(val);
+        if (val === undefined || val === null) return '';
+        const text = String(val);
+        return escapeValues ? esc(text) : text;
     });
 }
 
@@ -618,9 +620,11 @@ function sanitizeCustomEmailHtml(rawHtml) {
     return String(rawHtml || '')
         .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
         .replace(/<iframe[\s\S]*?>[\s\S]*?<\/iframe>/gi, '')
+        .replace(/<(svg|object|embed|applet|base|form|input|button|textarea|select|meta)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+        .replace(/<(svg|object|embed|applet|base|form|input|button|textarea|select|meta)\b[^>]*\/?>/gi, '')
         .replace(/\son[a-z]+\s*=\s*(['"])[\s\S]*?\1/gi, '')
         .replace(/\son[a-z]+\s*=\s*[^\s>]+/gi, '')
-        .replace(/javascript:/gi, '#');
+        .replace(/(?:javascript|vbscript|data\s*:\s*text\/html)\s*:/gi, 'blocked:');
 }
 
 function renderEmailTemplate(template, runtimeVars = {}) {
@@ -649,7 +653,8 @@ function renderEmailTemplate(template, runtimeVars = {}) {
     const customRaw = template.customHtml !== undefined ? template.customHtml : extra.customHtml;
     if (customRaw && String(customRaw).trim()) {
         const subject = interpolate(template.subject, vars);
-        const html = sanitizeCustomEmailHtml(interpolate(String(customRaw), vars));
+        const safeVars = { ...vars };
+        const html = sanitizeCustomEmailHtml(interpolate(String(customRaw), safeVars, { escapeValues: true }));
         const text = `${interpolate(template.headline || subject, vars)}\n${interpolate(template.bodyText || '', vars)}\nOpen: ${safeHref(interpolate(template.ctaUrl, vars), vars.appUrl)}`;
         return { subject, html, text };
     }

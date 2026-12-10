@@ -36,7 +36,7 @@ function appendCustomerFilter(customerFilter, alias = '') {
             : [];
         if (phones.length > 0) {
             const ph = phones.map(() => '?').join(', ');
-            clauses.push(`(${prefix}customerPhone IS NOT NULL AND ${prefix}customerPhone <> '' AND ${prefix}customerPhone IN (${ph}))`);
+            clauses.push(`(${prefix}customerId IS NULL AND ${prefix}customerPhone IS NOT NULL AND ${prefix}customerPhone <> '' AND ${prefix}customerPhone IN (${ph}))`);
             params.push(...phones);
         }
         if (clauses.length === 0) return null;

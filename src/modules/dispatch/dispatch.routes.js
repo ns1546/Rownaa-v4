@@ -14,6 +14,7 @@ router.post('/estimate', optionalAuth, validate(dispatchEstimateSchema), dispatc
 
 // Authenticated: live fleet & customer locations snapshot + GPS telemetry ping
 router.get('/live-map', authGuard, dispatchController.liveMap);
+router.get('/metrics', authGuard, requireRole('admin'), dispatchController.metrics);
 router.post('/telemetry/ping', authGuard, requireRole('driver', 'owner', 'admin'), validate(telemetryPingSchema), dispatchController.telemetryPing);
 
 module.exports = router;

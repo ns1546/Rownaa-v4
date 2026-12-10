@@ -15,7 +15,7 @@ class PaymentsRepository {
                     b.quoteStatus AS bookingQuoteStatus
              FROM payments p
              LEFT JOIN bookings b ON b.id = p.bookingId
-             WHERE p.id = ?`,
+             WHERE p.id = ? AND p.deletedAt IS NULL`,
             [id]
         );
     }
@@ -37,7 +37,7 @@ class PaymentsRepository {
 
     async findByBookingId(bookingId) {
         return await db.queryAll(
-            'SELECT * FROM payments WHERE bookingId = ? ORDER BY createdAt DESC',
+            'SELECT * FROM payments WHERE bookingId = ? AND deletedAt IS NULL ORDER BY createdAt DESC',
             [bookingId]
         );
     }
@@ -62,7 +62,7 @@ class PaymentsRepository {
                    b.quoteStatus AS bookingQuoteStatus
             FROM payments p
             LEFT JOIN bookings b ON b.id = p.bookingId
-            WHERE 1=1
+            WHERE p.deletedAt IS NULL
         `;
         const params = [];
 

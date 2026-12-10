@@ -2,15 +2,15 @@ const db = require('../../config/db');
 
 class ReviewsRepository {
     async findAll() {
-        return await db.queryAll('SELECT * FROM reviews ORDER BY createdAt DESC');
+        return await db.queryAll('SELECT * FROM reviews WHERE deletedAt IS NULL ORDER BY createdAt DESC');
     }
 
     async findById(id) {
-        return await db.queryOne('SELECT * FROM reviews WHERE id = ?', [id]);
+        return await db.queryOne('SELECT * FROM reviews WHERE id = ? AND deletedAt IS NULL', [id]);
     }
 
     async findByBookingId(bookingId) {
-        return await db.queryOne('SELECT * FROM reviews WHERE bookingId = ?', [bookingId]);
+        return await db.queryOne('SELECT * FROM reviews WHERE bookingId = ? AND deletedAt IS NULL', [bookingId]);
     }
 
     async create({ id, bookingId, customerId, rating, comment, sentiment = 'positive', category = 'overall', userFeeling = '', createdAt }) {

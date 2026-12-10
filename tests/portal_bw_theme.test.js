@@ -11,6 +11,8 @@ describe('Portal Black & White Theme System & Zero-Invisible-Text Guard', () => 
       const html = fs.readFileSync(path.join(rootDir, file), 'utf8');
       expect(html).toContain('css/portal-bw-theme.css?v=4');
       expect(html).toContain('js/portal-theme.js?v=4');
+      expect(html).not.toContain('truncated for diff preview');
+      expect(html.trim().endsWith('</html>')).toBe(true);
     });
   });
 

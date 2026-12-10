@@ -1246,7 +1246,12 @@
       const autoList = checkoutPaymentMethodsCache?.automated || [];
       const gw = autoList.find(g => g.id === prov);
       if (gw && !gw.configured) {
-        noteEl.innerHTML = `<span style="color:#f59e0b;"><i class="ph-fill ph-warning"></i> ${gw.label} API credentials are not configured yet. Select Manual bKash / Nagad instead.</span>`;
+        noteEl.textContent = '';
+        const sp = document.createElement('span');
+        sp.style.color = '#f59e0b';
+        sp.innerHTML = '<i class="ph-fill ph-warning"></i> ';
+        sp.appendChild(document.createTextNode(`${gw.label || prov} API credentials are not configured yet. Select Manual bKash / Nagad instead.`));
+        noteEl.appendChild(sp);
       } else {
         noteEl.textContent = 'You will be redirected to the verified payment gateway checkout right after booking creation.';
       }

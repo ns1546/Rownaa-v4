@@ -155,7 +155,7 @@
           return 'var(--text-secondary)';
         };
         pEl.innerHTML = pipeline.map(item => `
-          <div onclick="window.filterIncompleteByCategory('${esc(item.category)}')"
+          <div data-ca-cat="${esc(item.category)}" onclick="window.filterIncompleteByCategory(this.dataset.caCat)"
                style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:9px;margin-bottom:7px;font-size:0.8rem;"
                title="Click to filter Incomplete Orders to this stage">
             <div>
@@ -240,7 +240,7 @@
       return;
     }
     el.innerHTML = sections.slice(0, 8).map(sec => `
-      <div onclick="window.filterAnalyticsBySection('${esc(sec.section)}')"
+      <div data-ca-sec="${esc(sec.section)}" onclick="window.filterAnalyticsBySection(this.dataset.caSec)"
            style="cursor:pointer;padding:10px 12px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border-subtle);margin-bottom:8px;transition:border-color 0.15s;"
            title="Click to filter customers who fell in this section">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -389,7 +389,7 @@
               <div style="display:flex;gap:5px;flex-wrap:wrap;">
                 ${tel ? `<a class="btn btn-outline btn-sm" href="${esc(tel)}" title="Call Customer"><i class="ph ph-phone"></i></a>` : ''}
                 ${wa ? `<a class="btn btn-outline btn-sm" href="${esc(wa)}" target="_blank" rel="noopener" title="WhatsApp Customer" style="color:#4ade80;"><i class="ph ph-whatsapp-logo"></i></a>` : ''}
-                ${(o.sessionId || o.customerId) ? `<button type="button" class="btn btn-primary btn-sm" onclick="window.openJourneyOutreachModal('${esc(o.sessionId || '')}', '${esc(o.customerId || '')}', '${esc(o.bookingId || '')}')"><i class="ph ph-chat-circle-text"></i> Recover</button>` : ''}
+                ${(o.sessionId || o.customerId) ? `<button type="button" class="btn btn-primary btn-sm" data-sess-id="${esc(o.sessionId || '')}" data-cust-id="${esc(o.customerId || '')}" data-bkg-id="${esc(o.bookingId || '')}" onclick="window.openJourneyOutreachModal(this.dataset.sessId, this.dataset.custId, this.dataset.bkgId)"><i class="ph ph-chat-circle-text"></i> Recover</button>` : ''}
                 ${o.bookingId ? `<button type="button" class="btn btn-outline btn-sm" onclick="switchTab('books')" title="Manage Booking in Dispatch"><i class="ph ph-calendar-check"></i></button>` : ''}
               </div>
             </td>
@@ -447,10 +447,10 @@
               <div style="display:flex;gap:5px;flex-wrap:wrap;">
                 ${tel ? `<a class="btn btn-outline btn-sm" href="${esc(tel)}" title="Call"><i class="ph ph-phone"></i></a>` : ''}
                 ${wa ? `<a class="btn btn-outline btn-sm" href="${esc(wa)}" target="_blank" rel="noopener" title="WhatsApp" style="color:#4ade80;"><i class="ph ph-whatsapp-logo"></i></a>` : ''}
-                <button type="button" class="btn btn-primary btn-sm" onclick="window.openJourneyOutreachModal('${esc(c.latestSessionId || '')}', '${safeId}')">
+                <button type="button" class="btn btn-primary btn-sm" data-sess-id="${esc(c.latestSessionId || '')}" data-cust-id="${safeId}" onclick="window.openJourneyOutreachModal(this.dataset.sessId, this.dataset.custId)">
                   <i class="ph ph-chat-circle-text"></i> Contact
                 </button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="viewCustomerDetails('${safeId}', '${esc(c.name)}', '${esc(c.username || '')}', '${esc(c.phone || '')}')">360°</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cust-id="${safeId}" data-cust-name="${esc(c.name)}" data-cust-user="${esc(c.username || '')}" data-cust-phone="${esc(c.phone || '')}" onclick="viewCustomerDetails(this.dataset.custId, this.dataset.custName, this.dataset.custUser, this.dataset.custPhone)">360°</button>
               </div>
             </td>
           </tr>
@@ -509,7 +509,7 @@
               <div style="display:flex;gap:5px;flex-wrap:wrap;">
                 ${tel ? `<a class="btn btn-outline btn-sm" href="${esc(tel)}" title="Call"><i class="ph ph-phone"></i></a>` : ''}
                 ${wa ? `<a class="btn btn-outline btn-sm" href="${esc(wa)}" target="_blank" rel="noopener" title="WhatsApp" style="color:#4ade80;"><i class="ph ph-whatsapp-logo"></i></a>` : ''}
-                <button type="button" class="btn btn-outline btn-sm" onclick="viewCustomerDetails('${safeId}', '${esc(c.name)}', '${esc(c.username || '')}', '${esc(c.phone || '')}')">360° Profile</button>
+                <button type="button" class="btn btn-outline btn-sm" data-cust-id="${safeId}" data-cust-name="${esc(c.name)}" data-cust-user="${esc(c.username || '')}" data-cust-phone="${esc(c.phone || '')}" onclick="viewCustomerDetails(this.dataset.custId, this.dataset.custName, this.dataset.custUser, this.dataset.custPhone)">360° Profile</button>
               </div>
             </td>
           </tr>

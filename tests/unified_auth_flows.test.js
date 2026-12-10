@@ -42,6 +42,7 @@ describe('Unified Authentication Across All Roles, Identifier Normalization & Go
         expect(upperAdmin.body.role).toBe('admin');
 
         // Register customer with formatted phone '+880 1712-554433' and test all normalized BD login formats
+        await db.execute("DELETE FROM users WHERE phone IN ('+880 1712-554433', '+8801712554433', '01712554433', '8801712554433')").catch(() => {});
         const custPhoneUser = `norm_cust_${Date.now()}@gmail.com`;
         const regRes = await request(app).post('/api/auth/register').send({
             name: 'Normalized Phone Customer',

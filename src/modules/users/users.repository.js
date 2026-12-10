@@ -29,27 +29,27 @@ function formatUserRow(r) {
 
 class UsersRepository {
     async findAll() {
-        const rows = await db.queryAll("SELECT id, name, username, email, emailVerified, authProvider, role, phone, status, zones, avatar, payoutMethodsJson, createdAt FROM users ORDER BY createdAt DESC, name ASC");
+        const rows = await db.queryAll("SELECT id, name, username, email, emailVerified, authProvider, role, phone, status, zones, avatar, payoutMethodsJson, createdAt FROM users WHERE deletedAt IS NULL ORDER BY createdAt DESC, name ASC");
         return rows.map(formatUserRow);
     }
 
     async findCustomers() {
-        const rows = await db.queryAll("SELECT id, name, username, email, emailVerified, authProvider, role, phone, status, zones, avatar, payoutMethodsJson, createdAt FROM users WHERE role = 'customer' ORDER BY name ASC");
+        const rows = await db.queryAll("SELECT id, name, username, email, emailVerified, authProvider, role, phone, status, zones, avatar, payoutMethodsJson, createdAt FROM users WHERE role = 'customer' AND deletedAt IS NULL ORDER BY name ASC");
         return rows.map(formatUserRow);
     }
 
     async findOwners() {
-        const rows = await db.queryAll("SELECT id, name, username, email, emailVerified, authProvider, role, phone, status, zones, avatar, payoutMethodsJson, createdAt FROM users WHERE role = 'owner' ORDER BY name ASC");
+        const rows = await db.queryAll("SELECT id, name, username, email, emailVerified, authProvider, role, phone, status, zones, avatar, payoutMethodsJson, createdAt FROM users WHERE role = 'owner' AND deletedAt IS NULL ORDER BY name ASC");
         return rows.map(formatUserRow);
     }
 
     async findRegistrations() {
-        const rows = await db.queryAll("SELECT id, name, username, email, emailVerified, authProvider, role, phone, status, zones, avatar, payoutMethodsJson, createdAt FROM users WHERE role = 'owner' ORDER BY createdAt DESC");
+        const rows = await db.queryAll("SELECT id, name, username, email, emailVerified, authProvider, role, phone, status, zones, avatar, payoutMethodsJson, createdAt FROM users WHERE role = 'owner' AND deletedAt IS NULL ORDER BY createdAt DESC");
         return rows.map(formatUserRow);
     }
 
     async findById(id) {
-        const row = await db.queryOne("SELECT id, name, username, email, emailVerified, authProvider, role, phone, status, zones, avatar, payoutMethodsJson, createdAt FROM users WHERE id = ?", [id]);
+        const row = await db.queryOne("SELECT id, name, username, email, emailVerified, authProvider, role, phone, status, zones, avatar, payoutMethodsJson, createdAt FROM users WHERE id = ? AND deletedAt IS NULL", [id]);
         return formatUserRow(row);
     }
 

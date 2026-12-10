@@ -134,6 +134,20 @@ class PlatformController {
         } catch (err) { next(err); }
     }
 
+    async requestFactoryResetChallenge(req, res, next) {
+        try {
+            const result = await platformService.requestFactoryResetChallenge(req.body || {}, req.user);
+            res.json({ success: true, ...result });
+        } catch (err) { next(err); }
+    }
+
+    async executeFactoryReset(req, res, next) {
+        try {
+            const result = await platformService.executeFactoryReset(req.body || {}, req.user);
+            res.json({ success: true, ...result });
+        } catch (err) { next(err); }
+    }
+
     async downloadDatabaseBackup(req, res, next) {
         try {
             const { filePath, fileName } = await platformService.getDatabaseBackupFile(req.params.id, req.user);

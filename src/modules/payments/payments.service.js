@@ -198,11 +198,11 @@ class PaymentsService {
         }
         if (user.role !== 'admin') {
             let isOwner = booking.customerId === user.userId;
-            if (!isOwner && booking.customerPhone) {
-                const dbUser = await db.queryOne('SELECT phone FROM users WHERE id = ?', [user.userId]).catch(() => null);
-                const norm = p => { const d = String(p || '').replace(/\D/g, ''); return d.length >= 6 ? (d.startsWith('880') && d.length >= 13 ? '0' + d.slice(3) : d) : null; };
-                const uNorm = norm(dbUser?.phone);
-                const bNorm = norm(booking.customerPhone);
+            if (!isOwner && !booking.customerId && booking.customerPhone) {
+                const { normalizePhoneTail } = require('../../utils/phoneUtils');
+                const dbUser = await db.queryOne('SELECT phone FROM users WHERE id = ? AND deletedAt IS NULL', [user.userId]).catch(() => null);
+                const uNorm = normalizePhoneTail(dbUser?.phone);
+                const bNorm = normalizePhoneTail(booking.customerPhone);
                 if (uNorm && bNorm && uNorm === bNorm) isOwner = true;
             }
             if (!isOwner) {
@@ -475,11 +475,11 @@ class PaymentsService {
         }
         if (user.role !== 'admin') {
             let isOwner = booking.customerId === user.userId;
-            if (!isOwner && booking.customerPhone) {
-                const dbUser = await db.queryOne('SELECT phone FROM users WHERE id = ?', [user.userId]).catch(() => null);
-                const norm = p => { const d = String(p || '').replace(/\D/g, ''); return d.length >= 6 ? (d.startsWith('880') && d.length >= 13 ? '0' + d.slice(3) : d) : null; };
-                const uNorm = norm(dbUser?.phone);
-                const bNorm = norm(booking.customerPhone);
+            if (!isOwner && !booking.customerId && booking.customerPhone) {
+                const { normalizePhoneTail } = require('../../utils/phoneUtils');
+                const dbUser = await db.queryOne('SELECT phone FROM users WHERE id = ? AND deletedAt IS NULL', [user.userId]).catch(() => null);
+                const uNorm = normalizePhoneTail(dbUser?.phone);
+                const bNorm = normalizePhoneTail(booking.customerPhone);
                 if (uNorm && bNorm && uNorm === bNorm) isOwner = true;
             }
             if (!isOwner) {
@@ -732,7 +732,7 @@ class PaymentsService {
 
         if (outcome === 'fail' || outcome === 'cancel' || merged.status === 'failure' || merged.status === 'cancel' || merged.status === 'Cancelled' || merged.status === 'Failed') {
             const isCancel = outcome === 'cancel' || String(merged.status || '').toLowerCase().startsWith('cancel');
-            if (payment.status !== 'paid') {
+            if (payment.mode === 'gateway' && payment.status === 'initiated') {
                 await paymentsRepo.updateFields(payment.id, {
                     status: isCancel ? 'cancelled' : 'failed',
                     rawCallbackJson: JSON.stringify(merged),

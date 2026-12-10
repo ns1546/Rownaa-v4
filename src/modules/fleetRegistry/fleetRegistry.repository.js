@@ -280,7 +280,7 @@ class FleetRegistryRepository {
             FROM drivers d
             LEFT JOIN organizations o ON o.id = d.organizationId
             LEFT JOIN inventory i ON i.id = d.vehicleId
-            WHERE 1=1
+            WHERE d.deletedAt IS NULL
         `;
         const params = [];
 
@@ -319,8 +319,9 @@ class FleetRegistryRepository {
         const rows = await db.queryAll(`
             SELECT o.*,
                    (SELECT COUNT(*) FROM inventory i WHERE i.organizationId = o.id AND i.deletedAt IS NULL) AS vehicleCount,
-                   (SELECT COUNT(*) FROM drivers d WHERE d.organizationId = o.id) AS driverCount
+                   (SELECT COUNT(*) FROM drivers d WHERE d.organizationId = o.id AND d.deletedAt IS NULL) AS driverCount
             FROM organizations o
+            WHERE o.deletedAt IS NULL
             ORDER BY o.createdAt DESC
         `);
         return rows.map(r => ({
@@ -333,7 +334,7 @@ class FleetRegistryRepository {
     }
 
     async findOrganizationById(id) {
-        const org = await db.queryOne('SELECT * FROM organizations WHERE id = ?', [id]);
+        const org = await db.queryOne('SELECT * FROM organizations WHERE id = ? AND deletedAt IS NULL', [id]);
         if (!org) return null;
         return {
             ...org,
@@ -350,7 +351,7 @@ class FleetRegistryRepository {
     }
 
     async findDriverById(id) {
-        const row = await db.queryOne('SELECT * FROM drivers WHERE id = ?', [id]);
+        const row = await db.queryOne('SELECT * FROM drivers WHERE id = ? AND deletedAt IS NULL', [id]);
         return formatDriverRow(row);
     }
 

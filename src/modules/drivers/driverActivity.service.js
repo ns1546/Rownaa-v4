@@ -63,18 +63,25 @@ class DriverActivityService {
 
     async getDriverFullProfile(driverId, requestingUser) {
         const driver = await driversService.getDriverById(driverId, requestingUser);
-        const userRow = await db.queryOne(
-            `SELECT id, name, username, email, avatar, status, phone, createdAt
-             FROM users WHERE id = ? OR (phone IS NOT NULL AND phone = ?) LIMIT 1`,
-            [driver.userId || driver.id, driver.phone || null]
-        );
+        const userRow = driver.userId
+            ? await db.queryOne(
+                `SELECT id, name, username, email, avatar, status, phone, createdAt
+                 FROM users WHERE id = ? AND deletedAt IS NULL LIMIT 1`,
+                [driver.userId]
+            )
+            : null;
 
         const assignmentBookingRows = await db.queryAll(
-            `SELECT DISTINCT bookingId FROM booking_assignments
-             WHERE driverId = ? OR (? IS NOT NULL AND driverPhone = ?) OR (? IS NOT NULL AND driverName = ?)`,
-            [driver.id, driver.phone || null, driver.phone || null, driver.name || null, driver.name || null]
+            `SELECT DISTINCT bookingId FROM booking_assignments WHERE driverId = ?`,
+            [driver.id]
         ).catch(() => []);
         const assignedBookingIds = assignmentBookingRows.map(r => r.bookingId).filter(Boolean);
+
+        const isOwnerCaller = requestingUser && requestingUser.role === 'owner';
+        const ownerScopeClause = isOwnerCaller
+            ? ' AND (ownerId = ? OR EXISTS (SELECT 1 FROM booking_assignments ba WHERE ba.bookingId = bookings.id AND ba.ownerId = ?))'
+            : '';
+        const ownerScopeParams = isOwnerCaller ? [requestingUser.userId, requestingUser.userId] : [];
 
         let bookings;
         if (assignedBookingIds.length > 0) {
@@ -82,17 +89,17 @@ class DriverActivityService {
             bookings = await db.queryAll(
                 `SELECT * FROM bookings
                  WHERE deletedAt IS NULL
-                   AND (driverId = ? OR (? IS NOT NULL AND driverPhone = ?) OR (? IS NOT NULL AND driverName = ?) OR id IN (${ph}))
+                   AND (driverId = ? OR id IN (${ph}))${ownerScopeClause}
                  ORDER BY createdAt DESC`,
-                [driver.id, driver.phone || null, driver.phone || null, driver.name || null, driver.name || null, ...assignedBookingIds]
+                [driver.id, ...assignedBookingIds, ...ownerScopeParams]
             );
         } else {
             bookings = await db.queryAll(
                 `SELECT * FROM bookings
                  WHERE deletedAt IS NULL
-                   AND (driverId = ? OR (? IS NOT NULL AND driverPhone = ?) OR (? IS NOT NULL AND driverName = ?))
+                   AND driverId = ?${ownerScopeClause}
                  ORDER BY createdAt DESC`,
-                [driver.id, driver.phone || null, driver.phone || null, driver.name || null, driver.name || null]
+                [driver.id, ...ownerScopeParams]
             );
         }
 

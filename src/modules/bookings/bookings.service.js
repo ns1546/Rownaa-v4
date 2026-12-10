@@ -13,6 +13,8 @@ const eventBus = require('../../infrastructure/eventBus');
 const smsService = require('../sms/sms.service');
 const customerActivityService = require('../users/customerActivity.service');
 
+const { normalizePhoneTail, buildPhoneVariants } = require('../../utils/phoneUtils');
+
 function safeParseJson(val, fallback) {
     if (!val) return fallback;
     if (typeof val !== 'string') return val;
@@ -21,31 +23,6 @@ function safeParseJson(val, fallback) {
     } catch (_) {
         return fallback;
     }
-}
-
-function buildPhoneVariants(rawPhone) {
-    const trimmed = String(rawPhone || '').trim();
-    if (!trimmed) return [];
-    const digits = trimmed.replace(/\D/g, '');
-    if (digits.length < 6) return [];
-    const variants = new Set([trimmed, digits]);
-    if (digits.startsWith('880') && digits.length >= 13) {
-        const local = `0${digits.slice(3)}`;
-        variants.add(local);
-        variants.add(`+${digits}`);
-        variants.add(`+880${digits.slice(3)}`);
-    } else if (digits.startsWith('01') && digits.length === 11) {
-        variants.add(`880${digits.slice(1)}`);
-        variants.add(`+880${digits.slice(1)}`);
-    }
-    return [...variants];
-}
-
-function normalizePhoneTail(rawPhone) {
-    const digits = String(rawPhone || '').replace(/\D/g, '');
-    if (digits.length < 6) return null;
-    if (digits.startsWith('880') && digits.length >= 13) return `0${digits.slice(3)}`;
-    return digits;
 }
 
 function redactBookingForRole(booking, role, requesterUserId = null, isCustomerOwner = false) {
@@ -202,8 +179,10 @@ class BookingsService {
     async _isCustomerOwner(booking, user) {
         if (!booking || !user) return false;
         if (booking.customerId === user.userId) return true;
+        // Zero-Trust IDOR protection: do NOT match by phone if booking already belongs to another registered customerId
+        if (booking.customerId) return false;
         if (!booking.customerPhone) return false;
-        const dbUser = await db.queryOne('SELECT phone FROM users WHERE id = ?', [user.userId]).catch(() => null);
+        const dbUser = await db.queryOne('SELECT phone FROM users WHERE id = ? AND deletedAt IS NULL', [user.userId]).catch(() => null);
         const userNorm = normalizePhoneTail(dbUser?.phone);
         const bookNorm = normalizePhoneTail(booking.customerPhone);
         return Boolean(userNorm && bookNorm && userNorm === bookNorm);
@@ -243,7 +222,7 @@ class BookingsService {
         let isReplacementDriver = 0;
 
         if (effectiveDriverId) {
-            driver = await db.queryOne('SELECT * FROM drivers WHERE id = ?', [effectiveDriverId]);
+            driver = await db.queryOne('SELECT * FROM drivers WHERE id = ? AND deletedAt IS NULL', [effectiveDriverId]);
             if (!driver) {
                 throw new AppError('Driver not found', 404);
             }
@@ -264,7 +243,7 @@ class BookingsService {
                     throw new AppError('Case 3 vehicle must belong to a registered organization', 400);
                 }
                 if (vehicle.organizationId) {
-                    const org = await db.queryOne('SELECT id, approvalStatus FROM organizations WHERE id = ?', [vehicle.organizationId]);
+                    const org = await db.queryOne('SELECT id, approvalStatus FROM organizations WHERE id = ? AND deletedAt IS NULL', [vehicle.organizationId]);
                     if (!org) {
                         throw new AppError('Vehicle organization not found', 404);
                     }
@@ -457,7 +436,7 @@ class BookingsService {
                         service: pricingSvc,
                         category: bookingData.category || car.category,
                         zone: bookingData.zone,
-                        distance: Math.min(5000, Math.max(0, Number(bookingData.distance ?? bookingData.distanceKm ?? distanceKm ?? 0) || 0)),
+                        distance: Number(distanceKm || 0),
                         is10Hour: Boolean(bookingData.is10Hour),
                         extraHours: Math.min(48, Math.max(0, Number(bookingData.extraHours || 0) || 0)),
                         isRoundTrip: Boolean(bookingData.isRoundTrip),
@@ -1357,7 +1336,7 @@ class BookingsService {
             throw new AppError('Forbidden', 403);
         }
         if (user.role === 'owner') {
-            await this._assertOwnerAccess(existing, user);
+            await this._assertPartnerAccess(existing, user);
         }
 
         await bookingsRepo.softDelete(id);

@@ -26,6 +26,7 @@ const fleetRegistryRoutes = require('./modules/fleetRegistry/fleetRegistry.route
 const paymentsRoutes = require('./modules/payments/payments.routes');
 const vouchersRoutes = require('./modules/vouchers/vouchers.routes');
 const exportsRoutes = require('./modules/exports/exports.routes');
+const trashRoutes = require('./modules/trash/trash.routes');
 const {
     subscriptionsRoutes,
     settingsRoutes,
@@ -215,6 +216,7 @@ app.use('/api/forgot-password', authRateLimit);
 app.use('/api/fleet-registry/register', authRateLimit);
 app.use('/api/drivers/apply', authRateLimit);
 app.use('/api/settings/db/wipe', authRateLimit);
+app.use('/api/settings/db/factory-reset', authRateLimit);
 app.use('/api/settings/db/restore-upload', authRateLimit);
 app.use('/api/users/:id/password', authRateLimit);
 
@@ -249,6 +251,7 @@ app.use('/api/alerts', alertsRoutes);
 app.use('/api/payments', paymentsRoutes);
 app.use('/api/vouchers', vouchersRoutes);
 app.use('/api/exports', exportsRoutes);
+app.use('/api/trash', trashRoutes);
 
 // System Health Endpoint (verifies DB reachability)
 app.get('/api/health', async (req, res) => {

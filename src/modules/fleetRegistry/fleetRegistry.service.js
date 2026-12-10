@@ -25,11 +25,15 @@ class FleetRegistryService {
             const cleanDigits = cleanPhone.replace(/\D/g, '').slice(-8);
             const username = `driver_${cleanDigits || driverId.replace(/^drv-/, '')}`;
             const existingUser = await tx.queryOne(
-                'SELECT id, role FROM users WHERE phone = ? OR LOWER(username) = LOWER(?) LIMIT 1',
+                'SELECT id, role, organizationId FROM users WHERE (phone = ? OR LOWER(username) = LOWER(?)) AND deletedAt IS NULL LIMIT 1',
                 [cleanPhone, username]
             );
             if (existingUser) {
-                return existingUser.role === 'driver' ? existingUser.id : null;
+                if (existingUser.role !== 'driver') return null;
+                if (existingUser.organizationId && organizationId && existingUser.organizationId !== organizationId) {
+                    return null;
+                }
+                return existingUser.id;
             }
             const rawPass = driverData?.password ? String(driverData.password).trim() : '';
             const passToHash = rawPass.length >= 6 ? rawPass : randomUUID();

@@ -268,8 +268,23 @@ class AuthService {
 
         if (resolvedEmail) {
             const emailOwner = await authRepo.findByEmail(resolvedEmail);
-            if (emailOwner) {
+            if (emailOwner && !emailOwner.deletedAt) {
                 throw new AppError('An account with this email address already exists.', 400);
+            }
+        }
+
+        if (phone && String(phone).trim()) {
+            const { buildPhoneVariants } = require('../../utils/phoneUtils');
+            const variants = buildPhoneVariants(phone);
+            if (variants.length > 0) {
+                const ph = variants.map(() => '?').join(', ');
+                const phoneOwner = await db.queryOne(
+                    `SELECT id FROM users WHERE phone IN (${ph}) AND deletedAt IS NULL LIMIT 1`,
+                    variants
+                ).catch(() => null);
+                if (phoneOwner) {
+                    throw new AppError('An account with this phone number already exists.', 409);
+                }
             }
         }
 
@@ -479,6 +494,10 @@ class AuthService {
         if (user.email) clearFailedLogins(user.email);
         if (user.phone) clearFailedLogins(user.phone);
 
+        if (user.deletedAt) {
+            throw new AppError('This account has been deleted or moved to trash. Contact an administrator.', 403);
+        }
+
         const st = String(user.status || '').toLowerCase();
         if (st === 'deactivated' || st === 'suspended' || st === 'rejected') {
             throw new AppError('Your account has been deactivated. Please contact an administrator.', 403);
@@ -554,7 +573,11 @@ class AuthService {
         if (!clean) throw new AppError('Please provide your email address or username.', 400);
         const user = await authRepo.findByIdentifier(clean);
         if (user) {
-            const st = String(user.status || '').toLowerCase();
+            if (user.deletedAt) {
+            throw new AppError('This account has been deleted or moved to trash. Contact an administrator.', 403);
+        }
+
+        const st = String(user.status || '').toLowerCase();
             if (st === 'deactivated' || st === 'suspended' || st === 'rejected') {
                 throw new AppError('Your account has been deactivated. Please contact an administrator.', 403);
             }
@@ -577,6 +600,10 @@ class AuthService {
     async verifyLoginCode({ identifier, code }) {
         const user = await authRepo.findByIdentifier(String(identifier || '').trim());
         if (!user) throw new AppError('Invalid email or login verification code.', 400);
+        if (user.deletedAt) {
+            throw new AppError('This account has been deleted or moved to trash. Contact an administrator.', 403);
+        }
+
         const st = String(user.status || '').toLowerCase();
         if (st === 'deactivated' || st === 'suspended' || st === 'rejected') {
             throw new AppError('Your account has been deactivated. Please contact an administrator.', 403);
@@ -741,7 +768,11 @@ class AuthService {
         }
 
         if (user) {
-            const st = String(user.status || '').toLowerCase();
+            if (user.deletedAt) {
+            throw new AppError('This account has been deleted or moved to trash. Contact an administrator.', 403);
+        }
+
+        const st = String(user.status || '').toLowerCase();
             if (st === 'deactivated' || st === 'suspended' || st === 'rejected') {
                 throw new AppError('Your account has been deactivated. Please contact an administrator.', 403);
             }

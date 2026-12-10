@@ -79,7 +79,7 @@ class AnalyticsRepository {
 
     async findSessionById(sessionId) {
         const row = await db.queryOne(
-            'SELECT * FROM customer_journey_sessions WHERE session_id = ?',
+            'SELECT * FROM customer_journey_sessions WHERE session_id = ? AND deletedAt IS NULL',
             [sessionId]
         );
         return formatSessionRow(row);
@@ -88,7 +88,7 @@ class AnalyticsRepository {
     async findSessionsByCustomerId(customerId) {
         if (!customerId) return [];
         const rows = await db.queryAll(
-            'SELECT * FROM customer_journey_sessions WHERE customer_id = ? ORDER BY updated_at DESC LIMIT 20',
+            'SELECT * FROM customer_journey_sessions WHERE customer_id = ? AND deletedAt IS NULL ORDER BY updated_at DESC LIMIT 20',
             [customerId]
         );
         return rows.map(formatSessionRow);
@@ -274,7 +274,7 @@ class AnalyticsRepository {
     async markCustomerLatestSessionContacted(customerId, { outreachStatus, dropReason, adminNote, contactedBy }) {
         if (!customerId) return null;
         const latest = await db.queryOne(
-            'SELECT session_id FROM customer_journey_sessions WHERE customer_id = ? ORDER BY updated_at DESC LIMIT 1',
+            'SELECT session_id FROM customer_journey_sessions WHERE customer_id = ? AND deletedAt IS NULL ORDER BY updated_at DESC LIMIT 1',
             [customerId]
         );
         if (!latest) return null;
@@ -289,9 +289,9 @@ class AnalyticsRepository {
 
     async getRawAnalyticsSnapshot() {
         const [sessionsRows, customers, bookings, drivers, payments, reviews] = await Promise.all([
-            db.queryAll('SELECT * FROM customer_journey_sessions ORDER BY updated_at DESC LIMIT 500'),
+            db.queryAll('SELECT * FROM customer_journey_sessions WHERE deletedAt IS NULL ORDER BY updated_at DESC LIMIT 500'),
             db.queryAll(
-                "SELECT id, name, username, email, emailVerified, authProvider, phone, status, zones, createdAt FROM users WHERE role = 'customer' ORDER BY createdAt DESC"
+                "SELECT id, name, username, email, emailVerified, authProvider, phone, status, zones, createdAt FROM users WHERE role = 'customer' AND deletedAt IS NULL ORDER BY createdAt DESC"
             ),
             db.queryAll(
                 `SELECT id, service, serviceType, customerName, customerId, ownerId, driverId, driverName, driverPhone, vehicle, pickupLocation, dropoffLocation,
@@ -299,14 +299,14 @@ class AnalyticsRepository {
                  FROM bookings WHERE deletedAt IS NULL ORDER BY createdAt DESC`
             ),
             db.queryAll(
-                `SELECT id, name, phone FROM drivers`
+                `SELECT id, name, phone FROM drivers WHERE deletedAt IS NULL`
             ).catch(() => []),
             db.queryAll(
                 `SELECT id, bookingId, customerId, amount, mode, provider, status, senderPhone, transactionId, rejectionReason, createdAt, updatedAt
-                 FROM payments ORDER BY createdAt DESC LIMIT 1000`
+                 FROM payments WHERE deletedAt IS NULL ORDER BY createdAt DESC LIMIT 1000`
             ).catch(() => []),
             db.queryAll(
-                'SELECT id, bookingId, customerId, rating, sentiment, category, comment, createdAt FROM reviews ORDER BY createdAt DESC'
+                'SELECT id, bookingId, customerId, rating, sentiment, category, comment, createdAt FROM reviews WHERE deletedAt IS NULL ORDER BY createdAt DESC'
             )
         ]);
 

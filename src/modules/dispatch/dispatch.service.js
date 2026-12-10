@@ -360,11 +360,11 @@ class DispatchService {
         let bookingSql = `SELECT id, customerName, customerPhone, pickupLocation, dropoffLocation, pickupLat, pickupLng, dropoffLat, dropoffLng, distanceKm, estimatedMinutes, vehicle, vehicleId, driverId, driverName, driverPhone, status, dateTime FROM bookings WHERE deletedAt IS NULL AND status IN ('Pending', 'Confirmed', 'Ongoing', 'In Progress')`;
         const params = [];
         if (user?.role === 'customer') {
-            const dbUser = await db.queryOne('SELECT phone FROM users WHERE id = ?', [user.userId]).catch(() => null);
+            const dbUser = await db.queryOne('SELECT phone FROM users WHERE id = ? AND deletedAt IS NULL', [user.userId]).catch(() => null);
             const digits = String(dbUser?.phone || '').replace(/\D/g, '');
             const localPhone = digits.startsWith('880') && digits.length >= 13 ? `0${digits.slice(3)}` : digits;
             if (localPhone.length >= 6) {
-                bookingSql += ' AND (customerId = ? OR customerPhone = ? OR customerPhone = ?)';
+                bookingSql += ' AND (customerId = ? OR (customerId IS NULL AND (customerPhone = ? OR customerPhone = ?)))';
                 params.push(user.userId, String(dbUser.phone).trim(), localPhone);
             } else {
                 bookingSql += ' AND customerId = ?';
@@ -421,6 +421,166 @@ class DispatchService {
         return {
             vehicles,
             activeBookings: bookingsWithCoords
+        };
+    }
+
+    async getDispatchMetrics() {
+        const [bookings, assignments, drivers, vehicles, pendingOwnersRow, pendingOrgsRow] = await Promise.all([
+            db.queryAll(
+                `SELECT id, customerName, customerPhone, service, vehicle, vehicleId, driverId, driverName,
+                        pickupLocation, dropoffLocation, dateTime, price, status, createdAt
+                 FROM bookings WHERE deletedAt IS NULL ORDER BY createdAt DESC LIMIT 500`
+            ),
+            db.queryAll('SELECT bookingId, driverId, driverName, vehicleId FROM booking_assignments').catch(() => []),
+            db.queryAll(
+                `SELECT id, name, phone, status, approvalStatus, vehicleAssigned, rating, totalTrips
+                 FROM drivers WHERE deletedAt IS NULL ORDER BY createdAt DESC`
+            ),
+            db.queryAll(
+                `SELECT id, name, category, isActive, approvalStatus, currentZone
+                 FROM inventory WHERE deletedAt IS NULL`
+            ),
+            db.queryOne("SELECT COUNT(*) AS c FROM users WHERE role = 'owner' AND status = 'pending' AND deletedAt IS NULL").catch(() => ({ c: 0 })),
+            db.queryOne("SELECT COUNT(*) AS c FROM organizations WHERE approvalStatus = 'pending' AND deletedAt IS NULL").catch(() => ({ c: 0 }))
+        ]);
+
+        const assignByBooking = new Map();
+        assignments.forEach(a => {
+            if (!a.bookingId) return;
+            const list = assignByBooking.get(a.bookingId) || [];
+            list.push(a);
+            assignByBooking.set(a.bookingId, list);
+        });
+
+        const nowMs = Date.now();
+        const activeStatuses = new Set(['Pending', 'Confirmed', 'Ongoing', 'In Progress']);
+        let activeBookings = 0;
+        let pendingBookings = 0;
+        let ongoingBookings = 0;
+        let completedBookings = 0;
+        let cancelledBookings = 0;
+        let unassignedBookings = 0;
+        let overduePendingBookings = 0;
+        const dispatchQueue = [];
+
+        bookings.forEach(b => {
+            const st = String(b.status || 'Pending');
+            if (st === 'Completed') completedBookings++;
+            else if (st === 'Cancelled' || st === 'Rejected') cancelledBookings++;
+
+            if (activeStatuses.has(st)) {
+                activeBookings++;
+                if (st === 'Pending') {
+                    pendingBookings++;
+                    const ageMs = b.createdAt ? (nowMs - new Date(b.createdAt).getTime()) : 0;
+                    if (ageMs > 30 * 60 * 1000) overduePendingBookings++;
+                }
+                if (st === 'Ongoing' || st === 'In Progress') ongoingBookings++;
+
+                const extra = assignByBooking.get(b.id) || [];
+                const hasDriver = Boolean(b.driverId || b.driverName || extra.some(a => a.driverId || a.driverName));
+                const hasVehicle = Boolean(b.vehicleId || extra.some(a => a.vehicleId));
+                if (!hasDriver) unassignedBookings++;
+                if (!hasDriver || st === 'Pending') {
+                    dispatchQueue.push({
+                        id: b.id,
+                        customerName: b.customerName || 'Passenger',
+                        customerPhone: b.customerPhone || '',
+                        service: b.service || 'Car Rental',
+                        vehicle: b.vehicle || 'Unassigned',
+                        pickupLocation: b.pickupLocation || '',
+                        dropoffLocation: b.dropoffLocation || '',
+                        dateTime: b.dateTime || b.createdAt || '',
+                        status: st,
+                        price: b.price || '৳0',
+                        hasDriver,
+                        hasVehicle
+                    });
+                }
+            }
+        });
+
+        let availableDrivers = 0;
+        let busyDrivers = 0;
+        let pendingDrivers = 0;
+        const freeDriversList = [];
+        drivers.forEach(d => {
+            const app = String(d.approvalStatus || 'approved').toLowerCase();
+            const dst = String(d.status || 'available').toLowerCase();
+            if (app === 'pending') pendingDrivers++;
+            if (app === 'approved' && dst === 'available') {
+                availableDrivers++;
+                if (freeDriversList.length < 15) {
+                    freeDriversList.push({
+                        id: d.id,
+                        name: d.name,
+                        phone: d.phone,
+                        vehicleAssigned: d.vehicleAssigned || 'Pool',
+                        rating: Number(d.rating || 5.0),
+                        totalTrips: Number(d.totalTrips || 0)
+                    });
+                }
+            } else if (dst === 'on_trip') {
+                busyDrivers++;
+            }
+        });
+
+        let readyVehicles = 0;
+        let pendingVehicles = 0;
+        vehicles.forEach(v => {
+            const app = String(v.approvalStatus || 'approved').toLowerCase();
+            if (app === 'pending') pendingVehicles++;
+            if (app === 'approved' && v.isActive !== 0 && v.isActive !== false) readyVehicles++;
+        });
+
+        const pendingOwners = Number(pendingOwnersRow?.c || 0) + Number(pendingOrgsRow?.c || 0);
+        const totalPendingApprovals = pendingOwners + pendingVehicles + pendingDrivers;
+
+        const closedTotal = completedBookings + cancelledBookings;
+        const fulfillmentRate = closedTotal > 0 ? Math.round((completedBookings / closedTotal) * 100) : 100;
+
+        const unassignedPenalty = Math.min(32, unassignedBookings * 8);
+        const overduePenalty = Math.min(20, overduePendingBookings * 10);
+        const approvalPenalty = Math.min(18, totalPendingApprovals * 3);
+        const supplyShortagePenalty = (unassignedBookings > 0 && availableDrivers === 0) ? 14 : 0;
+        const cancelDrag = Math.round((100 - fulfillmentRate) * 0.25);
+
+        const slaScore = Math.max(15, Math.min(100, 100 - unassignedPenalty - overduePenalty - approvalPenalty - supplyShortagePenalty - cancelDrag));
+        const slaStatusLabel = slaScore >= 85
+            ? 'All dispatch queues healthy'
+            : (slaScore >= 65 ? 'Dispatch assignment needed' : 'Action needed in dispatch queue');
+
+        return {
+            slaScore,
+            slaStatusLabel,
+            fulfillmentRate,
+            counts: {
+                activeBookings,
+                pendingBookings,
+                ongoingBookings,
+                completedBookings,
+                cancelledBookings,
+                unassignedBookings,
+                overduePendingBookings,
+                totalDrivers: drivers.length,
+                availableDrivers,
+                busyDrivers,
+                pendingDrivers,
+                totalVehicles: vehicles.length,
+                readyVehicles,
+                pendingVehicles,
+                pendingOwners,
+                totalPendingApprovals
+            },
+            slaBreakdown: [
+                { label: 'Unassigned Active Trips', value: unassignedBookings, penalty: unassignedPenalty, status: unassignedBookings === 0 ? 'clear' : 'warn' },
+                { label: 'Overdue Pending (>30m)', value: overduePendingBookings, penalty: overduePenalty, status: overduePendingBookings === 0 ? 'clear' : 'warn' },
+                { label: 'Available Chauffeurs', value: availableDrivers, penalty: supplyShortagePenalty, status: availableDrivers > 0 || unassignedBookings === 0 ? 'clear' : 'danger' },
+                { label: 'Pending Partner/Fleet Approvals', value: totalPendingApprovals, penalty: approvalPenalty, status: totalPendingApprovals === 0 ? 'clear' : 'warn' },
+                { label: 'Trip Completion vs Cancel', value: `${fulfillmentRate}%`, penalty: cancelDrag, status: fulfillmentRate >= 80 ? 'clear' : 'warn' }
+            ],
+            dispatchQueue: dispatchQueue.slice(0, 20),
+            freeDriversList
         };
     }
 }

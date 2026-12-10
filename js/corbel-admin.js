@@ -59,37 +59,24 @@
     }
   }
 
-  window.updateCorbelGauge = function (totalBookings, pendingActions) {
+  function drawGaugeVisuals(score, insightText, noteText, counts) {
     buildGaugeTicks();
-    const total = Number(totalBookings) || 0;
-    const pending = Number(pendingActions) || 0;
-    const ratioPenalty = total > 0 ? Math.min(28, Math.round((pending / Math.max(total, 1)) * 45)) : Math.min(20, pending * 3);
-    const score = Math.max(58, Math.min(98, 94 - ratioPenalty));
+    const clamped = Math.max(15, Math.min(100, Number(score) || 0));
 
     const scoreEl = document.getElementById('cb-gauge-score');
-    if (scoreEl) scoreEl.textContent = String(score);
+    if (scoreEl) scoreEl.textContent = String(clamped);
 
     const insightEl = document.getElementById('cb-gauge-insight');
     const noteEl = document.getElementById('cb-gauge-note');
-    if (insightEl && noteEl) {
-      if (pending === 0) {
-        insightEl.textContent = 'All dispatch queues clear';
-        noteEl.textContent = 'Every booking and partner application across 64 districts is processed.';
-      } else if (score >= 82) {
-        insightEl.textContent = 'Ahead of dispatch SLA';
-        noteEl.textContent = `${pending} pending item${pending === 1 ? '' : 's'} currently in booking or partner review.`;
-      } else {
-        insightEl.textContent = 'Action needed in queue';
-        noteEl.textContent = `${pending} open bookings or partner signups waiting for admin approval.`;
-      }
-    }
+    if (insightEl && insightText) insightEl.textContent = insightText;
+    if (noteEl && noteText) noteEl.textContent = noteText;
 
     const arc = document.getElementById('cb-gauge-arc');
     if (arc) {
-      arc.setAttribute('stroke-dasharray', `${score.toFixed(1)} 100`);
+      arc.setAttribute('stroke-dasharray', `${clamped.toFixed(1)} 100`);
     }
 
-    const rad = Math.PI - (score / 100) * Math.PI;
+    const rad = Math.PI - (clamped / 100) * Math.PI;
     const kx = 120 + 90 * Math.cos(rad);
     const ky = 125 - 90 * Math.sin(rad);
     const kOuter = document.getElementById('cb-gauge-knob-outer');
@@ -103,11 +90,59 @@
 
     const g = document.getElementById('cb-gauge-ticks');
     if (g) {
-      const litIdx = Math.round((score / 100) * 30);
+      const litIdx = Math.round((clamped / 100) * 30);
       Array.from(g.children).forEach((ln, idx) => {
         ln.style.opacity = idx <= litIdx ? '0.88' : '0.18';
       });
     }
+
+    if (counts) {
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+      setTxt('cb-disp-unassigned', counts.unassignedBookings ?? 0);
+      setTxt('cb-disp-drivers', `${counts.availableDrivers ?? 0}/${counts.totalDrivers ?? 0}`);
+      setTxt('cb-disp-cars', `${counts.readyVehicles ?? 0}/${counts.totalVehicles ?? 0}`);
+      setTxt('cb-disp-queue', counts.totalPendingApprovals ?? 0);
+    }
+  }
+
+  window.applyDispatchMetricsToGauge = function (metrics) {
+    if (!metrics) return;
+    const c = metrics.counts || {};
+    const note = `${c.unassignedBookings || 0} unassigned · ${c.availableDrivers || 0} free drivers · ${c.readyVehicles || 0} ready vehicles`;
+    drawGaugeVisuals(metrics.slaScore ?? 100, metrics.slaStatusLabel || 'Ahead of dispatch SLA', note, c);
+  };
+
+  window.refreshLiveDispatchMetrics = async function () {
+    if (window.location.protocol === 'file:') return;
+    try {
+      const h = {};
+      const tok = localStorage.getItem('rownaa_token') || localStorage.getItem('rownaa_session_token');
+      if (tok && !tok.startsWith('demo-token-')) h['Authorization'] = `Bearer ${tok}`;
+      const res = await fetch('/api/dispatch/metrics', { credentials: 'include', headers: h });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.success) {
+        window.applyDispatchMetricsToGauge(data);
+      }
+    } catch (_) {}
+  };
+
+  window.updateCorbelGauge = function (totalBookings, pendingActions) {
+    const total = Number(totalBookings) || 0;
+    const pending = Number(pendingActions) || 0;
+    const ratioPenalty = total > 0 ? Math.min(28, Math.round((pending / Math.max(total, 1)) * 45)) : Math.min(20, pending * 3);
+    const score = Math.max(58, Math.min(98, 94 - ratioPenalty));
+    let insight = 'Ahead of dispatch SLA';
+    let note = `${pending} pending item${pending === 1 ? '' : 's'} currently in booking or partner review.`;
+    if (pending === 0) {
+      insight = 'All dispatch queues clear';
+      note = 'Every booking and partner application across 64 districts is processed.';
+    } else if (score < 82) {
+      insight = 'Action needed in queue';
+      note = `${pending} open bookings or partner signups waiting for admin approval.`;
+    }
+    drawGaugeVisuals(score, insight, note, null);
+    window.refreshLiveDispatchMetrics();
   };
 
   function syncDashboardMetrics() {
@@ -138,14 +173,24 @@
 
     try {
       if (window.BookingsManager && typeof window.BookingsManager.getAll === 'function') {
-        const list = (await window.BookingsManager.getAll()).filter((b) => !b.deletedAt).slice(0, 50);
+        let list = (await window.BookingsManager.getAll()).filter((b) => !b.deletedAt);
+        if (filter === 'today') {
+          const todayStr = new Date().toISOString().slice(0, 10);
+          list = list.filter(b => String(b.dateTime || b.createdAt || '').startsWith(todayStr));
+        } else if (filter === 'month') {
+          const monthStr = new Date().toISOString().slice(0, 7);
+          list = list.filter(b => String(b.dateTime || b.createdAt || '').startsWith(monthStr));
+        }
         if (list.length > 0) {
-          rows.push([], ['Booking ID', 'Customer', 'Service', 'Status', 'Fare (BDT)']);
-          list.forEach((b) => {
+          rows.push([], ['Booking ID', 'Customer', 'Service', 'Vehicle', 'Driver', 'Payment', 'Status', 'Fare (BDT)']);
+          list.slice(0, 200).forEach((b) => {
             rows.push([
               b.id || '',
               b.customerName || b.customer || '',
               b.service || b.serviceType || '',
+              b.vehicle || '',
+              b.driverName || 'Unassigned',
+              b.paymentStatus || '',
               b.status || '',
               String(b.carFare ?? b.price ?? '')
             ]);

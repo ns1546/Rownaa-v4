@@ -42,6 +42,7 @@ class EmailController {
             const reqOrigin = req.get('host') ? `${req.protocol}://${req.get('host')}` : undefined;
             const rendered = await emailEngineService.previewTemplate(req.params.id, { ...(req.query || {}), appUrl: reqOrigin });
             res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: http: data:;");
             return res.send(rendered.html);
         } catch (err) {
             next(err);

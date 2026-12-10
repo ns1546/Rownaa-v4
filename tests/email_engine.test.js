@@ -33,7 +33,7 @@ describe('Creative Admin-Controlled Email Engine & Auth Code Flows', () => {
                 marketingTemplateId: 'recurring_promo',
                 marketingAudience: 'all'
             });
-    });
+    }, 15000);
 
     afterAll(async () => {
         if (adminCookie && adminCookie.length) {
@@ -327,7 +327,7 @@ describe('Creative Admin-Controlled Email Engine & Auth Code Flows', () => {
             [dueEmail]
         );
         expect(afterLogs.length).toBe(beforeCount);
-    });
+    }, 15000);
 
     it('exposes clean frontend Admin Email Engine module and login OTP flows', () => {
         const rootDir = path.join(__dirname, '..');

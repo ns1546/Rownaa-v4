@@ -39,26 +39,26 @@ function parseVoucherRow(r) {
 
 class VouchersRepository {
     async findAll() {
-        const rows = await db.queryAll('SELECT * FROM vouchers ORDER BY createdAt DESC');
+        const rows = await db.queryAll('SELECT * FROM vouchers WHERE deletedAt IS NULL ORDER BY createdAt DESC');
         return rows.map(parseVoucherRow);
     }
 
     async findActivePublic() {
         const rows = await db.queryAll(
-            'SELECT * FROM vouchers WHERE isActive = 1 AND isPublicInHub = 1 ORDER BY createdAt DESC'
+            'SELECT * FROM vouchers WHERE isActive = 1 AND isPublicInHub = 1 AND deletedAt IS NULL ORDER BY createdAt DESC'
         );
         return rows.map(parseVoucherRow);
     }
 
     async findById(id) {
-        const row = await db.queryOne('SELECT * FROM vouchers WHERE id = ?', [id]);
+        const row = await db.queryOne('SELECT * FROM vouchers WHERE id = ? AND deletedAt IS NULL', [id]);
         return parseVoucherRow(row);
     }
 
     async findByCode(code) {
         const clean = String(code || '').trim().toUpperCase();
         if (!clean) return null;
-        const row = await db.queryOne('SELECT * FROM vouchers WHERE UPPER(code) = ?', [clean]);
+        const row = await db.queryOne('SELECT * FROM vouchers WHERE UPPER(code) = ? AND deletedAt IS NULL', [clean]);
         return parseVoucherRow(row);
     }
 
@@ -136,8 +136,12 @@ class VouchersRepository {
         return await this.findById(id);
     }
 
-    async remove(id) {
-        const res = await db.execute('DELETE FROM vouchers WHERE id = ?', [id]);
+    async remove(id, deletedBy = 'admin') {
+        const now = new Date().toISOString();
+        const res = await db.execute(
+            'UPDATE vouchers SET deletedAt = ?, deletedBy = ? WHERE id = ? AND deletedAt IS NULL',
+            [now, deletedBy, id]
+        );
         return res.changes > 0;
     }
 

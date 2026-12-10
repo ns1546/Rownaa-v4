@@ -223,7 +223,7 @@
   };
 
   window.deleteAdminPoster = async function (id) {
-    if (!confirm('Delete this promotional poster from Customer Panel permanently?')) return;
+    if (!confirm('Move this promotional poster to Trash? You can restore it anytime from Trash & Recovery.')) return;
     try {
       const res = await fetch(`/api/settings/posters/${encodeURIComponent(id)}`, {
         method: 'DELETE',
@@ -236,6 +236,10 @@
         return;
       }
       await renderAdminPostersManager();
+      if (window.RownaaBulkDelete?.showUndoToast) {
+        window.RownaaBulkDelete.showUndoToast([{ entityType: 'poster', id }], 'Moved poster to Trash.');
+      }
+      if (typeof window.refreshTrashBadge === 'function') window.refreshTrashBadge();
     } catch (_) {
       alert('Network error deleting poster.');
     }

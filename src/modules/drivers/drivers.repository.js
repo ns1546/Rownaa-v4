@@ -2,7 +2,7 @@ const db = require('../../config/db');
 
 class DriversRepository {
     async findAll(status, scope = null) {
-        const clauses = [];
+        const clauses = ['deletedAt IS NULL'];
         const params = [];
         if (status) {
             clauses.push('status = ?');
@@ -29,11 +29,11 @@ class DriversRepository {
     }
 
     async findById(id) {
-        return await db.queryOne('SELECT * FROM drivers WHERE id = ?', [id]);
+        return await db.queryOne('SELECT * FROM drivers WHERE id = ? AND deletedAt IS NULL', [id]);
     }
 
     async findByPhone(phone) {
-        return await db.queryOne('SELECT * FROM drivers WHERE phone = ?', [phone]);
+        return await db.queryOne('SELECT * FROM drivers WHERE phone = ? AND deletedAt IS NULL', [phone]);
     }
 
     async create({

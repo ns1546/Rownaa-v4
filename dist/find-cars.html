@@ -509,7 +509,7 @@
         const photo = resolveModelPhoto(entry.sample.name, entry.name, entry.sample.image);
         const startPrice = Number.isFinite(entry.minPrice) ? entry.minPrice : 2000;
         catHtml += `
-        <div class="car-card" style="cursor:pointer;" onclick="selectFcCategory('${safeCat.replace(/'/g, "\\'")}')">
+        <div class="car-card" style="cursor:pointer;" data-fc-cat="${safeCat}" onclick="selectFcCategory(this.dataset.fcCat)">
           <div class="cc-img">
             <img src="${photo.src}" alt="${safeCat}" loading="lazy" onerror="this.onerror=null;this.src='${photo.fallback}'" />
             <div class="cc-badge">${entry.count} ${entry.count === 1 ? 'car' : 'cars'}</div>
@@ -523,7 +523,7 @@
             <div class="cc-footer">
               <div class="cc-price">From ৳${startPrice.toLocaleString()}</div>
               <div class="cc-actions">
-                <button type="button" class="btn-select" onclick="event.stopPropagation(); selectFcCategory('${safeCat.replace(/'/g, "\\'")}')">View category →</button>
+                <button type="button" class="btn-select" data-fc-cat="${safeCat}" onclick="event.stopPropagation(); selectFcCategory(this.dataset.fcCat)">View category →</button>
               </div>
             </div>
           </div>

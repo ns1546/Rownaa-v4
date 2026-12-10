@@ -159,18 +159,18 @@ class VouchersService {
     async deleteVoucher(id, adminUser) {
         const existing = await vouchersRepo.findById(id);
         if (!existing) throw new AppError('Voucher not found', 404);
-        await vouchersRepo.remove(id);
+        await vouchersRepo.remove(id, adminUser?.userId || 'admin');
         await cache.del('vouchers:active_public');
         eventBus.publish('voucher:updated', { action: 'deleted', voucherId: id }, { broadcastWs: true });
         await auditLogger.log({
             actorId: adminUser?.userId || 'admin',
             actorRole: 'admin',
-            action: 'VOUCHER_DELETED',
+            action: 'VOUCHER_MOVED_TO_TRASH',
             entityType: 'voucher',
             entityId: id,
-            summary: `Deleted voucher ${existing.code}`
+            summary: `Moved voucher ${existing.code} to Trash`
         });
-        return { success: true };
+        return { success: true, trashed: true };
     }
 
     async evaluateVoucher(rawCode, { amount = 0, service = '', userId = null } = {}) {

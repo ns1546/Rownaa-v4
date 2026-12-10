@@ -21,7 +21,7 @@ async function resolveVerifiedSession(token) {
     if (!userSnapshot) {
         try {
             userSnapshot = await db.queryOne(
-                'SELECT id, role, status, tokenVersion FROM users WHERE id = ?',
+                'SELECT id, role, status, tokenVersion, deletedAt FROM users WHERE id = ?',
                 [decoded.userId]
             );
         } catch (dbErr) {
@@ -33,6 +33,9 @@ async function resolveVerifiedSession(token) {
     }
 
     if (userSnapshot) {
+        if (userSnapshot.deletedAt) {
+            throw new AppError('Unauthorized: Account has been moved to trash or removed.', 401);
+        }
         const st = String(userSnapshot.status || '').toLowerCase();
         if (st === 'deactivated' || st === 'suspended' || st === 'rejected' || st === 'deleted') {
             throw new AppError('Unauthorized: Account has been deactivated or suspended.', 401);

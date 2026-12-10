@@ -95,6 +95,8 @@
   <script src="js/admin-email-engine.js?v=2" defer></script>
   <script src="js/admin-ads-engine.js?v=2" defer></script>
   <script src="js/admin-export-vault.js?v=1" defer></script>
+  <script src="js/admin-universe-dispatch.js?v=1" defer></script>
+  <script src="js/admin-trash-vault.js?v=1" defer></script>
   <script type="module" src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>*,:before,:after{box-sizing:border-box;margin:0;padding:0}:root{--bg-base:#050505;--bg-panel:#0c0c0c;--bg-elevated:#141414;--bg-hover:#1a1a1a;--border-subtle:#ffffff14;--border-strong:#ffffff26;--accent:#d4ff00;--accent-dim:#d4ff0014;--accent-glow:#d4ff0033;--text-primary:#fff;--text-secondary:#fff9;--text-tertiary:#fff6;--text-muted:#ffffff8f;--success:#10b981;--success-bg:#10b9811a;--warning:#f59e0b;--warning-bg:#f59e0b1a;--danger:#ef4444;--danger-bg:#ef44441a;--info:#3b82f6;--info-bg:#3b82f61a;--font-display:"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;--font-ui:"Inter", sans-serif;--sidebar-w:260px;--header-h:72px;--border-rad:12px;--ease:cubic-bezier(.16, 1, .3, 1)}html{scroll-behavior:smooth;max-width:100%;font-size:14px;overflow-x:clip}body{font-family:var(--font-ui);background-color:var(--bg-base);color:var(--text-primary);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;max-width:100%;min-height:100dvh;line-height:1.5;overflow-x:clip}a{color:inherit;text-decoration:none}button{cursor:pointer;color:inherit;background:0 0;border:none;font-family:inherit}input,select,textarea{color:inherit;font-family:inherit}ul{list-style:none}@keyframes fadeIn{0%{opacity:0}to{opacity:1}}@keyframes slideUp{0%{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}.animate-slide{animation:slideUp .6s var(--ease) both}.d-1{animation-delay:50ms}.d-2{animation-delay:.1s}.d-3{animation-delay:.15s}.app-layout{max-width:100%;min-height:100dvh;display:flex}.sidebar{width:var(--sidebar-w);background:var(--bg-panel);border-right:1px solid var(--border-subtle);z-index:100;flex-direction:column;flex-shrink:0;height:100vh;display:flex;position:sticky;top:0}.brand{height:var(--header-h);border-bottom:1px solid var(--border-subtle);align-items:center;padding:0 24px;display:flex}.brand-logo{font-family:var(--font-display);letter-spacing:-.03em;align-items:center;gap:10px;font-size:1.2rem;font-weight:800;display:flex}.brand-icon{color:var(--accent);font-size:1.4rem}.nav-section{flex-direction:column;flex:1;gap:4px;padding:16px 14px;display:flex;overflow-y:auto}.nav-section::-webkit-scrollbar{width:4px}.nav-section::-webkit-scrollbar-track{background:0 0}.nav-section::-webkit-scrollbar-thumb{background:#ffffff26;border-radius:4px}.nav-section::-webkit-scrollbar-thumb:hover{background:var(--accent)}.nav-label{text-transform:uppercase;letter-spacing:.1em;color:var(--text-tertiary);margin-top:10px;margin-bottom:4px;font-size:.65rem;font-weight:700}.nav-label:first-child{margin-top:0}.nav-item{color:var(--text-secondary);border-radius:6px;align-items:center;gap:10px;padding:8px 12px;font-size:.85rem;font-weight:500;transition:all .2s;display:flex}.nav-item i{font-size:1.15rem}.nav-item:hover{color:var(--text-primary);background:var(--bg-elevated)}.nav-item.active{color:var(--accent);background:var(--accent-dim);border-left:2px solid var(--accent);border-radius:0 6px 6px 0}.user-profile{border-top:1px solid var(--border-subtle);align-items:center;gap:12px;padding:20px 24px;display:flex}.avatar{background:var(--bg-elevated);border:1px solid var(--border-strong);width:36px;height:36px;font-family:var(--font-display);color:#fff;border-radius:50%;justify-content:center;align-items:center;font-size:.8rem;font-weight:700;display:flex}.mobile-nav{background:var(--bg-panel);border-top:1px solid var(--border-subtle);z-index:200;height:64px;padding:0 8px;padding-bottom:env(safe-area-inset-bottom);display:none;position:fixed;bottom:0;left:0;right:0}.mn-item{color:var(--text-secondary);flex-direction:column;flex:1;justify-content:center;align-items:center;gap:4px;display:flex}.mn-item.active{color:var(--accent)}.mn-icon{font-size:1.4rem}.mn-label{font-size:.65rem;font-weight:600}.main-wrapper{flex-direction:column;flex:1;min-width:0;padding-bottom:64px;display:flex}@media (width>=769px){.main-wrapper{padding-bottom:0}}.top-header{height:var(--header-h);border-bottom:1px solid var(--border-subtle);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);z-index:90;background:#050505e6;justify-content:space-between;align-items:center;padding:0 32px;display:flex;position:sticky;top:0}.header-title{font-family:var(--font-display);align-items:center;gap:12px;font-size:1.1rem;font-weight:700;display:flex}.header-actions{align-items:center;gap:16px;display:flex}.badge-count{background:var(--danger);color:#fff;border-radius:10px;margin-left:auto;padding:2px 6px;font-size:.65rem;font-weight:700}.panel{padding:32px;display:none}.panel.active{animation:.4s fadeIn;display:block}.page-heading{flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:32px;display:flex}.ph-title{font-family:var(--font-display);letter-spacing:-.02em;margin-bottom:4px;font-size:1.8rem;font-weight:800}.ph-subtitle{color:var(--text-secondary);font-size:.95rem}.btn{cursor:pointer;border:1px solid #0000;border-radius:6px;justify-content:center;align-items:center;gap:8px;padding:8px 16px;font-size:.85rem;font-weight:600;transition:all .2s;display:inline-flex}.btn-primary{background:var(--text-primary);color:#000}.btn-primary:hover{background:var(--accent)}.btn-accent{background:var(--accent);color:#000}.btn-accent:hover{opacity:.9}.btn-outline{border-color:var(--border-strong);color:var(--text-primary)}.btn-outline:hover{background:var(--bg-elevated);border-color:var(--text-secondary)}.btn-sm{padding:6px 12px;font-size:.75rem}.btn-icon{border:1px solid var(--border-strong);width:40px;height:40px;color:var(--text-secondary);cursor:pointer;background:0 0;border-radius:8px;flex-shrink:0;justify-content:center;align-items:center;transition:all .2s;display:inline-flex}.btn-icon:hover{color:var(--text-primary);background:var(--bg-elevated);border-color:var(--text-secondary)}.pricing-cell-input{min-height:40px}.status-badge{text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;border:1px solid #0000;border-radius:4px;align-items:center;gap:4px;padding:4px 8px;font-size:.65rem;font-weight:700;display:inline-flex}.st-approved{background:var(--success-bg);color:var(--success);border-color:#10b98133}.st-pending{background:var(--warning-bg);color:var(--warning);border-color:#f59e0b33}.st-ongoing{background:var(--info-bg);color:var(--info);border-color:#3b82f633}.st-rejected{background:var(--danger-bg);color:var(--danger);border-color:#ef444433}.st-default{background:var(--bg-elevated);color:var(--text-secondary);border-color:var(--border-strong)}.table-wrapper{background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:var(--border-rad);-webkit-overflow-scrolling:touch;max-width:100%;max-height:440px;overflow:auto}.table-wrapper thead th{z-index:2;background:var(--bg-panel);position:sticky;top:0}@keyframes rownaaSectionSlideUp{0%{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}.panel.active{animation:.34s cubic-bezier(.22,1,.36,1) rownaaSectionSlideUp}.panel.active .admin-card-box,.panel.active .cb-tile,.panel.active .cb-gauge-card,.panel.active .chart-card,.panel.active .table-wrapper{animation:.42s cubic-bezier(.22,1,.36,1) both rownaaSectionSlideUp}.panel.active .cb-tile:nth-child(2){animation-delay:40ms}.panel.active .cb-tile:nth-child(3){animation-delay:80ms}.panel.active .cb-tile:nth-child(4){animation-delay:.12s}.table-pagination-bar{background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:0 0 var(--border-rad) var(--border-rad);color:var(--text-secondary);border-top:none;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;font-size:.9rem;display:flex}.table-wrapper.has-pagination{border-bottom-right-radius:0;border-bottom-left-radius:0}.table{border-collapse:collapse;text-align:left;width:100%}.table th,.table td{border-bottom:1px solid var(--border-subtle);white-space:normal;word-break:break-word;vertical-align:middle;padding:12px}.table td:last-child{white-space:nowrap}.table th{text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary);background:var(--bg-elevated);font-size:.7rem;font-weight:700}.table td{font-size:.85rem;font-weight:500}.table tr:hover td{background:var(--bg-hover)}.table tr:last-child td{border-bottom:none}.table-sms{border-collapse:collapse;table-layout:fixed!important;width:100%!important}.table-sms th,.table-sms td{vertical-align:middle;box-sizing:border-box;padding:14px 16px}.table-sms .col-date{white-space:nowrap;text-overflow:ellipsis;width:145px;min-width:145px;max-width:145px;overflow:hidden}.table-sms .col-type{white-space:nowrap;text-overflow:ellipsis;width:175px;min-width:175px;max-width:175px;overflow:hidden}.table-sms .col-recipient{white-space:nowrap;text-overflow:ellipsis;width:195px;min-width:195px;max-width:195px;overflow:hidden}.table-sms .col-message{width:auto;overflow:hidden}.table-sms .col-status{text-align:right;white-space:nowrap;width:135px;min-width:135px;max-width:135px}@media (width<=1200px){.table-sms{min-width:720px;table-layout:auto!important}.table-sms .col-date,.table-sms .col-type,.table-sms .col-recipient,.table-sms .col-status{width:auto;max-width:none}.table-sms .col-message{width:auto;min-width:240px}}.sms-message-snippet{color:var(--text-secondary);-webkit-line-clamp:2;cursor:pointer;-webkit-box-orient:vertical;max-height:44px;font-size:.83rem;line-height:1.45;transition:all .2s;display:-webkit-box;overflow:hidden;white-space:normal!important;word-break:break-word!important;overflow-wrap:break-word!important}.sms-message-snippet:hover{color:var(--text-primary)}.sms-message-snippet.expanded{max-height:none;display:block}.user-meta{flex-direction:column;gap:2px;display:flex}.um-name{color:var(--text-primary);font-weight:600}.um-sub{color:var(--text-secondary);font-size:.75rem}.filter-bar{flex-wrap:wrap;gap:12px;margin-bottom:24px;display:flex}.f-input{border:1px solid var(--border-strong);color:#fff;--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;background:#141414;border-radius:6px;outline:none;padding:8px 12px;font-size:.85rem}.f-input::placeholder{color:#8b8b96}select.f-input option,select option{color:#fff;background:#141414}.f-input:focus{border-color:var(--accent);background:#1a1a1f}.page-tabs{border-bottom:1px solid var(--border-subtle);-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scrollbar-width:none;gap:10px;margin-bottom:24px;padding-bottom:14px;display:flex;overflow-x:auto}.page-tabs::-webkit-scrollbar{display:none}.pt-item{color:#a1a1aa;cursor:pointer;white-space:nowrap;scroll-snap-align:center;background:#141416;border:1px solid #ffffff24;border-radius:9999px;flex:none;padding:8px 16px;font-size:.86rem;font-weight:600;transition:all .2s}.pt-item:hover{color:#fff;background:#1c1c20;border-color:#ffffff52}.pt-item.active{font-weight:800;box-shadow:0 4px 14px #d4ff0038;background:var(--accent,#d4ff00)!important;color:#000!important;border-color:var(--accent,#d4ff00)!important}.kpi-grid,.kpi-grid-4{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-bottom:32px;display:grid}.admin-grid-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;display:grid}.admin-master-detail{grid-template-columns:320px minmax(0,1fr);align-items:start;gap:24px;display:grid}.admin-auto-grid-300{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;display:grid}.admin-card-box{background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:var(--border-rad);min-width:0;padding:32px}.modal-grid-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;display:grid}.modal-grid-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;display:grid}.modal-photo-row{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:10px;align-items:center;gap:16px;padding:12px;display:flex}.staff-upload-row{flex-wrap:wrap;gap:6px;min-width:0;display:flex}.staff-upload-row>input[type=text]{flex:150px;min-width:0}.staff-upload-row>input[type=file]{flex:0 auto;min-width:0;max-width:100%}.sc-trip-card{background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;font-size:.85rem;display:flex}.kpi-box{border-radius:var(--border-rad);background:linear-gradient(#141419bf 0%,#0d0d10f2 100%);border:1px solid #ffffff14;padding:22px;transition:all .3s cubic-bezier(.16,1,.3,1);box-shadow:0 10px 30px #00000059,inset 0 1px #ffffff0f}.kpi-box:hover{border-color:#ffffff2e;transform:translateY(-2px);box-shadow:0 16px 40px #0000008c,inset 0 1px #ffffff1f}.kpi-head{color:var(--text-secondary);justify-content:space-between;align-items:center;margin-bottom:12px;display:flex}.kpi-head i{color:var(--accent);font-size:1.3rem}.kpi-val{font-family:var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-bottom:6px;font-size:2rem;font-weight:800;line-height:1}.kpi-lbl{text-transform:uppercase;letter-spacing:.05em;color:var(--text-tertiary);font-size:.78rem;font-weight:600}.kpi-trend{color:var(--success);align-items:center;gap:4px;font-size:.75rem;font-weight:600;display:flex}.toggle-switch{vertical-align:middle;background:var(--bg-elevated);border:1px solid var(--border-strong);cursor:pointer;border-radius:11px;flex-shrink:0;width:40px;height:22px;transition:all .3s;display:inline-block;position:relative}.inv-detail-row{background:#ffffff06;display:none}.inv-detail-row.open{display:table-row}.inv-detail-row td{border-top:none!important;padding:12px 16px!important}.inv-mobile-only-actions{display:none}@media (width<=768px){#pnl-inventory .page-heading{margin-bottom:0!important}#pnl-inventory .page-heading>div:last-child{display:none!important}.inv-mobile-only-actions{flex-direction:column;gap:8px;width:100%;display:flex}#inv-search{display:none!important}}.toggle-switch:after{content:"";background:var(--text-secondary);border-radius:50%;width:18px;height:18px;transition:all .3s;position:absolute;top:1px;left:1px}.toggle-switch.on{background:var(--success);border-color:var(--success)}.toggle-switch.on:after{background:#fff;transform:translate(18px)}.chart-grid{grid-template-columns:2fr 1fr;gap:20px;margin-bottom:32px;display:grid}.chart-card{border-radius:var(--border-rad);background:linear-gradient(#141419bf 0%,#0d0d10f2 100%);border:1px solid #ffffff14;flex-direction:column;min-height:300px;padding:24px;display:flex;box-shadow:0 10px 30px #00000059,inset 0 1px #ffffff0f}.cc-title{justify-content:space-between;margin-bottom:16px;font-size:1rem;font-weight:700;display:flex}.alert-row{background:var(--danger-bg);border:1px solid #ef44444d;border-radius:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;padding:12px 20px;display:flex}.al-info{color:var(--text-primary);overflow-wrap:anywhere;flex:180px;align-items:center;gap:12px;min-width:0;font-size:.85rem;font-weight:500;display:flex}.al-info i{color:var(--danger);font-size:1.2rem}.al-warning{background:var(--warning-bg);border-color:#f59e0b4d}.al-warning .al-info i{color:var(--warning)}.overlay{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:999;background:#000c;display:none;position:fixed;inset:0}.overlay.active{animation:.2s fadeIn;display:block}.slide-panel{background:var(--bg-panel);border-left:1px solid var(--border-strong);z-index:1000;width:600px;max-width:100%;transition:transform .3s var(--ease);flex-direction:column;display:flex;position:fixed;top:0;bottom:0;right:0;transform:translate(100%)}.slide-panel.active{transform:translate(0)}.sp-head{border-bottom:1px solid var(--border-subtle);justify-content:space-between;align-items:center;padding:24px 32px;display:flex}.sp-title{font-family:var(--font-display);font-size:1.2rem;font-weight:700}.sp-body{flex:1;padding:32px;overflow-y:auto}.sp-foot{border-top:1px solid var(--border-subtle);background:var(--bg-base);justify-content:flex-end;gap:12px;padding:24px 32px;display:flex}.sec-title{text-transform:uppercase;letter-spacing:.05em;color:var(--text-tertiary);border-bottom:1px solid var(--border-subtle);margin-top:32px;margin-bottom:16px;padding-bottom:8px;font-size:.85rem;font-weight:700}.sec-title:first-child{margin-top:0}.info-grid{grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;display:grid}.ig-item{flex-direction:column;gap:4px;min-width:0;display:flex}.ig-lbl{color:var(--text-secondary);font-size:.75rem}.ig-val{overflow-wrap:anywhere;font-size:.9rem;font-weight:600}.img-viewer{background:var(--bg-elevated);border:1px dashed var(--border-strong);height:140px;color:var(--text-tertiary);cursor:pointer;border-radius:8px;justify-content:center;align-items:center;font-size:.85rem;transition:all .2s;display:flex}.img-viewer:hover{border-color:var(--text-primary);color:var(--text-primary)}@media (width<=1024px){.kpi-grid,.kpi-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-grid{grid-template-columns:minmax(0,1fr)}.admin-master-detail{grid-template-columns:minmax(0,1fr);gap:16px}.slide-panel{max-width:min(92vw,720px)!important}.slide-panel .sp-head,.slide-panel .sp-body,.slide-panel .sp-foot{padding:20px 24px}}@media (width<=900px){.admin-grid-2{grid-template-columns:minmax(0,1fr);gap:16px}}@media (width<=768px){.sidebar:not(.mobile-drawer-open){display:none}.sidebar.mobile-drawer-open{z-index:1000;width:min(84vw,310px);height:100dvh;max-height:100dvh;top:0;bottom:0;left:0;box-shadow:16px 0 48px #000000bf;display:flex!important;position:fixed!important}.mobile-nav{display:flex}.top-header{padding:0 14px}#pnl-dash .page-heading{flex-direction:row;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}#pnl-dash .ph-subtitle{display:none}#pnl-dash .kpi-head .kpi-trend{font-size:0!important}#pnl-dash .kpi-head .kpi-trend i{font-size:.95rem!important}#pnl-dash .kpi-head>span:not(.status-badge):not(.kpi-trend){font-size:0!important}#pnl-dash .kpi-head>span:not(.status-badge):not(.kpi-trend):after{content:"↗";font-size:.9rem;font-weight:800}.admin-quick-hub{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.admin-quick-hub>button{white-space:normal!important;border-radius:14px!important;flex-direction:column!important;justify-content:space-between!important;align-items:flex-start!important;gap:8px!important;min-height:80px!important;padding:12px!important}.admin-quick-hub>button i{font-size:1.45rem!important}.admin-quick-hub>button>div>div:last-child{line-height:1.25;font-size:.7rem!important}.panel,.admin-card-box{padding:16px}.kpi-grid,.kpi-grid-4{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.info-grid{grid-template-columns:minmax(0,1fr);gap:14px}.pricing-cell-input{min-height:44px;font-size:16px!important}.slide-panel{border-left:none;border-top:1px solid var(--border-strong);border-radius:22px 22px 0 0;height:92dvh;max-height:92dvh;inset:auto 0 0;transform:translateY(105%);width:100%!important;max-width:100%!important}.slide-panel.active{transform:translateY(0)}.btn-icon{min-width:44px;min-height:44px}.page-tabs{scroll-snap-type:none!important;flex-wrap:wrap!important;gap:6px!important;padding-bottom:0!important;display:flex!important;overflow-x:visible!important}.page-tabs>.stab{scroll-snap-align:none!important;white-space:nowrap!important;text-align:center!important;border-radius:10px!important;flex:calc(50% - 3px)!important;justify-content:center!important;align-items:center!important;gap:5px!important;min-width:0!important;min-height:44px!important;padding:10px 8px!important;font-size:.74rem!important;display:flex!important}.filter-bar{background:#ffffff06!important;border:1px solid #ffffff14!important;border-radius:14px!important;grid-template-columns:1fr 1fr!important;gap:8px!important;padding:12px!important;display:grid!important}.filter-bar input,.filter-bar select{border-radius:12px!important;width:100%!important;min-height:48px!important;padding:10px 12px!important;font-size:16px!important}.filter-bar .f-search-wrap,.filter-bar>input[type=text],.filter-bar>input[type=search],.filter-bar>select:last-child:nth-child(2){grid-column:1/-1!important;width:100%!important;max-width:none!important}.filter-bar .btn-add,.filter-bar .btn-export,.filter-bar .btn-filter-toggle{grid-column:1/-1!important;width:100%!important;min-height:48px!important}.kpi-grid,.stats-grid,.admin-kpi-row{grid-template-columns:repeat(2,1fr)!important;gap:10px!important;display:grid!important}.kpi-box,.stat-box{border-radius:16px!important;padding:14px!important}.kpi-val,.stat-val{font-size:clamp(1.3rem,5.5vw,1.7rem)!important}.table-wrapper{-webkit-overflow-scrolling:touch!important;border-radius:14px!important;overflow-x:auto!important}#regs-sub-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;padding-bottom:0!important;display:grid!important;overflow-x:visible!important}#regs-sub-tabs>*{text-align:center!important;white-space:normal!important;scroll-snap-align:none!important;border-radius:10px!important;flex:none!important;min-height:44px!important;padding:8px!important;font-size:.72rem!important;line-height:1.2!important}#regs-sub-tabs>:last-child:nth-child(odd){grid-column:1/-1!important}#pricing-tabs{background:#ffffff08!important;border:1px solid #ffffff12!important;border-radius:14px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;padding:4px!important;display:grid!important;overflow-x:visible!important}#pricing-tabs>*{text-align:center!important;border-radius:10px!important;flex:none!important;justify-content:center!important;align-items:center!important;min-height:38px!important;padding:6px 4px!important;font-size:.7rem!important;display:flex!important}#pricing-tabs>:last-child:nth-child(3n+1){grid-column:1/-1!important}input[type=checkbox],input[type=radio]{width:18px!important;min-width:18px!important;height:18px!important;min-height:18px!important;accent-color:var(--accent,#d4ff00)!important}select.f-input{min-height:42px!important;font-size:13.5px!important}}@media (width<=640px){.modal-grid-2,.modal-grid-3,.admin-auto-grid-300{grid-template-columns:minmax(0,1fr)}}@media (width<=480px){.modal-photo-row{flex-wrap:wrap}}@media (width<=350px){.kpi-grid,.kpi-grid-4{grid-template-columns:minmax(0,1fr)!important}}#btn-admin-notif-bell{justify-content:center;align-items:center;width:40px;height:40px;display:inline-flex;position:relative;background:var(--bg-elevated)!important;color:var(--text-primary)!important;border:1px solid #ffffff24!important;border-radius:10px!important;overflow:visible!important}#btn-admin-notif-bell .badge-count{border-radius:999px;justify-content:center;align-items:center;min-width:18px;height:18px;padding:0 5px;font-size:.65rem;font-weight:800;line-height:1;display:inline-flex;position:absolute!important;top:-5px!important;right:-5px!important}@media (width<=640px){.admin-dash-actions{width:100%;flex-wrap:wrap!important}}@media (width>=901px){.admin-dash-actions .btn{white-space:nowrap}}</style>
@@ -177,6 +179,9 @@
         </a>
         <a href="javascript:void(0)" role="button" class="nav-item" onclick="switchTab('roles', this); return false;">
           <i class="ph ph-shield-check"></i> Roles &amp; Users
+        </a>
+        <a href="javascript:void(0)" role="button" class="nav-item" onclick="switchTab('trash', this); return false;">
+          <i class="ph ph-trash"></i> Trash &amp; Recovery <span class="nav-badge" id="admin-badge-trash" style="display:none">0</span>
         </a>
         <a href="javascript:void(0)" role="button" class="nav-item" onclick="switchTab('profile', this); return false;">
           <i class="ph ph-user-circle"></i> My Profile &amp; Password
@@ -293,6 +298,7 @@
         <!-- Row 1: 4 Corbel Bento Tiles (High Contrast Dark Obsidian) -->
         <div class="kpi-grid animate-slide d-1">
           <div class="kpi-box cb-tile cb-tile-sky" onclick="openAdminUniverse('bookings')" role="button" tabindex="0"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAdminUniverse('bookings');}"
             title="Open Total Bookings Universe">
             <div class="cb-tile-top">
               <span>Total bookings</span>
@@ -318,6 +324,7 @@
           </div>
 
           <div class="kpi-box cb-tile cb-tile-mint" onclick="openAdminUniverse('revenue')" role="button" tabindex="0"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAdminUniverse('revenue');}"
             title="Open Platform Revenue Universe">
             <div class="cb-tile-top">
               <span>Platform revenue</span>
@@ -343,6 +350,7 @@
           </div>
 
           <div class="kpi-box cb-tile cb-tile-lemon" onclick="openAdminUniverse('commission')" role="button"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAdminUniverse('commission');}"
             tabindex="0" title="Open Commission 10% Universe">
             <div class="cb-tile-top">
               <span>Platform commission</span>
@@ -368,6 +376,7 @@
           </div>
 
           <div class="kpi-box cb-tile cb-tile-coral" onclick="openAdminUniverse('pending')" role="button" tabindex="0"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAdminUniverse('pending');}"
             title="Open Pending Actions Universe">
             <div class="cb-tile-top">
               <span>Pending actions</span>
@@ -399,8 +408,8 @@
         <!-- Row 2: Corbel Dispatch Gauge (4 col) + Revenue Chart (8 col) -->
         <div class="cb-bento-grid animate-slide d-2">
           <div class="cb-gauge-card cb-col-4" style="cursor:pointer;" role="button" tabindex="0"
-            aria-label="Open Bookings and Dispatch section" onclick="navigateAndHighlightSection('books', 'pnl-books')"
-            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();navigateAndHighlightSection('books','pnl-books');}">
+            aria-label="Open Dispatch Performance SLA Command Center" onclick="openDispatchPerformanceCenter()"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDispatchPerformanceCenter();}">
             <div class="cb-tile-top" style="margin-bottom:8px; color:rgba(255,255,255,0.82);">
                 <span>Dispatch performance</span>
                 <i class="ph ph-gauge" aria-hidden="true"></i>
@@ -422,13 +431,25 @@
                   <div class="cb-gauge-sub">of 100 points</div>
                 </div>
               </div>
-              <div class="cb-gauge-insight" id="cb-gauge-insight">Ahead of dispatch SLA</div>
+              <div class="cb-gauge-insight" id="cb-gauge-insight">Checking live dispatch SLA...</div>
               <div class="cb-gauge-note" id="cb-gauge-note">Live fleet clearance, driver readiness, and partner queue
                 balance.</div>
-              <button type="button" class="cb-gauge-link"
-                onclick="event.stopPropagation(); navigateAndHighlightSection('regs', 'pnl-regs')">
-                Review partner queue →
-              </button>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px; font-size:0.72rem; color:rgba(255,255,255,0.86);">
+                <div style="background:rgba(255,255,255,0.08); padding:5px 8px; border-radius:7px;">Unassigned: <strong id="cb-disp-unassigned">0</strong></div>
+                <div style="background:rgba(255,255,255,0.08); padding:5px 8px; border-radius:7px;">Drivers free: <strong id="cb-disp-drivers">0</strong></div>
+                <div style="background:rgba(255,255,255,0.08); padding:5px 8px; border-radius:7px;">Cars active: <strong id="cb-disp-cars">0</strong></div>
+                <div style="background:rgba(255,255,255,0.08); padding:5px 8px; border-radius:7px;">Partner queue: <strong id="cb-disp-queue">0</strong></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                <button type="button" class="cb-gauge-link"
+                  onclick="event.stopPropagation(); openDispatchPerformanceCenter()">
+                  Inspect Dispatch →
+                </button>
+                <button type="button" class="cb-gauge-link"
+                  onclick="event.stopPropagation(); navigateAndHighlightSection('regs', 'pnl-regs')">
+                  Partner queue →
+                </button>
+              </div>
             </div>
 
           <div class="chart-card cb-col-8">
@@ -2157,7 +2178,7 @@
                 onclick="triggerAdminDbBackup(this)"><i class="ph ph-database"></i> Create Hot Backup</button>
               <button type="button" class="btn btn-outline btn-sm" id="btn-open-wipe-wizard"
                 style="color:var(--danger); border-color:var(--danger);" onclick="openWipeWizard()"><i
-                  class="ph ph-trash"></i> Delete All Data (4-Step)</button>
+                  class="ph ph-shield-warning"></i> Factory Reset / Data Wipe (5-Gate)</button>
             </div>
           </div>
 
@@ -2913,95 +2934,104 @@
         </div>
       </div>
 
-      <!-- Modal: 4-Step Full Operational Data Wipe (With Auto Encrypted Backup) -->
+      <!-- Modal: 5-Gate Hardened Factory Reset & Data Wipe (With Auto Encrypted Backup) -->
       <div id="wipeDataWizardModal" onclick="if(event.target===this)closeWipeWizard()"
         style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); backdrop-filter:blur(8px); z-index:9999; align-items:center; justify-content:center; padding:20px;">
         <div
-          style="background:var(--bg-panel); border:1px solid rgba(239,68,68,0.45); border-radius:var(--border-rad); padding:28px; width:100%; max-width:500px; max-height:90dvh; overflow-y:auto;">
+          style="background:var(--bg-panel); border:1px solid rgba(239,68,68,0.45); border-radius:var(--border-rad); padding:28px; width:100%; max-width:540px; max-height:90dvh; overflow-y:auto;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <h3 style="font-family:var(--font-display); font-size:1.2rem; font-weight:800; color:#f87171;">
-              Delete All
-              Live Data — 4-Step Verification</h3>
+            <h3 style="font-family:var(--font-display); font-size:1.18rem; font-weight:800; color:#f87171;">
+              <i class="ph ph-shield-warning"></i> Hardened 5-Gate Factory Reset</h3>
             <span id="wipe-step-badge"
-              style="font-size:0.74rem; font-weight:700; padding:4px 10px; border-radius:999px; background:rgba(239,68,68,0.16); color:#f87171;">Step
-              1 of 4</span>
+              style="font-size:0.74rem; font-weight:700; padding:4px 10px; border-radius:999px; background:rgba(239,68,68,0.16); color:#f87171;">Gate 1 of 5</span>
           </div>
           <div id="wipe-err-box"
             style="display:none; margin-bottom:12px; padding:10px 12px; border-radius:8px; background:rgba(239,68,68,0.14); color:#fca5a5; font-size:0.82rem;">
           </div>
 
           <div id="wipe-step-1">
-            <p style="font-size:0.84rem; color:var(--text-secondary); line-height:1.55; margin-bottom:14px;">
-              This will permanently clear all <strong>Bookings, Payments, Vehicles, Drivers, Fleet
-                Organizations,
-                Customer/Owner Accounts, Reviews, and Notifications</strong>. Your Admin login and pricing
-              rules stay
-              intact, and an encrypted <strong>AES-256-GCM full backup</strong> is automatically saved before
-              wiping so
-              you can restore anytime.
+            <p style="font-size:0.84rem; color:var(--text-secondary); line-height:1.55; margin-bottom:12px;">
+              Choose your reset scope. An encrypted <strong>AES-256-GCM full backup</strong> is automatically saved before any deletion so you can restore anytime. Your Super Admin login &amp; security vaults stay intact.
             </p>
+            <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+              <label style="display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--border-subtle); border-radius:8px; cursor:pointer; font-size:0.82rem;">
+                <input type="radio" name="wipe-scope" value="operational" checked style="margin-top:3px;" />
+                <span><strong>Operational Wipe</strong> — Clears Bookings, Payments, Vehicles, Drivers, Orgs, Users, Vouchers, Reviews &amp; Logs. Keeps Promo Posters &amp; Email Campaigns.</span>
+              </label>
+              <label style="display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid rgba(239,68,68,0.35); border-radius:8px; cursor:pointer; font-size:0.82rem;">
+                <input type="radio" name="wipe-scope" value="factory_reset" style="margin-top:3px;" />
+                <span><strong style="color:#f87171;">Full Factory Reset</strong> — Clears ALL operational data PLUS Promo Posters, uploaded poster files &amp; Email Campaigns.</span>
+              </label>
+            </div>
             <label for="wipe-ack-backup"
               style="display:flex; align-items:flex-start; gap:10px; font-size:0.84rem; color:var(--text-primary); cursor:pointer;">
               <input type="checkbox" id="wipe-ack-backup" style="margin-top:3px;" />
-              <span><strong>Step 1:</strong> I understand all operational data will be wiped and a full
-                encrypted backup
-                will be created first.</span>
+              <span><strong>Gate 1:</strong> I confirm Super Admin authorization and mandatory encrypted pre-reset backup creation.</span>
             </label>
             <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
               <button type="button" class="btn btn-outline" onclick="closeWipeWizard()">Cancel</button>
-              <button type="button" class="btn btn-primary" onclick="wipeWizardNext(2)">Continue to Step 2
-                →</button>
+              <button type="button" class="btn btn-primary" onclick="wipeWizardNext(2)">Continue to Gate 2 →</button>
             </div>
           </div>
 
           <div id="wipe-step-2" style="display:none;">
-            <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:12px;"><strong>Step
-                2:</strong>
-              Enter your current Admin password to authorize this reset.</p>
-            <label for="wipe-admin-password" class="f-label" style="display:block; margin-bottom:6px;">Admin
-              Password
-              *</label>
-            <input type="password" id="wipe-admin-password" class="f-input" style="width:100%;"
-              placeholder="Enter Admin password" />
+            <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:12px;">
+              <strong>Gate 2 (Re-Authentication):</strong> Enter your Super Admin password. 3 wrong attempts trigger a 15-minute security lockout.
+            </p>
+            <label for="wipe-admin-password" class="f-label" style="display:block; margin-bottom:6px;">Super Admin Password *</label>
+            <input type="password" id="wipe-admin-password" class="f-input" style="width:100%;" placeholder="Enter Super Admin password" />
             <div style="display:flex; justify-content:space-between; gap:10px; margin-top:20px;">
               <button type="button" class="btn btn-outline" onclick="wipeWizardGo(1)">← Back</button>
-              <button type="button" class="btn btn-primary" onclick="wipeWizardNext(3)">Continue to Step 3
-                →</button>
+              <button type="button" id="btn-wipe-req-challenge" class="btn btn-primary" onclick="requestFactoryResetChallengeUI(this)">Verify &amp; Issue Security Challenge →</button>
             </div>
           </div>
 
           <div id="wipe-step-3" style="display:none;">
-            <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:12px;"><strong>Step
-                3:</strong> Type
-              <code style="color:#f87171;">DELETE ALL DATA</code> exactly below.
+            <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:10px;">
+              <strong>Gate 3 (Dynamic Challenge &amp; Cooldown):</strong> Enter the single-use challenge code below after the anti-rush cooldown finishes.
             </p>
-            <label for="wipe-confirm-phrase" class="f-label" style="display:block; margin-bottom:6px;">Confirmation
-              Phrase *</label>
-            <input type="text" id="wipe-confirm-phrase" class="f-input" style="width:100%; font-family:monospace;"
-              placeholder="DELETE ALL DATA" />
+            <div style="padding:10px 14px; border-radius:8px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.82rem; color:var(--text-secondary);">Challenge Code:</span>
+              <code id="wipe-challenge-display" style="font-size:1.05rem; font-weight:800; color:#f87171; letter-spacing:1px;">--</code>
+            </div>
+            <label for="wipe-challenge-code" class="f-label" style="display:block; margin-bottom:6px;">Type Challenge Code *</label>
+            <input type="text" id="wipe-challenge-code" class="f-input" style="width:100%; font-family:monospace; text-transform:uppercase;" placeholder="FR-XXXXXX" />
+            <div id="wipe-email-otp-wrap" style="display:none; margin-top:12px;">
+              <label for="wipe-email-otp" class="f-label" style="display:block; margin-bottom:6px;">Email Security OTP <span id="wipe-email-masked" style="color:var(--text-tertiary);"></span> *</label>
+              <input type="text" id="wipe-email-otp" class="f-input" style="width:100%; font-family:monospace;" placeholder="6-digit OTP from email" />
+            </div>
+            <div id="wipe-cooldown-note" style="font-size:0.78rem; color:#fbbf24; margin-top:10px;"></div>
             <div style="display:flex; justify-content:space-between; gap:10px; margin-top:20px;">
               <button type="button" class="btn btn-outline" onclick="wipeWizardGo(2)">← Back</button>
-              <button type="button" class="btn btn-primary" onclick="wipeWizardNext(4)">Continue to Step 4
-                →</button>
+              <button type="button" id="btn-wipe-gate4" class="btn btn-primary" onclick="wipeWizardNext(4)">Continue to Gate 4 →</button>
             </div>
           </div>
 
           <div id="wipe-step-4" style="display:none;">
-            <p style="font-size:0.84rem; color:#fca5a5; line-height:1.5; margin-bottom:14px;"><strong>Step 4
-                (Final
-                Confirmation):</strong> Ready to save encrypted backup and delete all operational data. You
-              can restore
-              all backed-up data anytime from the Restore Ledger.</p>
+            <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:12px;">
+              <strong>Gate 4 (Exact Confirmation Phrase):</strong> Type <code style="color:#f87171;">FACTORY RESET ROWNAA</code> exactly below.
+            </p>
+            <label for="wipe-confirm-phrase" class="f-label" style="display:block; margin-bottom:6px;">Confirmation Phrase *</label>
+            <input type="text" id="wipe-confirm-phrase" class="f-input" style="width:100%; font-family:monospace;" placeholder="FACTORY RESET ROWNAA" />
+            <div style="display:flex; justify-content:space-between; gap:10px; margin-top:20px;">
+              <button type="button" class="btn btn-outline" onclick="wipeWizardGo(3)">← Back</button>
+              <button type="button" class="btn btn-primary" onclick="wipeWizardNext(5)">Continue to Gate 5 →</button>
+            </div>
+          </div>
+
+          <div id="wipe-step-5" style="display:none;">
+            <p style="font-size:0.84rem; color:#fca5a5; line-height:1.5; margin-bottom:14px;">
+              <strong>Gate 5 (Final Execution):</strong> An encrypted AES-256-GCM snapshot will be stored in the Restore Ledger immediately before clearing the selected data scope.
+            </p>
             <label for="wipe-final-ack"
               style="display:flex; align-items:flex-start; gap:10px; font-size:0.84rem; color:var(--text-primary); cursor:pointer;">
               <input type="checkbox" id="wipe-final-ack" style="margin-top:3px;" />
-              <span>Yes, create backup and permanently wipe all live operational data now.</span>
+              <span>Yes, create mandatory encrypted backup and execute factory reset now.</span>
             </label>
             <div style="display:flex; justify-content:space-between; gap:10px; margin-top:22px;">
-              <button type="button" class="btn btn-outline" onclick="wipeWizardGo(3)">← Back</button>
+              <button type="button" class="btn btn-outline" onclick="wipeWizardGo(4)">← Back</button>
               <button type="button" id="btn-exec-wipe" class="btn btn-primary"
-                style="background:#dc2626; border-color:#dc2626; color:#fff;" onclick="executeFourStepWipe(this)">Backup
-                &amp; Delete All Data</button>
+                style="background:#dc2626; border-color:#dc2626; color:#fff;" onclick="executeFourStepWipe(this)">Backup &amp; Execute Reset</button>
             </div>
           </div>
         </div>
@@ -3749,6 +3779,7 @@
 
       <div class="panel" id="pnl-email"></div>
       <div class="panel" id="pnl-ads"></div>
+      <div class="panel" id="pnl-trash"></div>
 
     </main>
   </div>
@@ -4492,7 +4523,7 @@
       notif: 'Notifications', roles: 'Roles & User Access',
       profile: 'Admin Profile & Security', inventory: 'Fleet Inventory',
       pricing: 'Pricing Engine', exp: 'Experience Hub', email: 'Creative Email Engine',
-      ads: 'Google & Meta Ads Vault'
+      ads: 'Google & Meta Ads Vault', trash: 'Trash & Recovery'
     };
 
     function switchTab(id, elDesktop, elMobile) {
@@ -4566,6 +4597,7 @@
       if ((normId === 'regs') && typeof renderAdminBusiness === 'function') renderAdminBusiness();
       if ((normId === 'email') && typeof renderAdminEmailEngine === 'function') renderAdminEmailEngine();
       if ((normId === 'ads') && typeof renderAdminAdsEngine === 'function') renderAdminAdsEngine();
+      if ((normId === 'trash') && typeof renderAdminTrashVault === 'function') renderAdminTrashVault();
 
       // Close mobile sidebar if open (never set inline display:none so desktop resize stays intact)
       if (window.rownaaCloseMobileDrawer) {
@@ -4906,7 +4938,7 @@
                       onclick="viewCustomerDetails(this.dataset.custId, this.dataset.custName, this.dataset.custUsername, this.dataset.custPhone)">
                       <i class="ph ph-user"></i> 360°
                     </button>
-                    <button class="btn btn-outline btn-sm" onclick="if(window.openJourneyOutreachModal) window.openJourneyOutreachModal('', '${escHtml(c.id || '')}')">
+                    <button class="btn btn-outline btn-sm" data-cust-id="${escHtml(c.id || '')}" onclick="if(window.openJourneyOutreachModal) window.openJourneyOutreachModal('', this.dataset.custId)">
                       <i class="ph ph-chat-circle-text"></i> Contact
                     </button>
                     <a class="btn btn-primary btn-sm" href="/customer-profile.html?id=${encodeURIComponent(c.id || '')}">
@@ -6925,13 +6957,21 @@
       }
     };
 
+    const factoryResetUiState = {
+      challengeId: null,
+      challengeCode: null,
+      emailOtpRequired: false,
+      scope: 'operational',
+      cooldownTimer: null
+    };
+
     window.wipeWizardGo = function (step) {
-      for (let i = 1; i <= 4; i++) {
+      for (let i = 1; i <= 5; i++) {
         const el = document.getElementById(`wipe-step-${i}`);
         if (el) el.style.display = i === step ? 'block' : 'none';
       }
       const badge = document.getElementById('wipe-step-badge');
-      if (badge) badge.textContent = `Step ${step} of 4`;
+      if (badge) badge.textContent = `Gate ${step} of 5`;
       const errBox = document.getElementById('wipe-err-box');
       if (errBox) errBox.style.display = 'none';
     };
@@ -6939,30 +6979,106 @@
     window.openWipeWizard = function () {
       const modal = document.getElementById('wipeDataWizardModal');
       if (!modal) return;
+      if (factoryResetUiState.cooldownTimer) clearInterval(factoryResetUiState.cooldownTimer);
+      factoryResetUiState.challengeId = null;
+      factoryResetUiState.challengeCode = null;
+      factoryResetUiState.emailOtpRequired = false;
       document.getElementById('wipe-ack-backup').checked = false;
       document.getElementById('wipe-admin-password').value = '';
+      document.getElementById('wipe-challenge-code').value = '';
+      document.getElementById('wipe-email-otp').value = '';
       document.getElementById('wipe-confirm-phrase').value = '';
       document.getElementById('wipe-final-ack').checked = false;
+      const otpWrap = document.getElementById('wipe-email-otp-wrap');
+      if (otpWrap) otpWrap.style.display = 'none';
       window.wipeWizardGo(1);
       modal.style.display = 'flex';
     };
 
     window.closeWipeWizard = function () {
+      if (factoryResetUiState.cooldownTimer) clearInterval(factoryResetUiState.cooldownTimer);
       const modal = document.getElementById('wipeDataWizardModal');
       if (modal) modal.style.display = 'none';
+    };
+
+    window.requestFactoryResetChallengeUI = async function (btn) {
+      const errBox = document.getElementById('wipe-err-box');
+      const showErr = (m) => { if (errBox) { errBox.textContent = m; errBox.style.display = 'block'; } };
+      const currentPassword = document.getElementById('wipe-admin-password')?.value || '';
+      if (!currentPassword.trim()) return showErr('Gate 2: Enter your Super Admin password.');
+      const scopeEl = document.querySelector('input[name="wipe-scope"]:checked');
+      const scope = scopeEl ? scopeEl.value : 'operational';
+      factoryResetUiState.scope = scope;
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Verifying...'; }
+      try {
+        const res = await fetch('/api/settings/db/factory-reset/challenge', {
+          method: 'POST',
+          credentials: 'include',
+          headers: getAdminAuthHeaders(),
+          body: JSON.stringify({ scope, currentPassword })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          showErr(data.error || 'Gate 2 failed.');
+          return;
+        }
+        factoryResetUiState.challengeId = data.challengeId;
+        factoryResetUiState.challengeCode = data.challengeCode;
+        factoryResetUiState.emailOtpRequired = Boolean(data.emailOtpRequired);
+        const disp = document.getElementById('wipe-challenge-display');
+        if (disp) disp.textContent = data.challengeCode || '--';
+        const otpWrap = document.getElementById('wipe-email-otp-wrap');
+        if (otpWrap) otpWrap.style.display = data.emailOtpRequired ? 'block' : 'none';
+        const maskedEl = document.getElementById('wipe-email-masked');
+        if (maskedEl) maskedEl.textContent = data.emailSentToMasked ? `(sent to ${data.emailSentToMasked})` : '';
+
+        window.wipeWizardGo(3);
+
+        let remain = Math.max(0, Number(data.cooldownSeconds || 5));
+        const nextBtn = document.getElementById('btn-wipe-gate4');
+        const noteEl = document.getElementById('wipe-cooldown-note');
+        if (factoryResetUiState.cooldownTimer) clearInterval(factoryResetUiState.cooldownTimer);
+        if (remain > 0 && nextBtn) {
+          nextBtn.disabled = true;
+          if (noteEl) noteEl.textContent = `Anti-rush security cooldown: ${remain}s remaining...`;
+          factoryResetUiState.cooldownTimer = setInterval(() => {
+            remain -= 1;
+            if (remain <= 0) {
+              clearInterval(factoryResetUiState.cooldownTimer);
+              nextBtn.disabled = false;
+              if (noteEl) noteEl.textContent = 'Security cooldown complete. Enter challenge code above to proceed.';
+            } else if (noteEl) {
+              noteEl.textContent = `Anti-rush security cooldown: ${remain}s remaining...`;
+            }
+          }, 1000);
+        } else if (noteEl) {
+          noteEl.textContent = 'Security challenge ready.';
+        }
+      } catch (_) {
+        showErr('Network error requesting factory reset security challenge.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Verify & Issue Security Challenge →'; }
+      }
     };
 
     window.wipeWizardNext = function (nextStep) {
       const errBox = document.getElementById('wipe-err-box');
       const showErr = (m) => { if (errBox) { errBox.textContent = m; errBox.style.display = 'block'; } };
       if (nextStep === 2 && !document.getElementById('wipe-ack-backup')?.checked) {
-        return showErr('Step 1: Check the backup acknowledgment box to proceed.');
+        return showErr('Gate 1: Check the backup acknowledgment box to proceed.');
       }
-      if (nextStep === 3 && !(document.getElementById('wipe-admin-password')?.value || '').trim()) {
-        return showErr('Step 2: Enter your Admin password to proceed.');
+      if (nextStep === 4) {
+        const entered = (document.getElementById('wipe-challenge-code')?.value || '').trim().toUpperCase();
+        if (!entered || entered !== factoryResetUiState.challengeCode) {
+          return showErr('Gate 3: Enter the exact Challenge Code shown above.');
+        }
+        if (factoryResetUiState.emailOtpRequired && !(document.getElementById('wipe-email-otp')?.value || '').trim()) {
+          return showErr('Gate 3: Enter the 6-digit Email Security OTP.');
+        }
       }
-      if (nextStep === 4 && (document.getElementById('wipe-confirm-phrase')?.value || '').trim() !== 'DELETE ALL DATA') {
-        return showErr('Step 3: Type DELETE ALL DATA exactly to proceed.');
+      if (nextStep === 5 && (document.getElementById('wipe-confirm-phrase')?.value || '').trim() !== 'FACTORY RESET ROWNAA') {
+        return showErr('Gate 4: Type FACTORY RESET ROWNAA exactly to proceed.');
       }
       window.wipeWizardGo(nextStep);
     };
@@ -6972,41 +7088,48 @@
       const showErr = (m) => { if (errBox) { errBox.textContent = m; errBox.style.display = 'block'; } };
       const confirmBackupAck = Boolean(document.getElementById('wipe-ack-backup')?.checked);
       const currentPassword = document.getElementById('wipe-admin-password')?.value || '';
+      const challengeCode = (document.getElementById('wipe-challenge-code')?.value || '').trim().toUpperCase();
+      const emailOtp = (document.getElementById('wipe-email-otp')?.value || '').trim();
       const confirmPhrase = (document.getElementById('wipe-confirm-phrase')?.value || '').trim();
       const finalAck = Boolean(document.getElementById('wipe-final-ack')?.checked);
-      if (!confirmBackupAck || !currentPassword || confirmPhrase !== 'DELETE ALL DATA' || !finalAck) {
-        return showErr('All 4 verification steps must be completed first.');
+      if (!confirmBackupAck || !currentPassword || !factoryResetUiState.challengeId || !challengeCode || confirmPhrase !== 'FACTORY RESET ROWNAA' || !finalAck) {
+        return showErr('All 5 security gates must be completed first.');
       }
-      if (btn) { btn.disabled = true; btn.textContent = 'Backing up & wiping...'; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Backing up & resetting...'; }
       try {
-        const res = await fetch('/api/settings/db/wipe', {
+        const res = await fetch('/api/settings/db/factory-reset/execute', {
           method: 'POST',
           credentials: 'include',
           headers: getAdminAuthHeaders(),
           body: JSON.stringify({
-            confirmBackupAck: true,
+            scope: factoryResetUiState.scope,
+            challengeId: factoryResetUiState.challengeId,
+            challengeCode,
             currentPassword,
             confirmPhrase,
-            stepToken: 'STEP4_CONFIRMED'
+            confirmBackupAck: true,
+            emailOtp: emailOtp || null
           })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.success) {
-          showErr(data.error || 'Full data wipe failed.');
+          showErr(data.error || 'Factory reset failed.');
           return;
         }
         window.closeWipeWizard();
-        alert(`All operational data wiped cleanly!\n\nEncrypted Backup Saved: ${data.backupFileName || data.backupId}\nYou can restore all data anytime from the Restore Ledger.`);
+        alert(`Factory reset (${factoryResetUiState.scope}) completed cleanly!\n\nEncrypted Backup Saved: ${data.backupFileName || data.backupId}\nYou can restore all data anytime from the Restore Ledger.`);
         await renderAdminSystemOps();
         if (typeof renderAdminDashboardKPIs === 'function') renderAdminDashboardKPIs();
         if (typeof renderAdminBookings === 'function') renderAdminBookings();
         if (typeof renderInventory === 'function') renderInventory();
         if (typeof renderAdminBusiness === 'function') renderAdminBusiness();
         if (typeof renderAllSystemUsers === 'function') renderAllSystemUsers();
+        if (typeof renderAdminPostersManager === 'function') renderAdminPostersManager();
+        if (typeof refreshTrashBadge === 'function') refreshTrashBadge();
       } catch (e) {
-        showErr('Network error executing 4-step data wipe.');
+        showErr('Network error executing 5-Gate factory reset.');
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'Backup & Delete All Data'; }
+        if (btn) { btn.disabled = false; btn.textContent = 'Backup & Execute Reset'; }
       }
     };
 
@@ -8129,7 +8252,7 @@
               <div style="font-size:0.82rem; font-weight:700; color:var(--text-primary); overflow-wrap:anywhere;">${escHtml(item.identifier || item.email || item.key)}</div>
               <div style="font-size:0.72rem; color:#f87171;">${escHtml(item.role || 'user')} · ${Number(item.attempts || 0)}/${Number(item.maxAttempts || 5)} attempts · Unlocks in ${Number(item.minutesLeft || 1)} min</div>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" onclick="unblockAdminLogin('${escHtml(item.key)}')">Unblock</button>
+            <button type="button" class="btn btn-primary btn-sm" data-block-key="${escHtml(item.key)}" onclick="unblockAdminLogin(this.dataset.blockKey)">Unblock</button>
           </div>
         `).join('');
       } catch (_) { }
@@ -8568,9 +8691,9 @@
         ${p.proofNote ? `<div style="margin-bottom:10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);"><strong>Proof Note:</strong> ${escHtml(p.proofNote)}</div>` : ''}
         ${p.rejectionReason ? `<div style="margin-bottom:10px;padding:8px 10px;border-radius:8px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;"><strong>Rejection Reason:</strong> ${escHtml(p.rejectionReason)}</div>` : ''}
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px;">
-          ${p.customerId ? `<button type="button" class="btn btn-outline btn-sm" onclick="closeAdminPaymentModal(); if (window.openCustomerDetailModal) window.openCustomerDetailModal('${escHtml(p.customerId)}');"><i class="ph ph-user"></i> Customer Profile</button>` : ''}
+          ${p.customerId ? `<button type="button" class="btn btn-outline btn-sm" data-cust-id="${escHtml(p.customerId)}" onclick="closeAdminPaymentModal(); if (window.openCustomerDetailModal) window.openCustomerDetailModal(this.dataset.custId);"><i class="ph ph-user"></i> Customer Profile</button>` : ''}
           ${p.bookingId ? `<a href="invoice.html?id=${encodeURIComponent(p.bookingId)}" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;"><i class="ph ph-receipt"></i> Open Invoice</a>` : ''}
-          ${(p.mode === 'manual' && p.status === 'pending_verification') ? `<button type="button" class="btn btn-primary btn-sm" onclick="closeAdminPaymentModal(); verifyAdminManualPayment('${escHtml(p.id)}','approve',this)"><i class="ph ph-check"></i> Verify &amp; Confirm</button>` : ''}
+          ${(p.mode === 'manual' && p.status === 'pending_verification') ? `<button type="button" class="btn btn-primary btn-sm" data-pay-id="${escHtml(p.id)}" onclick="closeAdminPaymentModal(); verifyAdminManualPayment(this.dataset.payId,'approve',this)"><i class="ph ph-check"></i> Verify &amp; Confirm</button>` : ''}
         </div>
       `;
       m.style.display = 'flex';
@@ -8645,14 +8768,14 @@
           const whenStr = p.updatedAt || p.createdAt ? new Date(p.updatedAt || p.createdAt).toLocaleDateString() : '—';
           const actionBtns = `
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-              <button type="button" class="btn btn-outline btn-sm" onclick="openAdminPaymentModal('${escHtml(p.id)}')"><i class="ph ph-path"></i> Track</button>
+              <button type="button" class="btn btn-outline btn-sm" data-pay-id="${escHtml(p.id)}" onclick="openAdminPaymentModal(this.dataset.payId)"><i class="ph ph-path"></i> Track</button>
               ${isPendingManual
-                ? `<button type="button" class="btn btn-primary btn-sm" onclick="verifyAdminManualPayment('${escHtml(p.id)}','approve',this)"><i class="ph ph-check"></i> Verify</button>
-                   <button type="button" class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger);" onclick="verifyAdminManualPayment('${escHtml(p.id)}','reject',this)"><i class="ph ph-x"></i> Reject</button>`
+                ? `<button type="button" class="btn btn-primary btn-sm" data-pay-id="${escHtml(p.id)}" onclick="verifyAdminManualPayment(this.dataset.payId,'approve',this)"><i class="ph ph-check"></i> Verify</button>
+                   <button type="button" class="btn btn-outline btn-sm" style="color:var(--danger);border-color:var(--danger);" data-pay-id="${escHtml(p.id)}" onclick="verifyAdminManualPayment(this.dataset.payId,'reject',this)"><i class="ph ph-x"></i> Reject</button>`
                 : (canQuickMarkPaid
-                  ? `<button type="button" class="btn btn-primary btn-sm" onclick="verifyAdminManualPayment('${escHtml(p.id)}','approve',this)"><i class="ph ph-check"></i> Mark Paid</button>`
+                  ? `<button type="button" class="btn btn-primary btn-sm" data-pay-id="${escHtml(p.id)}" onclick="verifyAdminManualPayment(this.dataset.payId,'approve',this)"><i class="ph ph-check"></i> Mark Paid</button>`
                   : (canRetryReject
-                    ? `<button type="button" class="btn btn-outline btn-sm" onclick="verifyAdminManualPayment('${escHtml(p.id)}','approve',this)">Approve Override</button>`
+                    ? `<button type="button" class="btn btn-outline btn-sm" data-pay-id="${escHtml(p.id)}" onclick="verifyAdminManualPayment(this.dataset.payId,'approve',this)">Approve Override</button>`
                     : (p.bookingId ? `<a href="invoice.html?id=${encodeURIComponent(p.bookingId)}" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;"><i class="ph ph-receipt"></i> Invoice</a>` : '')))}
             </div>
           `;
@@ -9247,7 +9370,7 @@
             <td style="font-size:0.82rem;">${escHtml(u.phone || '--')}</td>
             <td><span class="status-badge st-ongoing" title="Protected with one-way bcrypt encryption">Bcrypt Encrypted</span></td>
             <td>
-              <select class="f-input" aria-label="Role for ${escHtml(cleanName)}" style="height:32px;font-size:0.78rem;padding:2px 8px;" onchange="changeSystemUserRole('${escHtml(u.id)}', this.value)">
+              <select class="f-input" aria-label="Role for ${escHtml(cleanName)}" data-uid="${escHtml(u.id)}" style="height:32px;font-size:0.78rem;padding:2px 8px;" onchange="changeSystemUserRole(this.dataset.uid, this.value)">
                 <option value="customer" ${u.role === 'customer' ? 'selected' : ''}>Customer</option>
                 <option value="owner" ${u.role === 'owner' ? 'selected' : ''}>Owner</option>
                 <option value="driver" ${u.role === 'driver' ? 'selected' : ''}>Driver</option>
@@ -9257,13 +9380,13 @@
             <td><span class="status-badge ${isDeactivated ? 'st-rejected' : 'st-approved'}">${isDeactivated ? 'Deactivated' : 'Active'}</span></td>
             <td>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-sm ${isDeactivated ? 'btn-primary' : 'btn-outline'}" onclick="toggleSystemUserStatus('${escHtml(u.id)}', '${isDeactivated ? 'approved' : 'deactivated'}')">
+                <button type="button" class="btn btn-sm ${isDeactivated ? 'btn-primary' : 'btn-outline'}" data-uid="${escHtml(u.id)}" data-next-st="${isDeactivated ? 'approved' : 'deactivated'}" onclick="toggleSystemUserStatus(this.dataset.uid, this.dataset.nextSt)">
                   ${isDeactivated ? 'Activate' : 'Deactivate'}
                 </button>
-                <button type="button" class="btn btn-sm btn-outline" onclick="openAssignUserPwdModal('${escHtml(u.id)}', '${escHtml(u.username || cleanName)}')">
+                <button type="button" class="btn btn-sm btn-outline" data-uid="${escHtml(u.id)}" data-uname="${escHtml(u.username || cleanName)}" onclick="openAssignUserPwdModal(this.dataset.uid, this.dataset.uname)">
                   Set Password
                 </button>
-                <button type="button" class="btn btn-sm btn-outline" style="color:var(--danger);border-color:var(--danger);" onclick="deleteSystemUser('${escHtml(u.id)}', '${escHtml(cleanName)}')">
+                <button type="button" class="btn btn-sm btn-outline" style="color:var(--danger);border-color:var(--danger);" data-uid="${escHtml(u.id)}" data-uname="${escHtml(cleanName)}" onclick="deleteSystemUser(this.dataset.uid, this.dataset.uname)">
                   Delete
                 </button>
               </div>
