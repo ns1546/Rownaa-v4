@@ -220,18 +220,52 @@
     }
   };
 
-  window.openQuickPartnerModal = function (defaultMode = 'owner_driver') {
+  window.onQuickPartnerCatChange = function (catId) {
+    const cat = state.categories.find(c => c.id === catId || c.name === catId);
+    if (!cat) return;
+    const seatsEl = document.getElementById('qp-car-seats');
+    const rateEl = document.getElementById('qp-car-rate');
+    if (seatsEl) seatsEl.value = Number(cat.seats || 4);
+    if (rateEl) rateEl.value = Number(cat.baseRate || 2000);
+  };
+
+  window.openQuickPartnerModal = async function (defaultMode = 'owner_driver') {
     const modal = document.getElementById('quickPartnerModal');
     if (!modal) return;
+    if (!state.categories.length) {
+      try { await fetchCategories(true); } catch (_) {}
+    }
     document.getElementById('qp-mode').value = defaultMode;
+    document.getElementById('qp-flash-mode').value = 'flash';
     document.getElementById('qp-name').value = '';
     document.getElementById('qp-phone').value = '';
     document.getElementById('qp-email').value = '';
+    document.getElementById('qp-emergency-phone').value = '';
     document.getElementById('qp-license').value = '';
+    document.getElementById('qp-license-expiry').value = '';
     document.getElementById('qp-nid').value = '';
     document.getElementById('qp-org').value = '';
     document.getElementById('qp-zone').value = 'Dhaka';
     document.getElementById('qp-password').value = '';
+    document.getElementById('qp-payout-method').value = '';
+    document.getElementById('qp-payout-account').value = '';
+
+    const addCarCb = document.getElementById('qp-add-car-toggle');
+    const carSec = document.getElementById('qp-car-section');
+    if (addCarCb && carSec) {
+      addCarCb.checked = defaultMode !== 'driver';
+      carSec.style.display = addCarCb.checked ? 'flex' : 'none';
+    }
+    const catSel = document.getElementById('qp-car-category');
+    if (catSel && state.categories.length) {
+      catSel.innerHTML = state.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (৳${Number(c.baseRate || 2000).toLocaleString()} · ${Number(c.seats || 4)} Seats)</option>`).join('');
+      window.onQuickPartnerCatChange(catSel.value);
+    }
+    document.getElementById('qp-car-name').value = '';
+    document.getElementById('qp-car-reg').value = '';
+    document.getElementById('qp-car-year').value = '';
+    document.getElementById('qp-car-color').value = '';
+
     modal.style.display = 'flex';
   };
 
@@ -246,17 +280,42 @@
     if (!name || phone.replace(/\D/g, '').length < 6) {
       return alert('Full name and a valid phone number are required.');
     }
+
+    const isFlash = (document.getElementById('qp-flash-mode')?.value || 'flash') === 'flash';
+    const addCar = Boolean(document.getElementById('qp-add-car-toggle')?.checked);
+    let vehicle = null;
+    if (addCar) {
+      const carName = (document.getElementById('qp-car-name')?.value || '').trim();
+      const carCatId = (document.getElementById('qp-car-category')?.value || '').trim();
+      if (!carName) return alert('Enter Car Make & Model or uncheck "+ Create Car Profile".');
+      vehicle = {
+        name: carName,
+        categoryId: carCatId || undefined,
+        registration: (document.getElementById('qp-car-reg')?.value || '').trim() || undefined,
+        seats: parseInt(document.getElementById('qp-car-seats')?.value || '4', 10) || 4,
+        baseRate: Number(document.getElementById('qp-car-rate')?.value || 2000),
+        year: (document.getElementById('qp-car-year')?.value || '').trim() || undefined,
+        color: (document.getElementById('qp-car-color')?.value || '').trim() || undefined
+      };
+    }
+
     const payload = {
       mode: document.getElementById('qp-mode')?.value || 'owner_driver',
+      isFlashProfile: isFlash,
       name,
       phone,
       email: (document.getElementById('qp-email')?.value || '').trim() || undefined,
+      emergencyPhone: (document.getElementById('qp-emergency-phone')?.value || '').trim() || undefined,
       licenseNumber: (document.getElementById('qp-license')?.value || '').trim() || undefined,
+      licenseExpiry: (document.getElementById('qp-license-expiry')?.value || '').trim() || undefined,
       nidNumber: (document.getElementById('qp-nid')?.value || '').trim() || undefined,
       organizationName: (document.getElementById('qp-org')?.value || '').trim() || undefined,
       zones: (document.getElementById('qp-zone')?.value || 'Dhaka').trim(),
       password: (document.getElementById('qp-password')?.value || '').trim() || undefined,
-      status: 'approved'
+      payoutMethod: (document.getElementById('qp-payout-method')?.value || '').trim() || undefined,
+      payoutAccount: (document.getElementById('qp-payout-account')?.value || '').trim() || undefined,
+      status: 'approved',
+      vehicle
     };
 
     if (btn) { btn.disabled = true; btn.textContent = 'Creating...'; }
@@ -271,21 +330,18 @@
       if (!res.ok || !data.success) return alert(data.error || 'Failed to create partner profile.');
       window.closeQuickPartnerModal();
       await fetchOwnersAndDrivers();
-      // If vehicle modal is open, refresh and auto-select the newly created Owner & Driver
-      const ownerSel = document.getElementById('veh-prof-owner');
-      const driverSel = document.getElementById('veh-prof-driver');
-      if (ownerSel) {
+      if (document.getElementById('veh-prof-owner')) {
         populateOwnerDriverSelects(data.user?.id || '', data.driver?.id || '');
-      } else if (driverSel) {
-        populateOwnerDriverSelects('', data.driver?.id || '');
       }
+      await renderAdminCategoryProfiles();
+      if (typeof window.renderInventory === 'function') window.renderInventory();
       if (typeof window.renderAdminBusiness === 'function') window.renderAdminBusiness();
       if (typeof window.renderAllSystemUsers === 'function') window.renderAllSystemUsers();
-      alert(`Created verified profile for ${data.user.name} (${data.user.phone}).`);
+      alert(`${isFlash ? '⚡ Flash Profile' : '✓ Verified Profile'} created for ${data.user.name}${data.vehicle ? ' with car "' + data.vehicle.name + '" in ' + data.vehicle.category : ''}.${isFlash ? '\n\nNote: Driver must complete KYC & vehicle documents before receiving customer rides.' : ''}`);
     } catch (_) {
       alert('Network error creating partner profile.');
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = 'Create Verified Profile'; }
+      if (btn) { btn.disabled = false; btn.textContent = 'Create Profile & Car'; }
     }
   };
 

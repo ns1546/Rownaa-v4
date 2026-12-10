@@ -8,13 +8,16 @@ const {
     approveVehicleSchema,
     approveDriverSchema,
     approveOrganizationSchema,
-    renewDocumentSchema
+    renewDocumentSchema,
+    completeFlashProfileSchema
 } = require('../../../shared/validations');
 
 const router = express.Router();
 
 router.post('/staff-register', authGuard, requireRole('admin'), validate(staffRegisterSchema), (req, res, next) => fleetRegistryController.staffRegister(req, res, next));
 router.post('/register', optionalAuth, validate(staffRegisterSchema), (req, res, next) => fleetRegistryController.publicRegister(req, res, next));
+router.get('/my-profile-status', authGuard, requireRole('owner', 'driver'), (req, res, next) => fleetRegistryController.getMyProfileStatus(req, res, next));
+router.post('/complete-flash-profile', express.json({ limit: '25mb' }), authGuard, requireRole('owner', 'driver'), validate(completeFlashProfileSchema), (req, res, next) => fleetRegistryController.completeFlashProfile(req, res, next));
 router.post('/owner-add-vehicle', authGuard, requireRole('owner', 'driver', 'admin'), validate(ownerAddVehicleSchema), (req, res, next) => fleetRegistryController.ownerAddVehicle(req, res, next));
 
 router.get('/vehicles', authGuard, requireRole('admin', 'owner', 'driver'), (req, res, next) => fleetRegistryController.listVehicles(req, res, next));

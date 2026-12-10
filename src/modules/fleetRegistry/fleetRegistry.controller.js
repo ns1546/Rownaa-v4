@@ -135,6 +135,24 @@ class FleetRegistryController {
             next(err);
         }
     }
+
+    async getMyProfileStatus(req, res, next) {
+        try {
+            const status = await fleetRegistryService.getMyProfileStatus(req.user);
+            res.json({ success: true, ...status });
+        } catch (err) {
+            next(err);
+        }
+    }
+
+    async completeFlashProfile(req, res, next) {
+        try {
+            const result = await fleetRegistryService.completeFlashProfile(req.body || {}, req.user);
+            res.json({ success: true, message: 'Full KYC & Vehicle profile completed! Your account is now eligible for customer rides.', ...result });
+        } catch (err) {
+            next(err);
+        }
+    }
 }
 
 module.exports = new FleetRegistryController();

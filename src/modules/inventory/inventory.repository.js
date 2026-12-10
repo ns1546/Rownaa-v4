@@ -41,7 +41,7 @@ class InventoryRepository {
 
         if (approvalStatus && approvalStatus !== 'all') {
             if (approvalStatus === 'approved') {
-                sql += " AND (approvalStatus = 'approved' OR approvalStatus IS NULL)";
+                sql += " AND (approvalStatus = 'approved' OR approvalStatus IS NULL) AND COALESCE(kycCompleted, 1) = 1";
             } else {
                 sql += ' AND approvalStatus = ?';
                 params.push(approvalStatus);

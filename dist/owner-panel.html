@@ -247,6 +247,18 @@
           </p>
         </div>
 
+        <!-- Flash Profile Incomplete KYC Gate Banner -->
+        <div class="alert-banner animate-slide d-1" id="owner-flash-kyc-banner" style="display:none; border-color:rgba(245,158,11,0.45); background:rgba(245,158,11,0.10);">
+          <div class="ab-content">
+            <i class="ph-fill ph-shield-warning" style="color:#f59e0b;"></i>
+            <div>
+              <div style="font-size:1rem; font-weight:800; color:#fbbf24;">⚡ Flash Profile Incomplete — Action Required Before Customer Rides</div>
+              <div style="font-size:0.84rem; font-weight:400; margin-top:2px" id="owner-flash-kyc-msg">Complete your NID, Driving License, Address, Payout &amp; Vehicle BRTA documents to receive customer bookings.</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="openCompleteFlashProfileModal()">Complete KYC Profile →</button>
+        </div>
+
         <!-- Expiry Alert (Dynamically populated from vehicle documentsJson) -->
         <div class="alert-banner animate-slide d-1" id="owner-doc-alert-banner" style="display:none;">
           <div class="ab-content">
@@ -3047,12 +3059,173 @@
     });
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      ['addVehicleModal', 'editBusinessModal', 'addPaymentModal', 'docRenewModal'].forEach((modalId) => {
+      ['addVehicleModal', 'editBusinessModal', 'addPaymentModal', 'docRenewModal', 'completeFlashProfileModal'].forEach((modalId) => {
         const el = document.getElementById(modalId);
         if (el && el.style.display !== 'none') el.style.display = 'none';
       });
     });
+
+    let _ownerFlashProfileCache = null;
+    window.loadOwnerFlashProfileStatus = async function () {
+      if (window.location.protocol === 'file:') return;
+      try {
+        const res = await fetch('/api/fleet-registry/my-profile-status', {
+          credentials: 'include',
+          headers: getOwnerAuthHeaders()
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) return;
+        _ownerFlashProfileCache = data;
+        const banner = document.getElementById('owner-flash-kyc-banner');
+        const msgEl = document.getElementById('owner-flash-kyc-msg');
+        if (banner) {
+          banner.style.display = data.kycCompleted === false ? 'flex' : 'none';
+        }
+        if (msgEl && Array.isArray(data.missingFields) && data.missingFields.length > 0) {
+          msgEl.textContent = `Missing required registration info: ${data.missingFields.join(', ')}. Complete your profile to unlock customer dispatch.`;
+        }
+      } catch (_) {}
+    };
+
+    window.openCompleteFlashProfileModal = async function () {
+      const modal = document.getElementById('completeFlashProfileModal');
+      if (!modal) return;
+      if (!_ownerFlashProfileCache) await window.loadOwnerFlashProfileStatus();
+      const d = _ownerFlashProfileCache?.driver || {};
+      const v = (_ownerFlashProfileCache?.vehicles || [])[0] || null;
+      document.getElementById('fp-emergency-phone').value = d.emergencyPhone || '';
+      document.getElementById('fp-nid-number').value = d.nidNumber || '';
+      document.getElementById('fp-permanent-address').value = d.permanentAddress || '';
+      document.getElementById('fp-present-address').value = d.presentAddress || '';
+      document.getElementById('fp-license-number').value = d.licenseNumber || '';
+      document.getElementById('fp-license-expiry').value = d.licenseExpiry || '';
+      document.getElementById('fp-payout-method').value = d.payoutMethod || 'bKash';
+      document.getElementById('fp-payout-account').value = '';
+
+      const vehWrap = document.getElementById('fp-vehicle-wrap');
+      if (vehWrap) {
+        vehWrap.style.display = v ? 'block' : 'none';
+        if (v) {
+          document.getElementById('fp-vehicle-id').value = v.id;
+          document.getElementById('fp-vehicle-name').value = v.name || '';
+          document.getElementById('fp-vehicle-reg').value = v.registration || '';
+          try {
+            const cRes = await fetch('/api/inventory/categories');
+            const cData = await cRes.json().catch(() => ({}));
+            const cSel = document.getElementById('fp-vehicle-cat');
+            if (cSel && Array.isArray(cData.categories)) {
+              cSel.innerHTML = cData.categories.map(c => `<option value="${c.id}" ${(v.categoryId === c.id || v.category === c.name) ? 'selected' : ''}>${c.name}</option>`).join('');
+            }
+          } catch (_) {}
+        }
+      }
+      modal.style.display = 'flex';
+    };
+
+    window.submitCompleteFlashProfile = async function (btn) {
+      const payload = {
+        emergencyPhone: (document.getElementById('fp-emergency-phone')?.value || '').trim(),
+        nidNumber: (document.getElementById('fp-nid-number')?.value || '').trim(),
+        nidFront: (document.getElementById('fp-nid-front')?.value || '').trim(),
+        nidBack: (document.getElementById('fp-nid-back')?.value || '').trim(),
+        photo: (document.getElementById('fp-driver-photo')?.value || '').trim() || undefined,
+        permanentAddress: (document.getElementById('fp-permanent-address')?.value || '').trim(),
+        presentAddress: (document.getElementById('fp-present-address')?.value || '').trim(),
+        licenseNumber: (document.getElementById('fp-license-number')?.value || '').trim() || undefined,
+        licenseExpiry: (document.getElementById('fp-license-expiry')?.value || '').trim() || undefined,
+        licensePhoto: (document.getElementById('fp-license-photo')?.value || '').trim() || undefined,
+        payoutMethod: (document.getElementById('fp-payout-method')?.value || 'bKash').trim(),
+        payoutAccount: (document.getElementById('fp-payout-account')?.value || '').trim(),
+        vehicleId: (document.getElementById('fp-vehicle-id')?.value || '').trim() || undefined,
+        vehicleCategoryId: (document.getElementById('fp-vehicle-cat')?.value || '').trim() || undefined,
+        vehicleName: (document.getElementById('fp-vehicle-name')?.value || '').trim() || undefined,
+        vehicleRegistration: (document.getElementById('fp-vehicle-reg')?.value || '').trim() || undefined,
+        registrationPaper: (document.getElementById('fp-veh-reg-paper')?.value || '').trim() || undefined,
+        fitnessCert: (document.getElementById('fp-veh-fitness')?.value || '').trim() || undefined,
+        taxToken: (document.getElementById('fp-veh-tax')?.value || '').trim() || undefined
+      };
+      if (!payload.emergencyPhone || !payload.nidNumber || !payload.nidFront || !payload.nidBack || !payload.permanentAddress || !payload.presentAddress || !payload.payoutAccount) {
+        return alert('Please fill all required KYC fields (Emergency Phone, NID Number, NID Front & Back photos, Addresses, and Payout Account).');
+      }
+      if (btn) { btn.disabled = true; btn.textContent = 'Submitting KYC...'; }
+      try {
+        const res = await fetch('/api/fleet-registry/complete-flash-profile', {
+          method: 'POST',
+          credentials: 'include',
+          headers: getOwnerAuthHeaders(),
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) return alert(data.error || 'Failed to complete KYC profile.');
+        document.getElementById('completeFlashProfileModal').style.display = 'none';
+        alert('KYC & Vehicle profile completed! You are now eligible to receive customer bookings.');
+        await window.loadOwnerFlashProfileStatus();
+        if (typeof renderOwnerFleet === 'function') renderOwnerFleet();
+      } catch (_) {
+        alert('Network error submitting KYC profile.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Submit & Unlock Customer Rides'; }
+      }
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => window.loadOwnerFlashProfileStatus());
+    } else {
+      window.loadOwnerFlashProfileStatus();
+    }
   </script>
+
+  <!-- Modal: Complete Flash Profile KYC & Vehicle Documents -->
+  <div id="completeFlashProfileModal" class="owner-modal-overlay owner-modal-top" onclick="if(event.target===this)this.style.display='none'" style="display:none;">
+    <div style="background:var(--bg-panel); border:1px solid var(--border-strong); border-radius:var(--border-rad); padding:26px; width:100%; max-width:600px; max-height:90dvh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-family:var(--font-display); font-size:1.18rem; font-weight:800; margin:0;">Complete Driver / Owner KYC Profile</h3>
+        <button type="button" class="btn-icon" style="border:none;" onclick="document.getElementById('completeFlashProfileModal').style.display='none'"><i class="ph ph-x"></i></button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="modal-grid-2">
+          <div><label class="f-label">Emergency Contact Phone *</label><input type="text" id="fp-emergency-phone" class="f-input" style="width:100%;" placeholder="018XXXXXXXX" /></div>
+          <div><label class="f-label">NID Number *</label><input type="text" id="fp-nid-number" class="f-input" style="width:100%;" placeholder="10 or 17 digit NID" /></div>
+        </div>
+        <div class="modal-grid-2">
+          <div><label class="f-label">NID Front Photo *</label><input type="hidden" id="fp-nid-front" /><input type="file" accept="image/*" onchange="handleOwnerModalFileUpload(this, 'fp-nid-front')" class="f-input" style="width:100%;font-size:0.76rem;" /></div>
+          <div><label class="f-label">NID Back Photo *</label><input type="hidden" id="fp-nid-back" /><input type="file" accept="image/*" onchange="handleOwnerModalFileUpload(this, 'fp-nid-back')" class="f-input" style="width:100%;font-size:0.76rem;" /></div>
+        </div>
+        <div class="modal-grid-2">
+          <div><label class="f-label">Permanent Address *</label><input type="text" id="fp-permanent-address" class="f-input" style="width:100%;" /></div>
+          <div><label class="f-label">Present Address *</label><input type="text" id="fp-present-address" class="f-input" style="width:100%;" /></div>
+        </div>
+        <div class="modal-grid-3">
+          <div><label class="f-label">Driving License #</label><input type="text" id="fp-license-number" class="f-input" style="width:100%;" /></div>
+          <div><label class="f-label">License Expiry</label><input type="date" id="fp-license-expiry" class="f-input" style="width:100%;" /></div>
+          <div><label class="f-label">License Photo</label><input type="hidden" id="fp-license-photo" /><input type="file" accept="image/*" onchange="handleOwnerModalFileUpload(this, 'fp-license-photo')" class="f-input" style="width:100%;font-size:0.74rem;" /></div>
+        </div>
+        <div class="modal-grid-3">
+          <div><label class="f-label">Profile Photo</label><input type="hidden" id="fp-driver-photo" /><input type="file" accept="image/*" onchange="handleOwnerModalFileUpload(this, 'fp-driver-photo')" class="f-input" style="width:100%;font-size:0.74rem;" /></div>
+          <div><label class="f-label">Payout Method *</label><select id="fp-payout-method" class="f-input" style="width:100%;"><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Bank">Bank Transfer</option></select></div>
+          <div><label class="f-label">Payout Account # *</label><input type="text" id="fp-payout-account" class="f-input" style="width:100%;" placeholder="017..." /></div>
+        </div>
+        <div id="fp-vehicle-wrap" style="display:none; border-top:1px solid var(--border-subtle); padding-top:12px;">
+          <input type="hidden" id="fp-vehicle-id" />
+          <div style="font-weight:700; font-size:0.86rem; margin-bottom:8px; color:var(--accent);">Linked Vehicle &amp; BRTA Documents</div>
+          <div class="modal-grid-3">
+            <div><label class="f-label">Category</label><select id="fp-vehicle-cat" class="f-input" style="width:100%;"></select></div>
+            <div><label class="f-label">Vehicle Name</label><input type="text" id="fp-vehicle-name" class="f-input" style="width:100%;" /></div>
+            <div><label class="f-label">Registration Plate</label><input type="text" id="fp-vehicle-reg" class="f-input" style="width:100%;" /></div>
+          </div>
+          <div class="modal-grid-3" style="margin-top:8px;">
+            <div><label class="f-label">Reg. Paper Photo</label><input type="hidden" id="fp-veh-reg-paper" /><input type="file" accept="image/*" onchange="handleOwnerModalFileUpload(this, 'fp-veh-reg-paper')" class="f-input" style="width:100%;font-size:0.72rem;" /></div>
+            <div><label class="f-label">Fitness Cert Photo</label><input type="hidden" id="fp-veh-fitness" /><input type="file" accept="image/*" onchange="handleOwnerModalFileUpload(this, 'fp-veh-fitness')" class="f-input" style="width:100%;font-size:0.72rem;" /></div>
+            <div><label class="f-label">Tax Token Photo</label><input type="hidden" id="fp-veh-tax" /><input type="file" accept="image/*" onchange="handleOwnerModalFileUpload(this, 'fp-veh-tax')" class="f-input" style="width:100%;font-size:0.72rem;" /></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+        <button type="button" class="btn btn-outline" onclick="document.getElementById('completeFlashProfileModal').style.display='none'">Later</button>
+        <button type="button" class="btn btn-primary" onclick="submitCompleteFlashProfile(this)">Submit &amp; Unlock Customer Rides</button>
+      </div>
+    </div>
+  </div>
 </body>
 
 </html>

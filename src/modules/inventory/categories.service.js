@@ -21,8 +21,24 @@ const DEFAULT_CATEGORY_IMAGES = {
     luxury_prado: 'assets/real/toyota-prado.jpg',
     general_ambulance: 'https://images.unsplash.com/photo-1587745416684-47953f16f02f?auto=format&fit=crop&w=600&q=80',
     ac_ambulance: 'https://images.unsplash.com/photo-1587745416684-47953f16f02f?auto=format&fit=crop&w=600&q=80',
+    icu_oxygen_ambulance: 'https://images.unsplash.com/photo-1587745416684-47953f16f02f?auto=format&fit=crop&w=600&q=80',
     icu_ambulance: 'https://images.unsplash.com/photo-1587745416684-47953f16f02f?auto=format&fit=crop&w=600&q=80',
+    freezer_van: 'https://images.unsplash.com/photo-1587745416684-47953f16f02f?auto=format&fit=crop&w=600&q=80',
     freezer_ambulance: 'https://images.unsplash.com/photo-1587745416684-47953f16f02f?auto=format&fit=crop&w=600&q=80'
+};
+
+const DEFAULT_CATEGORY_DESCRIPTIONS = {
+    sedan_economy: '4-seat Sedan Economy (Toyota Axio / Corolla) · Verified AC Fleet',
+    sedan_standard: '4-seat Sedan Standard (Toyota Allion / Premio) · Verified AC Fleet',
+    sedan_premium: '4-seat Sedan Premium (Toyota Premio / Camry) · Executive AC Fleet',
+    noah: '7-seat Noah / Voxy MPV · Family & Intercity AC Fleet',
+    chander_gari: '8-seat 4x4 Chander Gari · Hill & Adventure Fleet',
+    hiace: '11-seat Toyota HiAce Super GL · Group & Corporate Shuttle',
+    luxury_prado: '6-seat Luxury SUV (Toyota Prado / Land Cruiser) · VIP Fleet',
+    general_ambulance: '24/7 General Medical Ambulance · Stretcher & First Aid',
+    ac_ambulance: '24/7 AC Ambulance · Climate-Controlled Patient Transfer',
+    icu_oxygen_ambulance: '24/7 ICU / Oxygen Ambulance · Critical Care Support',
+    freezer_van: '24/7 Freezer Van · Temperature-Controlled Transport'
 };
 
 function safeParseTags(raw) {
@@ -117,7 +133,7 @@ class CategoriesService {
                 [
                     hc.id,
                     hc.name || hc.id,
-                    `${hc.seats || 4}-seat ${hc.name || hc.id} · Verified AC Fleet`,
+                    DEFAULT_CATEGORY_DESCRIPTIONS[hc.id] || `${hc.seats || 4}-seat ${hc.name || hc.id} · Verified AC Fleet`,
                     DEFAULT_CATEGORY_IMAGES[hc.id] || 'assets/real/toyota-premio.jpg',
                     Number(hc.seats || 4),
                     Number(hc.seats || 4) >= 7 ? 5 : 2,
@@ -144,7 +160,7 @@ class CategoriesService {
                 [
                     ac.id,
                     ac.name || ac.id,
-                    `Medical & Emergency ${ac.name || ac.id}`,
+                    DEFAULT_CATEGORY_DESCRIPTIONS[ac.id] || `Medical & Emergency ${ac.name || ac.id}`,
                     DEFAULT_CATEGORY_IMAGES[ac.id] || DEFAULT_CATEGORY_IMAGES.general_ambulance,
                     JSON.stringify(['ambulance']),
                     idx,
@@ -220,7 +236,7 @@ class CategoriesService {
 
         const [pricingMap, vehicles] = await Promise.all([
             this._buildPricingMap(),
-            db.queryAll('SELECT id, category, categoryId, baseRate, approvalStatus, isActive FROM inventory WHERE deletedAt IS NULL')
+            db.queryAll('SELECT id, category, categoryId, baseRate, approvalStatus, isActive, kycCompleted FROM inventory WHERE deletedAt IS NULL')
         ]);
 
         const countsMap = new Map();
@@ -235,7 +251,7 @@ class CategoriesService {
             if (!countsMap.has(cid)) continue;
             const st = countsMap.get(cid);
             st.total += 1;
-            const isApprovedActive = (!v.approvalStatus || v.approvalStatus === 'approved') && v.isActive !== 0;
+            const isApprovedActive = (!v.approvalStatus || v.approvalStatus === 'approved') && v.isActive !== 0 && (v.kycCompleted === undefined || v.kycCompleted === null || Number(v.kycCompleted) === 1);
             if (isApprovedActive) {
                 st.approved += 1;
                 const rate = Number(v.baseRate) || 0;
@@ -457,8 +473,22 @@ class CategoriesService {
 
         const userId = `usr-${randomUUID().slice(0, 8)}`;
         const approvalStatus = payload.status || 'approved';
+        const isFlash = payload.isFlashProfile !== false;
+        const kycCompletedVal = isFlash ? 0 : 1;
+        const isFlashVal = isFlash ? 1 : 0;
+        const payoutMethodsJson = (payload.payoutMethod && payload.payoutAccount)
+            ? JSON.stringify([{ type: payload.payoutMethod, account: payload.payoutAccount, label: `${payload.payoutMethod} (Primary)` }])
+            : null;
         let driverObj = null;
         let orgObj = null;
+        let vehicleObj = null;
+
+        let resolvedVehicleCat = null;
+        if (payload.vehicle && payload.vehicle.name) {
+            resolvedVehicleCat = await this.resolveCategoryMeta(
+                payload.vehicle.categoryId || payload.vehicle.category || 'sedan_standard'
+            );
+        }
 
         await db.transaction(async (tx) => {
             let orgId = null;
@@ -466,15 +496,18 @@ class CategoriesService {
                 orgId = `org-${randomUUID().slice(0, 8)}`;
                 await tx.execute(
                     `INSERT INTO organizations (
-                        id, name, ownerName, phone, ownerNidNumber, registrationCase,
-                        serviceDomain, approvalStatus, otpVerified, createdAt
-                     ) VALUES (?, ?, ?, ?, ?, 'case_3', 'car', ?, 1, ?)`,
+                        id, name, ownerName, phone, ownerNidNumber, ownerPermanentAddress, ownerPresentAddress,
+                        payoutMethod, registrationCase, serviceDomain, approvalStatus, otpVerified, createdAt
+                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'case_3', 'car', ?, 1, ?)`,
                     [
                         orgId,
                         payload.organizationName.trim(),
                         payload.name.trim(),
                         payload.phone.trim(),
                         payload.nidNumber ? cryptoVault.encryptField(payload.nidNumber.trim()) : null,
+                        payload.permanentAddress || null,
+                        payload.presentAddress || null,
+                        payload.payoutMethod || null,
                         approvalStatus,
                         now
                     ]
@@ -483,11 +516,12 @@ class CategoriesService {
             }
 
             await tx.execute(
-                `INSERT INTO users (id, name, username, email, emailVerified, password, role, status, phone, zones, organizationId, createdAt)
-                 VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?)`,
+                `INSERT INTO users (id, name, username, email, emailVerified, password, role, status, phone, zones, organizationId, payoutMethodsJson, kycCompleted, isFlashProfile, createdAt)
+                 VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [
                     userId, payload.name.trim(), username, cleanEmail, passHash,
-                    role, approvalStatus, payload.phone.trim(), payload.zones || 'Dhaka', orgId, now
+                    role, approvalStatus, payload.phone.trim(), payload.zones || 'Dhaka', orgId,
+                    payoutMethodsJson, kycCompletedVal, isFlashVal, now
                 ]
             );
 
@@ -495,25 +529,92 @@ class CategoriesService {
                 const drvId = `drv-${randomUUID().slice(0, 8)}`;
                 await tx.execute(
                     `INSERT INTO drivers (
-                        id, name, phone, licenseNumber, nidNumber, status, rating, totalTrips,
-                        createdAt, ownerId, organizationId, userId, registrationCase, approvalStatus, isOwnerDriver
-                     ) VALUES (?, ?, ?, ?, ?, 'available', 5.0, 0, ?, ?, ?, ?, ?, ?, ?)`,
+                        id, name, phone, emergencyPhone, licenseNumber, licenseExpiry, nidNumber,
+                        permanentAddress, presentAddress, payoutMethod, vehicleAssigned,
+                        status, rating, totalTrips, createdAt, ownerId, organizationId, userId,
+                        registrationCase, approvalStatus, isOwnerDriver, kycCompleted, isFlashProfile
+                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'available', 5.0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                     [
                         drvId,
                         payload.name.trim(),
                         payload.phone.trim(),
+                        payload.emergencyPhone || null,
                         payload.licenseNumber || null,
+                        payload.licenseExpiry || null,
                         payload.nidNumber ? cryptoVault.encryptField(payload.nidNumber.trim()) : null,
+                        payload.permanentAddress || null,
+                        payload.presentAddress || null,
+                        payload.payoutMethod || null,
+                        payload.vehicle?.name || null,
                         now,
                         userId,
                         orgId,
                         userId,
                         payload.mode === 'owner_driver' ? 'case_1' : 'case_2',
                         approvalStatus,
-                        payload.mode === 'owner_driver' ? 1 : 0
+                        payload.mode === 'owner_driver' ? 1 : 0,
+                        kycCompletedVal,
+                        isFlashVal
                     ]
                 );
-                driverObj = { id: drvId, name: payload.name.trim(), phone: payload.phone.trim(), approvalStatus };
+                driverObj = { id: drvId, name: payload.name.trim(), phone: payload.phone.trim(), approvalStatus, kycCompleted: Boolean(kycCompletedVal) };
+            }
+
+            if (payload.vehicle && payload.vehicle.name && resolvedVehicleCat) {
+                const vehId = `veh-${randomUUID().slice(0, 8)}`;
+                const vIn = payload.vehicle;
+                const catRow = await tx.queryOne('SELECT id, name, domain, image, seats, bags, baseRate FROM vehicle_categories WHERE id = ?', [resolvedVehicleCat.categoryId]).catch(() => null);
+                const vImg = vIn.image || catRow?.image || DEFAULT_CATEGORY_IMAGES[resolvedVehicleCat.categoryId] || 'assets/real/toyota-premio.jpg';
+                const vSeats = Number(vIn.seats || catRow?.seats || 4);
+                const vRate = Number(vIn.baseRate || catRow?.baseRate || 2000);
+
+                await tx.execute(
+                    `INSERT INTO inventory (
+                        id, name, category, categoryId, image, seats, bags, hasAc, serviceTags,
+                        baseRate, isActive, ownerId, registration, createdAt, organizationId,
+                        vehicleType, registrationCase, primaryDriverId, approvalStatus,
+                        model, year, color, ownerName, ownerPhone, registeredByAdminId,
+                        kycCompleted, isFlashProfile
+                     ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                    [
+                        vehId,
+                        vIn.name.trim(),
+                        resolvedVehicleCat.categoryName,
+                        resolvedVehicleCat.categoryId,
+                        vImg,
+                        vSeats,
+                        Number(catRow?.bags ?? 2),
+                        JSON.stringify(['hourly', 'airport', 'intercity', 'tour']),
+                        vRate,
+                        userId,
+                        vIn.registration || 'DHAKA METRO',
+                        now,
+                        orgId,
+                        catRow?.domain || 'car',
+                        payload.mode === 'owner_driver' ? 'case_1' : (orgId ? 'case_3' : 'case_2'),
+                        driverObj?.id || null,
+                        approvalStatus,
+                        vIn.model || vIn.name.trim(),
+                        vIn.year || null,
+                        vIn.color || null,
+                        payload.name.trim(),
+                        payload.phone.trim(),
+                        adminUser?.userId || 'admin',
+                        kycCompletedVal,
+                        isFlashVal
+                    ]
+                );
+                if (driverObj?.id) {
+                    await tx.execute('UPDATE drivers SET vehicleId = ?, vehicleAssigned = ? WHERE id = ?', [vehId, vIn.name.trim(), driverObj.id]);
+                }
+                vehicleObj = {
+                    id: vehId,
+                    name: vIn.name.trim(),
+                    categoryId: resolvedVehicleCat.categoryId,
+                    category: resolvedVehicleCat.categoryName,
+                    kycCompleted: Boolean(kycCompletedVal),
+                    isFlashProfile: Boolean(isFlashVal)
+                };
             }
         });
 
@@ -521,16 +622,19 @@ class CategoriesService {
         await auditLogger.log({
             actorId: adminUser?.userId || 'admin',
             actorRole: 'admin',
-            action: 'ADMIN_PARTNER_PROFILE_CREATED',
+            action: isFlash ? 'ADMIN_FLASH_PROFILE_CREATED' : 'ADMIN_PARTNER_PROFILE_CREATED',
             entityType: 'user',
             entityId: userId,
-            summary: `Admin created ${payload.mode} profile for ${payload.name} (${payload.phone})`
+            summary: `Admin created ${isFlash ? 'Flash' : 'Full'} ${payload.mode} profile for ${payload.name} (${payload.phone})${vehicleObj ? ' + Car ' + vehicleObj.name : ''}`
         });
 
         return {
-            user: { id: userId, name: payload.name.trim(), username, email: cleanEmail, role, status: approvalStatus, phone: payload.phone.trim() },
+            isFlashProfile: isFlash,
+            kycCompleted: !isFlash,
+            user: { id: userId, name: payload.name.trim(), username, email: cleanEmail, role, status: approvalStatus, phone: payload.phone.trim(), kycCompleted: !isFlash, isFlashProfile: isFlash },
             driver: driverObj,
-            organization: orgObj
+            organization: orgObj,
+            vehicle: vehicleObj
         };
     }
 }

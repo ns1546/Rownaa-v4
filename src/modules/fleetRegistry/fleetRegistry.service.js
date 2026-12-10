@@ -9,6 +9,13 @@ const { AppError } = require('../../middlewares/errorHandler');
 const fleetRegistryRepo = require('./fleetRegistry.repository');
 const pricingService = require('../pricing/pricing.service');
 const eventBus = require('../../infrastructure/eventBus');
+const cryptoVault = require('../../utils/cryptoVault');
+
+function safeParseJson(val, fallback) {
+    if (!val) return fallback;
+    if (typeof val !== 'string') return val;
+    try { return JSON.parse(val); } catch (_) { return fallback; }
+}
 
 const AMBULANCE_CATEGORY_IDS = new Set([
     'general_ambulance',
@@ -968,6 +975,208 @@ class FleetRegistryService {
             regularDriverId: vehicle.primaryDriverId || null,
             drivers: orgDrivers
         };
+    }
+
+    async getMyProfileStatus(user) {
+        if (!user?.userId) throw new AppError('Authentication required', 401);
+        const uRow = await db.queryOne(
+            'SELECT id, name, phone, email, role, status, zones, organizationId, payoutMethodsJson, kycCompleted, isFlashProfile FROM users WHERE id = ? AND deletedAt IS NULL',
+            [user.userId]
+        );
+        if (!uRow) throw new AppError('Account not found', 404);
+
+        const driver = await db.queryOne(
+            'SELECT id, name, phone, emergencyPhone, licenseNumber, licenseExpiry, licensePhoto, nidNumber, nidFront, nidBack, photo, permanentAddress, presentAddress, payoutMethod, kycCompleted, isFlashProfile, vehicleId FROM drivers WHERE (userId = ? OR ownerId = ?) AND deletedAt IS NULL LIMIT 1',
+            [user.userId, user.userId]
+        ).catch(() => null);
+
+        const vehicles = await db.queryAll(
+            'SELECT id, name, category, categoryId, registration, image, seats, baseRate, approvalStatus, kycCompleted, isFlashProfile, documentsJson FROM inventory WHERE ownerId = ? AND deletedAt IS NULL ORDER BY createdAt DESC',
+            [user.userId]
+        ).catch(() => []);
+
+        const kycCompleted = (uRow.kycCompleted === undefined || uRow.kycCompleted === null)
+            ? true
+            : Boolean(Number(uRow.kycCompleted) === 1);
+        const isFlashProfile = Boolean(Number(uRow.isFlashProfile || 0) === 1);
+
+        const missingFields = [];
+        if (!kycCompleted) {
+            if (!driver?.nidNumber) missingFields.push('NID Number');
+            if (!driver?.nidFront) missingFields.push('NID Front Photo');
+            if (!driver?.nidBack) missingFields.push('NID Back Photo');
+            if (!driver?.presentAddress) missingFields.push('Present Address');
+            if ((driver || uRow.role === 'driver') && !driver?.licenseNumber) missingFields.push('Driving License #');
+        }
+
+        return {
+            kycCompleted,
+            isFlashProfile,
+            missingFields,
+            user: {
+                id: uRow.id,
+                name: uRow.name,
+                phone: uRow.phone,
+                email: uRow.email,
+                role: uRow.role,
+                status: uRow.status,
+                zones: uRow.zones || 'Dhaka'
+            },
+            driver: driver ? {
+                id: driver.id,
+                name: driver.name,
+                phone: driver.phone,
+                emergencyPhone: driver.emergencyPhone || '',
+                licenseNumber: driver.licenseNumber || '',
+                licenseExpiry: driver.licenseExpiry || '',
+                nidNumber: driver.nidNumber ? cryptoVault.decryptField(driver.nidNumber) : '',
+                permanentAddress: driver.permanentAddress || '',
+                presentAddress: driver.presentAddress || '',
+                payoutMethod: driver.payoutMethod || ''
+            } : null,
+            vehicles: vehicles.map(v => ({
+                id: v.id,
+                name: v.name,
+                category: v.category,
+                categoryId: v.categoryId,
+                registration: v.registration,
+                image: v.image,
+                seats: v.seats,
+                baseRate: v.baseRate,
+                kycCompleted: v.kycCompleted === undefined || v.kycCompleted === null ? true : Boolean(Number(v.kycCompleted) === 1)
+            }))
+        };
+    }
+
+    async completeFlashProfile(payload, user) {
+        if (!user?.userId) throw new AppError('Authentication required', 401);
+        const now = new Date().toISOString();
+        const categoriesService = require('../inventory/categories.service');
+
+        const uRow = await db.queryOne('SELECT id, name, phone, role, organizationId FROM users WHERE id = ? AND deletedAt IS NULL', [user.userId]);
+        if (!uRow) throw new AppError('Account not found', 404);
+
+        const driver = await db.queryOne(
+            'SELECT id, vehicleId FROM drivers WHERE (userId = ? OR ownerId = ?) AND deletedAt IS NULL LIMIT 1',
+            [user.userId, user.userId]
+        ).catch(() => null);
+
+        if ((driver || uRow.role === 'driver') && (!payload.licenseNumber || !payload.licenseNumber.trim())) {
+            throw new AppError('Driving License number is required to complete your driver KYC profile.', 400);
+        }
+
+        const payoutJson = JSON.stringify([{
+            type: payload.payoutMethod,
+            account: payload.payoutAccount,
+            label: `${payload.payoutMethod} (Primary)`,
+            updatedAt: now
+        }]);
+
+        const encNid = cryptoVault.encryptField(payload.nidNumber.trim());
+
+        let resolvedCat = null;
+        if (payload.vehicleCategoryId) {
+            resolvedCat = await categoriesService.resolveCategoryMeta(payload.vehicleCategoryId);
+        }
+
+        await db.transaction(async (tx) => {
+            await tx.execute(
+                `UPDATE users SET payoutMethodsJson = ?, kycCompleted = 1, isFlashProfile = 0 WHERE id = ?`,
+                [payoutJson, user.userId]
+            );
+
+            if (driver) {
+                await tx.execute(
+                    `UPDATE drivers
+                     SET emergencyPhone = ?,
+                         nidNumber = ?,
+                         nidFront = ?,
+                         nidBack = ?,
+                         photo = COALESCE(?, photo),
+                         permanentAddress = ?,
+                         presentAddress = ?,
+                         licenseNumber = COALESCE(?, licenseNumber),
+                         licenseExpiry = COALESCE(?, licenseExpiry),
+                         licensePhoto = COALESCE(?, licensePhoto),
+                         payoutMethod = ?,
+                         payoutDetailsJson = ?,
+                         kycCompleted = 1,
+                         isFlashProfile = 0
+                     WHERE id = ?`,
+                    [
+                        payload.emergencyPhone.trim(),
+                        encNid,
+                        payload.nidFront,
+                        payload.nidBack,
+                        payload.photo || null,
+                        payload.permanentAddress.trim(),
+                        payload.presentAddress.trim(),
+                        payload.licenseNumber || null,
+                        payload.licenseExpiry || null,
+                        payload.licensePhoto || null,
+                        payload.payoutMethod,
+                        cryptoVault.encryptField(payoutJson),
+                        driver.id
+                    ]
+                );
+            }
+
+            const targetVehId = payload.vehicleId || driver?.vehicleId || null;
+            if (targetVehId) {
+                const existingVeh = await tx.queryOne('SELECT * FROM inventory WHERE id = ? AND ownerId = ? AND deletedAt IS NULL', [targetVehId, user.userId]);
+                if (existingVeh) {
+                    const existingDocs = safeParseJson(existingVeh.documentsJson, {});
+                    const nextDocs = JSON.stringify({
+                        ...existingDocs,
+                        registrationPaper: payload.registrationPaper ? { photo: payload.registrationPaper } : existingDocs.registrationPaper,
+                        fitnessCert: (payload.fitnessCert || payload.fitnessExpiry) ? { photo: payload.fitnessCert || existingDocs.fitnessCert?.photo, expiry: payload.fitnessExpiry || existingDocs.fitnessCert?.expiry } : existingDocs.fitnessCert,
+                        taxToken: (payload.taxToken || payload.taxTokenExpiry) ? { photo: payload.taxToken || existingDocs.taxToken?.photo, expiry: payload.taxTokenExpiry || existingDocs.taxToken?.expiry } : existingDocs.taxToken
+                    });
+                    await tx.execute(
+                        `UPDATE inventory
+                         SET name = COALESCE(?, name),
+                             category = COALESCE(?, category),
+                             categoryId = COALESCE(?, categoryId),
+                             registration = COALESCE(?, registration),
+                             image = COALESCE(?, image),
+                             documentsJson = ?,
+                             kycCompleted = 1,
+                             isFlashProfile = 0
+                         WHERE id = ?`,
+                        [
+                            payload.vehicleName ? payload.vehicleName.trim() : null,
+                            resolvedCat ? resolvedCat.categoryName : null,
+                            resolvedCat ? resolvedCat.categoryId : null,
+                            payload.vehicleRegistration ? payload.vehicleRegistration.trim() : null,
+                            payload.vehicleImage || null,
+                            nextDocs,
+                            existingVeh.id
+                        ]
+                    );
+                }
+            } else {
+                await tx.execute('UPDATE inventory SET kycCompleted = 1, isFlashProfile = 0 WHERE ownerId = ? AND deletedAt IS NULL', [user.userId]);
+            }
+        });
+
+        await cache.delPattern('*');
+        const admins = await db.queryAll("SELECT id FROM users WHERE role = 'admin' AND deletedAt IS NULL").catch(() => []);
+        for (const adm of admins) {
+            await db.execute(
+                'INSERT INTO notifications (id, userId, title, message, type, isRead, createdAt) VALUES (?, ?, ?, ?, ?, 0, ?)',
+                [
+                    `notif-${randomUUID().slice(0, 8)}`,
+                    adm.id,
+                    'Flash Profile KYC Completed',
+                    `${uRow.name} (${uRow.phone}) completed their full KYC & Vehicle documents and is now ready for customer rides.`,
+                    'success',
+                    now
+                ]
+            ).catch(() => {});
+        }
+        eventBus.publish('owner:updated', { userId: user.userId, kycCompleted: true }, { room: 'admin', broadcastWs: true });
+
+        return { kycCompleted: true, isFlashProfile: false };
     }
 }
 

@@ -216,6 +216,9 @@ class BookingsService {
         if (vehicle.approvalStatus && vehicle.approvalStatus !== 'approved') {
             throw new AppError('Vehicle is not approved for dispatch', 400);
         }
+        if (vehicle.kycCompleted !== undefined && vehicle.kycCompleted !== null && Number(vehicle.kycCompleted) === 0) {
+            throw new AppError('Vehicle Flash Profile is incomplete. Owner/Driver must complete KYC & BRTA documents before receiving customer rides.', 400);
+        }
 
         const effectiveDriverId = driverId || vehicle.primaryDriverId || null;
         let driver = null;
@@ -228,6 +231,9 @@ class BookingsService {
             }
             if (driver.approvalStatus && driver.approvalStatus !== 'approved') {
                 throw new AppError('Driver is not approved for dispatch', 400);
+            }
+            if (driver.kycCompleted !== undefined && driver.kycCompleted !== null && Number(driver.kycCompleted) === 0) {
+                throw new AppError('Driver Flash Profile is incomplete. Driver must complete KYC & license verification before receiving customer rides.', 400);
             }
             if (!driver.phone || String(driver.phone).replace(/\D/g, '').length < 5) {
                 throw new AppError('Assigned driver must have a valid contact phone number registered before dispatch.', 400);

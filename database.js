@@ -676,6 +676,10 @@ db.serialize(() => {
         updatedAt TEXT
     )`);
     db.run(`ALTER TABLE inventory ADD COLUMN categoryId TEXT`, () => {});
+    ['users', 'drivers', 'inventory'].forEach((tbl) => {
+        db.run(`ALTER TABLE ${tbl} ADD COLUMN kycCompleted INTEGER DEFAULT 1`, () => {});
+        db.run(`ALTER TABLE ${tbl} ADD COLUMN isFlashProfile INTEGER DEFAULT 0`, () => {});
+    });
 
     // Seed initial active drivers ONLY outside production so live fleet stays authentic
     if (process.env.NODE_ENV !== 'production') {

@@ -88,6 +88,7 @@ describe('Category-First Fleet Inventory, Category Profiles & Admin Partner Crea
             .set('Cookie', adminCookie)
             .send({
                 mode: 'owner_driver',
+                isFlashProfile: false,
                 name: 'Test Fleet Chauffeur',
                 phone: uniquePhone,
                 licenseNumber: 'DL-TEST-9911',
@@ -126,5 +127,110 @@ describe('Category-First Fleet Inventory, Category Profiles & Admin Partner Crea
         const createdCat = (catsAfter.body.categories || []).find(c => c.id === testCatId);
         expect(createdCat).toBeTruthy();
         expect(createdCat.vehicleCount).toBe(1);
+    });
+
+    test('enforces Flash Profile KYC gate: hides incomplete Flash cars from customers, blocks dispatch, and unlocks after partner completes KYC', async () => {
+        const TINY_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+        const flashPhone = `018${String(Date.now()).slice(-8)}`;
+        const flashPass = 'FlashPass123!';
+        const flashRes = await request(app)
+            .post('/api/inventory/admin/partner-profile')
+            .set('Cookie', adminCookie)
+            .send({
+                mode: 'owner_driver',
+                isFlashProfile: true,
+                name: 'Flash Driver One',
+                phone: flashPhone,
+                password: flashPass,
+                zones: 'Dhaka',
+                vehicle: {
+                    name: 'Toyota Premio Flash',
+                    categoryId: 'sedan_standard',
+                    registration: 'Dhaka Metro-Ga 99-1122',
+                    seats: 4,
+                    baseRate: 2000
+                }
+            });
+        expect(flashRes.status).toBe(201);
+        expect(flashRes.body.isFlashProfile).toBe(true);
+        expect(flashRes.body.kycCompleted).toBe(false);
+        const fUserId = flashRes.body.user.id;
+        const fDrvId = flashRes.body.driver.id;
+        const fVehId = flashRes.body.vehicle.id;
+
+        const now = new Date().toISOString();
+        const bkId = `bk-flash-gate-${Date.now()}`;
+        await db.execute(
+            `INSERT INTO bookings (id, service, customerName, customerPhone, vehicle, pickupLocation, dropoffLocation, dateTime, price, status, createdAt)
+             VALUES (?, 'Hourly', 'Gate Customer', '01799001122', 'Sedan (Standard)', 'Gulshan 2', 'Banani', '2026-12-22 10:00', '৳2000', 'Pending', ?)`,
+            [bkId, now]
+        );
+
+        try {
+            // 1. Public/customer inventory must NOT expose incomplete Flash vehicle
+            const pubInv = await request(app).get('/api/inventory');
+            expect(pubInv.status).toBe(200);
+            expect((pubInv.body.data || []).some(v => v.id === fVehId)).toBe(false);
+
+            // 2. Dispatch assignment must FAIL while Flash KYC is incomplete
+            const badAssign = await request(app)
+                .patch(`/api/bookings/${bkId}/assign`)
+                .set('Cookie', adminCookie)
+                .send({ vehicleId: fVehId, driverId: fDrvId });
+            expect(badAssign.status).toBe(400);
+            expect(badAssign.body.error).toMatch(/Flash Profile is incomplete/i);
+
+            // 3. Partner logs in, checks status, and completes full KYC & BRTA docs
+            const pLogin = await request(app).post('/api/login').send({ username: flashPhone, password: flashPass });
+            expect(pLogin.status).toBe(200);
+            const pCookie = pLogin.headers['set-cookie'];
+
+            const statusBefore = await request(app).get('/api/fleet-registry/my-profile-status').set('Cookie', pCookie);
+            expect(statusBefore.status).toBe(200);
+            expect(statusBefore.body.kycCompleted).toBe(false);
+
+            const completeRes = await request(app)
+                .post('/api/fleet-registry/complete-flash-profile')
+                .set('Cookie', pCookie)
+                .send({
+                    emergencyPhone: '01911223344',
+                    nidNumber: '19922694580099',
+                    nidFront: TINY_PNG,
+                    nidBack: TINY_PNG,
+                    photo: TINY_PNG,
+                    permanentAddress: 'Mirpur 10, Dhaka',
+                    presentAddress: 'Gulshan 1, Dhaka',
+                    licenseNumber: 'DL-DH-889900',
+                    licenseExpiry: '2029-12-31',
+                    licensePhoto: TINY_PNG,
+                    payoutMethod: 'bKash',
+                    payoutAccount: flashPhone,
+                    vehicleId: fVehId,
+                    vehicleCategoryId: 'sedan_standard',
+                    vehicleName: 'Toyota Premio Flash',
+                    vehicleRegistration: 'Dhaka Metro-Ga 99-1122',
+                    registrationPaper: TINY_PNG,
+                    fitnessCert: TINY_PNG,
+                    taxToken: TINY_PNG
+                });
+            expect(completeRes.status).toBe(200);
+            expect(completeRes.body.kycCompleted).toBe(true);
+
+            // 4. Vehicle is now visible in public inventory & eligible for customer dispatch
+            const pubInvAfter = await request(app).get('/api/inventory');
+            expect((pubInvAfter.body.data || []).some(v => v.id === fVehId)).toBe(true);
+
+            const goodAssign = await request(app)
+                .patch(`/api/bookings/${bkId}/assign`)
+                .set('Cookie', adminCookie)
+                .send({ vehicleId: fVehId, driverId: fDrvId });
+            expect(goodAssign.status).toBe(200);
+        } finally {
+            await db.execute('DELETE FROM booking_assignments WHERE bookingId = ?', [bkId]).catch(() => {});
+            await db.execute('DELETE FROM bookings WHERE id = ?', [bkId]).catch(() => {});
+            await db.execute('DELETE FROM inventory WHERE id = ?', [fVehId]).catch(() => {});
+            await db.execute('DELETE FROM drivers WHERE id = ?', [fDrvId]).catch(() => {});
+            await db.execute('DELETE FROM users WHERE id = ?', [fUserId]).catch(() => {});
+        }
     });
 });
