@@ -25,6 +25,7 @@ const adsRoutes = require('./modules/ads/ads.routes');
 const fleetRegistryRoutes = require('./modules/fleetRegistry/fleetRegistry.routes');
 const paymentsRoutes = require('./modules/payments/payments.routes');
 const vouchersRoutes = require('./modules/vouchers/vouchers.routes');
+const exportsRoutes = require('./modules/exports/exports.routes');
 const {
     subscriptionsRoutes,
     settingsRoutes,
@@ -247,6 +248,7 @@ app.use('/api/payouts', payoutsRoutes);
 app.use('/api/alerts', alertsRoutes);
 app.use('/api/payments', paymentsRoutes);
 app.use('/api/vouchers', vouchersRoutes);
+app.use('/api/exports', exportsRoutes);
 
 // System Health Endpoint (verifies DB reachability)
 app.get('/api/health', async (req, res) => {

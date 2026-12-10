@@ -550,6 +550,7 @@ html[data-theme="light"] .rn-spot-dot {
 html[data-theme="light"] .trip-tab-pill,
 html[data-theme="light"] .tab-item,
 html[data-theme="light"] .pt-item,
+html[data-theme="light"] body.corbel-admin .page-tabs .pt-item,
 html[data-theme="light"] .svc-tabs > button {
   background: #f1f5f9 !important;
   color: #334155 !important;
@@ -558,7 +559,8 @@ html[data-theme="light"] .svc-tabs > button {
 
 html[data-theme="light"] .trip-tab-pill:hover,
 html[data-theme="light"] .tab-item:hover,
-html[data-theme="light"] .pt-item:hover {
+html[data-theme="light"] .pt-item:hover,
+html[data-theme="light"] body.corbel-admin .page-tabs .pt-item:hover {
   background: #e2e8f0 !important;
   color: #0f172a !important;
 }
@@ -567,11 +569,17 @@ html[data-theme="light"] .trip-tab-pill.active,
 html[data-theme="light"] .tab-item.active,
 html[data-theme="light"] #pnl-bookings .tab-item.active,
 html[data-theme="light"] .pt-item.active,
+html[data-theme="light"] body.corbel-admin .page-tabs .pt-item.active,
 html[data-theme="light"] .svc-tabs > *.active,
 html[data-theme="light"] .svc-tab.active {
   background: #0f172a !important;
   color: #ffffff !important;
   border-color: #0f172a !important;
+}
+
+html[data-theme="light"] body.corbel-admin .page-tabs .pt-item.active i,
+html[data-theme="light"] .pt-item.active i {
+  color: #ffffff !important;
 }
 
 html[data-theme="light"] .trip-tab-count,

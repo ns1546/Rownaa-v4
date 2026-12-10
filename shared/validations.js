@@ -860,6 +860,36 @@ const adsConfigSchema = z.object({
     clearSecretFields: z.array(z.string().max(60)).max(20).optional()
 });
 
+const exportZipSchema = z.object({
+    scope: z.enum(['all', 'drivers', 'owners', 'custom', 'lookup']),
+    zipPassword: z.string()
+        .refine(v => v.trim().length >= 4 && !/[\r\n\0]/.test(v), 'ZIP password must be at least 4 characters without line breaks')
+        .refine(v => Buffer.byteLength(v, 'utf8') <= 64, 'ZIP password must not exceed 64 bytes'),
+    encryptionMethod: z.enum(['zip20', 'aes256']).default('zip20'),
+    driverIds: z.array(z.string().trim().min(1).max(120)).max(500).optional(),
+    ownerIds: z.array(z.string().trim().min(1).max(120)).max(500).optional(),
+    lookupQuery: z.string().trim().max(120).optional()
+}).superRefine((data, ctx) => {
+    if (data.scope === 'custom') {
+        const dCount = Array.isArray(data.driverIds) ? data.driverIds.length : 0;
+        const oCount = Array.isArray(data.ownerIds) ? data.ownerIds.length : 0;
+        if (dCount === 0 && oCount === 0) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['driverIds'],
+                message: 'Select at least one Driver or Owner for custom export'
+            });
+        }
+    }
+    if (data.scope === 'lookup' && (!data.lookupQuery || data.lookupQuery.trim().length < 2)) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['lookupQuery'],
+            message: 'Enter a valid Driver ID or Phone Number to search and export'
+        });
+    }
+});
+
 module.exports = {
     validate,
     loginSchema,
@@ -926,5 +956,6 @@ module.exports = {
     emailTemplateUpdateSchema,
     emailTestSendSchema,
     emailCampaignLaunchSchema,
-    adsConfigSchema
+    adsConfigSchema,
+    exportZipSchema
 };

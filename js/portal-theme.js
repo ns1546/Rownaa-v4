@@ -174,7 +174,8 @@
       // Pass 2: Normalize subtle white/lime inline borders & guarantee WCAG >= 4.5 contrast on EVERY visible leaf text node
       const allNodes = document.body.querySelectorAll('*');
       allNodes.forEach(el => {
-        if (isPreservedTree(el)) return;
+        if (isPreservedTree(el) || isIntentionalSolidControl(el)) return;
+        if (el.closest('button, .btn, .pt-item, .tab-item, .seg-btn, .trip-tab-pill, .badge, .status-badge')) return;
 
         if (el.style && (el.style.borderColor || (el.style.border && el.style.border.trim()))) {
           const bStr = (el.style.borderColor || el.style.border || '').toLowerCase();
