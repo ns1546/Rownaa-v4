@@ -145,9 +145,25 @@ class FleetRegistryRepository {
             ? parsedPhotos[0].trim()
             : 'assets/hero-car.png';
 
+        let resolvedCategoryId = veh.categoryId || null;
+        let resolvedCategoryName = veh.category || 'Sedan (Standard)';
+        if (!resolvedCategoryId && veh.category) {
+            const rawCat = String(veh.category).trim();
+            const catRow = await exec.queryOne(
+                'SELECT id, name FROM vehicle_categories WHERE LOWER(id) = LOWER(?) OR LOWER(name) = LOWER(?) LIMIT 1',
+                [rawCat, rawCat]
+            ).catch(() => null);
+            if (catRow) {
+                resolvedCategoryId = catRow.id;
+                resolvedCategoryName = catRow.name;
+            } else {
+                resolvedCategoryId = rawCat.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+            }
+        }
+
         await exec.execute(
             `INSERT INTO inventory (
-                id, name, category, image, seats, bags, hasAc, serviceTags,
+                id, name, category, categoryId, image, seats, bags, hasAc, serviceTags,
                 baseRate, isActive, ownerId, registration, createdAt,
                 organizationId, vehicleType, registrationCase, primaryDriverId, approvalStatus,
                 adminCategoryOverride, model, year, color,
@@ -155,11 +171,12 @@ class FleetRegistryRepository {
                 ownerName, ownerPhone, ownerPhoto, ownerPermanentAddress, ownerPresentAddress,
                 ownerNidNumber, ownerNidFront, ownerNidBack, ownerTin,
                 payoutMethod, payoutDetailsJson, registeredByAdminId
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
                 veh.id,
                 veh.name,
-                veh.category,
+                resolvedCategoryName,
+                resolvedCategoryId,
                 veh.image || fallbackImage,
                 veh.seats || 4,
                 veh.bags ?? 2,

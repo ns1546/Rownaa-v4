@@ -144,6 +144,7 @@ class InventoryService {
 
         await cache.del(`car:${id}`);
         await cache.delPattern('inventory:*');
+        await cache.delPattern('categories:*');
         return redactInventoryForRole(updated, user);
     }
 
@@ -173,6 +174,7 @@ class InventoryService {
 
         await cache.del(`car:${id}`);
         await cache.delPattern('inventory:*');
+        await cache.delPattern('categories:*');
         return { success: true };
     }
 

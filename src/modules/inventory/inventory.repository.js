@@ -158,7 +158,8 @@ class InventoryRepository {
                 lat = ?, lng = ?, currentZone = ?,
                 approvalStatus = ?, adminCategoryOverride = ?,
                 organizationId = ?, vehicleType = ?, registrationCase = ?, primaryDriverId = ?,
-                model = ?, year = ?, color = ?, equipmentChecklist = ?, photosJson = ?, documentsJson = ?
+                model = ?, year = ?, color = ?, equipmentChecklist = ?, photosJson = ?, documentsJson = ?,
+                kycCompleted = ?, isFlashProfile = ?
              WHERE id = ?`,
             [
                 merged.name,
@@ -189,6 +190,8 @@ class InventoryRepository {
                 equipmentStr,
                 photosStr,
                 docsStr,
+                merged.kycCompleted !== undefined ? (merged.kycCompleted ? 1 : 0) : 1,
+                merged.isFlashProfile !== undefined ? (merged.isFlashProfile ? 1 : 0) : 0,
                 id
             ]
         );

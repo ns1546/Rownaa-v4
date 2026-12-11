@@ -505,8 +505,16 @@ class FleetRegistryService {
                 await fleetRegistryRepo.linkDriverVehicle(tx, existingDrv.id, vehicleId, vehInput.name);
             }
 
+            const categoriesService = require('../inventory/categories.service');
+            const catMeta = await categoriesService.resolveCategoryMeta(
+                vehInput.categoryId || vehInput.category,
+                vehicleType
+            ).catch(() => ({ categoryId: vehInput.categoryId || null, categoryName: vehInput.category }));
+
             const createdVehicle = await fleetRegistryRepo.createVehicle(tx, {
                 ...vehInput,
+                category: catMeta.categoryName || vehInput.category,
+                categoryId: vehInput.categoryId || catMeta.categoryId || null,
                 id: vehicleId,
                 organizationId,
                 ownerId,
@@ -692,7 +700,14 @@ class FleetRegistryService {
 
         const nextCategory = category || vehicle.category;
         await this._validateCategoryDomain(vehicle.vehicleType || 'car', nextCategory);
-        const nextOverride = category && category !== vehicle.category ? category : vehicle.adminCategoryOverride;
+        const categoriesService = require('../inventory/categories.service');
+        const catMeta = await categoriesService.resolveCategoryMeta(
+            nextCategory,
+            vehicle.vehicleType || 'car'
+        ).catch(() => ({ categoryId: vehicle.categoryId || null, categoryName: nextCategory }));
+        const nextCategoryId = catMeta.categoryId || vehicle.categoryId || null;
+        const resolvedCatName = catMeta.categoryName || nextCategory;
+        const nextOverride = category && category !== vehicle.category ? resolvedCatName : vehicle.adminCategoryOverride;
         const nextBaseRate = baseRate !== undefined ? Number(baseRate) : vehicle.baseRate;
 
         await db.transaction(async (tx) => {
@@ -700,10 +715,13 @@ class FleetRegistryService {
                 `UPDATE inventory SET
                     approvalStatus = ?,
                     category = ?,
+                    categoryId = ?,
                     adminCategoryOverride = ?,
-                    baseRate = ?
+                    baseRate = ?,
+                    kycCompleted = CASE WHEN ? = 'approved' THEN 1 ELSE kycCompleted END,
+                    isFlashProfile = CASE WHEN ? = 'approved' THEN 0 ELSE isFlashProfile END
                  WHERE id = ?`,
-                [approvalStatus, nextCategory, nextOverride || null, nextBaseRate, id]
+                [approvalStatus, resolvedCatName, nextCategoryId, nextOverride || null, nextBaseRate, approvalStatus, approvalStatus, id]
             );
 
             if (approvalStatus === 'approved' && vehicle.primaryDriverId && approvePrimaryDriver !== false) {
