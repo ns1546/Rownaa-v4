@@ -381,21 +381,42 @@
     });
   }
 
+  let decorating = false;
+
   function decorateAll() {
-    ensureStyles();
-    for (const [tbodyId, entityType] of Object.entries(TBODY_ENTITY_MAP)) {
-      decorateTable(tbodyId, entityType);
+    if (decorating) return;
+    decorating = true;
+    try {
+      ensureStyles();
+      for (const [tbodyId, entityType] of Object.entries(TBODY_ENTITY_MAP)) {
+        decorateTable(tbodyId, entityType);
+      }
+      decoratePostersGrid();
+    } finally {
+      decorating = false;
     }
-    decoratePostersGrid();
   }
 
   function installObserver() {
     if (state.observerInstalled) return;
     state.observerInstalled = true;
     const root = document.querySelector('.main-content') || document.body;
-    const obs = new MutationObserver(() => {
-      if (state.decorateTimer) clearTimeout(state.decorateTimer);
-      state.decorateTimer = setTimeout(decorateAll, 60);
+    const obs = new MutationObserver((mutations) => {
+      if (decorating) return;
+      let touchesTable = false;
+      for (const m of mutations) {
+        const t = m.target;
+        if (t && ((t.id && TBODY_ENTITY_MAP[t.id]) || t.id === 'admin-customer-posters-grid' || (t.closest && t.closest('tbody[id]')))) {
+          touchesTable = true;
+          break;
+        }
+      }
+      if (touchesTable) {
+        decorateAll();
+      } else {
+        if (state.decorateTimer) clearTimeout(state.decorateTimer);
+        state.decorateTimer = setTimeout(decorateAll, 20);
+      }
     });
     obs.observe(root, { childList: true, subtree: true });
     decorateAll();
