@@ -7,7 +7,8 @@ const {
     updateCarSchema,
     createCategoryProfileSchema,
     updateCategoryProfileSchema,
-    adminCreatePartnerProfileSchema
+    adminCreatePartnerProfileSchema,
+    adminVerifyFlashSchema
 } = require('../../../shared/validations');
 
 const router = express.Router();
@@ -18,6 +19,7 @@ router.post('/categories', express.json({ limit: '12mb' }), authGuard, requireRo
 router.put('/categories/:id', express.json({ limit: '12mb' }), authGuard, requireRole('admin'), validate(updateCategoryProfileSchema), (req, res, next) => inventoryController.updateCategory(req, res, next));
 router.delete('/categories/:id', authGuard, requireRole('admin'), (req, res, next) => inventoryController.deleteCategory(req, res, next));
 router.post('/admin/partner-profile', authGuard, requireRole('admin'), validate(adminCreatePartnerProfileSchema), (req, res, next) => inventoryController.createPartnerProfile(req, res, next));
+router.post('/admin/verify-flash', authGuard, requireRole('admin'), validate(adminVerifyFlashSchema), (req, res, next) => inventoryController.verifyFlashProfile(req, res, next));
 
 router.get('/', optionalAuth, (req, res, next) => inventoryController.getAll(req, res, next));
 router.get('/:id', optionalAuth, (req, res, next) => inventoryController.getById(req, res, next));

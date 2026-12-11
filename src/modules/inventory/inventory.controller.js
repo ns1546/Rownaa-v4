@@ -84,6 +84,13 @@ class InventoryController {
         } catch (err) { next(err); }
     }
 
+    async verifyFlashProfile(req, res, next) {
+        try {
+            const result = await categoriesService.adminVerifyFlashProfile(req.body || {}, req.user);
+            res.json({ success: true, ...result });
+        } catch (err) { next(err); }
+    }
+
     async getById(req, res, next) {
         try {
             const car = await inventoryService.getCarById(req.params.id, req.user);

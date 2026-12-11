@@ -9,6 +9,8 @@
     partners: [],
     drivers: [],
     editingCategoryId: null,
+    selectedCategoryFilterId: null,
+    qpCurrentStep: 1,
     pendingCategoryImageDataUrl: ''
   };
 
@@ -66,8 +68,10 @@
         const safeImg = esc(c.image || 'assets/real/toyota-premio.jpg');
         const rateTxt = `৳${Number(c.baseRate || 2000).toLocaleString()}`;
         const carBadge = `${Number(c.vehicleCount || 0)} active car${Number(c.vehicleCount || 0) === 1 ? '' : 's'}`;
+        const isSelected = state.selectedCategoryFilterId === c.id;
         return `
-          <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;">
+          <div data-explorer-cat-id="${safeId}" onclick="if(!event.target.closest('button'))window.filterInventoryByCategory(this.dataset.explorerCatId)"
+               style="background:var(--bg-elevated);border:${isSelected ? '2px solid var(--accent)' : '1px solid var(--border-subtle)'};border-radius:12px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform 0.15s ease,border-color 0.15s ease;${isSelected ? 'box-shadow:0 8px 24px rgba(212,255,0,0.14);' : ''}">
             <div style="position:relative;height:110px;background:#111319;">
               <img src="${safeImg}" alt="${esc(c.name)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=400&q=80'">
               <span class="status-badge ${c.isActive && c.showInPublic ? 'st-approved' : 'st-rejected'}" style="position:absolute;top:8px;right:8px;font-size:0.68rem;">
@@ -100,12 +104,28 @@
         `;
       }).join('');
 
+      const activeCat = state.selectedCategoryFilterId
+        ? cats.find(c => c.id === state.selectedCategoryFilterId)
+        : null;
+      const commandBar = activeCat ? `
+        <div id="admin-category-command-bar" style="margin:0 16px 14px;padding:10px 14px;border-radius:10px;border:1px solid rgba(212,255,0,0.35);background:rgba(212,255,0,0.08);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div style="font-size:0.82rem;font-weight:700;color:var(--text-primary);">
+            Showing Category: <span style="color:var(--accent);">${esc(activeCat.name)}</span> · Rate ৳${Number(activeCat.baseRate || 2000).toLocaleString()} · ${Number(activeCat.vehicleCount || 0)} car(s)
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" data-cat-id="${esc(activeCat.id)}" onclick="window.openVehicleProfileModal(null, this.dataset.catId)"><i class="ph ph-plus"></i> Add Car Here</button>
+            <button type="button" class="btn btn-outline btn-sm" data-cat-id="${esc(activeCat.id)}" onclick="window.openCategoryProfileModal(this.dataset.catId)"><i class="ph ph-pencil-simple"></i> Edit Category</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.filterInventoryByCategory(null)">Show All Categories</button>
+          </div>
+        </div>
+      ` : '';
+
       host.innerHTML = `
         <div class="card" style="margin-bottom:20px;">
           <div class="card-header" style="flex-wrap:wrap;gap:10px;">
             <div>
               <div class="card-title"><i class="ph ph-squares-four" style="margin-right:6px;"></i> Vehicle Category Profiles (${cats.length})</div>
-              <div class="card-subtitle">Synced with Pricing Engine &amp; visible in Customer Panel and Public Fleet. Add cars directly inside any category.</div>
+              <div class="card-subtitle">Click any category card to filter fleet cars below, or click + Add Car / Edit.</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" onclick="window.openQuickPartnerModal('owner_driver')">
@@ -119,6 +139,7 @@
           <div style="padding:16px;display:grid;grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));gap:14px;">
             ${cards}
           </div>
+          ${commandBar}
         </div>
       `;
     } catch (err) {
@@ -265,8 +286,70 @@
     document.getElementById('qp-car-reg').value = '';
     document.getElementById('qp-car-year').value = '';
     document.getElementById('qp-car-color').value = '';
+    window.setQuickPartnerStep(1);
 
     modal.style.display = 'flex';
+  };
+
+  window.setQuickPartnerStep = function (step = 1) {
+    const n = Math.max(1, Math.min(3, parseInt(step, 10) || 1));
+    state.qpCurrentStep = n;
+    [1, 2, 3].forEach(idx => {
+      const pane = document.getElementById(`qp-step-${idx}`);
+      if (pane) pane.style.display = idx === n ? 'flex' : 'none';
+      const pill = document.querySelector(`.qp-step-pill[data-qp-step="${idx}"]`);
+      if (pill) {
+        pill.classList.toggle('btn-outline', idx !== n);
+        pill.classList.toggle('active', idx === n);
+      }
+    });
+    const prevBtn = document.getElementById('qp-btn-prev');
+    const nextBtn = document.getElementById('qp-btn-next');
+    const saveBtn = document.getElementById('qp-btn-save');
+    if (prevBtn) prevBtn.style.display = n > 1 ? 'inline-flex' : 'none';
+    if (nextBtn) nextBtn.style.display = n < 3 ? 'inline-flex' : 'none';
+    if (saveBtn) saveBtn.style.display = n === 3 ? 'inline-flex' : 'none';
+  };
+
+  window.stepQuickPartner = function (delta) {
+    window.setQuickPartnerStep((state.qpCurrentStep || 1) + delta);
+  };
+
+  window.filterInventoryByCategory = function (catId) {
+    if (!catId || state.selectedCategoryFilterId === catId) {
+      state.selectedCategoryFilterId = null;
+      const searchEl = document.getElementById('inv-search');
+      if (searchEl) searchEl.value = '';
+    } else {
+      state.selectedCategoryFilterId = catId;
+      const cat = state.categories.find(c => c.id === catId);
+      const searchEl = document.getElementById('inv-search');
+      if (searchEl && cat) searchEl.value = cat.name;
+    }
+    renderAdminCategoryProfiles();
+    if (typeof window.renderInventory === 'function') window.renderInventory();
+  };
+
+  window.adminVerifyFlashEntity = async function (target = {}, btn = null) {
+    const labelOrig = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Unlocking...'; }
+    try {
+      const res = await fetch('/api/inventory/admin/verify-flash', {
+        method: 'POST',
+        credentials: 'include',
+        headers: authHeaders(),
+        body: JSON.stringify({ ...target, kycCompleted: true })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) return alert(data.error || 'Failed to verify KYC.');
+      await renderAdminCategoryProfiles();
+      if (typeof window.renderInventory === 'function') window.renderInventory();
+      if (typeof window.renderAllSystemUsers === 'function') window.renderAllSystemUsers();
+    } catch (_) {
+      alert('Network error verifying Flash profile.');
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = labelOrig; }
+    }
   };
 
   window.closeQuickPartnerModal = function () {
@@ -420,6 +503,10 @@
     document.getElementById('veh-prof-rate').value = car ? Number(car.baseRate || 2000) : Number(selCat?.baseRate || 2000);
     document.getElementById('veh-prof-seats').value = car ? Number(car.seats || 4) : Number(selCat?.seats || 4);
     document.getElementById('veh-prof-bags').value = car ? Number(car.bags ?? 2) : Number(selCat?.bags ?? 2);
+    const kycCb = document.getElementById('veh-prof-kyc');
+    if (kycCb) {
+      kycCb.checked = car ? (car.kycCompleted === undefined || car.kycCompleted === null || Boolean(Number(car.kycCompleted))) : true;
+    }
 
     modal.style.display = 'flex';
   };
@@ -474,6 +561,8 @@
       serviceTags,
       ownerId,
       primaryDriverId,
+      kycCompleted: document.getElementById('veh-prof-kyc') ? Boolean(document.getElementById('veh-prof-kyc').checked) : true,
+      isFlashProfile: document.getElementById('veh-prof-kyc') ? !Boolean(document.getElementById('veh-prof-kyc').checked) : false,
       isActive: true,
       approvalStatus: 'approved'
     };

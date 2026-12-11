@@ -371,7 +371,18 @@ const createCarSchema = z.object({
     documentsJson: z.string().optional(),
 });
 
-const updateCarSchema = createCarSchema.partial();
+const updateCarSchema = createCarSchema.partial().extend({
+    categoryId: z.string().trim().max(100).optional().nullable(),
+    kycCompleted: z.union([z.boolean(), z.number()]).transform(v => Boolean(v)).optional(),
+    isFlashProfile: z.union([z.boolean(), z.number()]).transform(v => Boolean(v)).optional(),
+});
+
+const adminVerifyFlashSchema = z.object({
+    userId: z.string().trim().max(100).optional().nullable(),
+    driverId: z.string().trim().max(100).optional().nullable(),
+    vehicleId: z.string().trim().max(100).optional().nullable(),
+    kycCompleted: z.boolean().optional().default(true),
+});
 
 const createCategoryProfileSchema = z.object({
     id: z.string().trim().min(2).max(80).regex(/^[a-z0-9_-]+$/i, 'Category ID may only contain letters, numbers, _ or -').optional(),
@@ -1034,6 +1045,7 @@ module.exports = {
     approveOrganizationSchema,
     createCarSchema,
     updateCarSchema,
+    adminVerifyFlashSchema,
     createCategoryProfileSchema,
     updateCategoryProfileSchema,
     adminCreatePartnerProfileSchema,

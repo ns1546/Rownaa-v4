@@ -1426,6 +1426,15 @@
         padding: 0 14px;
       }
 
+      .header-title {
+        font-size: 0.92rem;
+        max-width: 44vw;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        gap: 6px;
+      }
+
       #pnl-dash .page-heading {
         flex-direction: row;
         align-items: center;
@@ -5094,6 +5103,13 @@
                 </select>
               </div>
             </div>
+            <div style="margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-elevated);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <div style="font-size:0.82rem;font-weight:700;color:var(--text-primary);">Admin Override: KYC Verified &amp; Customer Dispatch Ready</div>
+                <div style="font-size:0.72rem;color:var(--text-tertiary);">Uncheck to lock a Flash car until driver submits KYC documents.</div>
+              </div>
+              <input type="checkbox" id="veh-prof-kyc" checked style="width:18px;height:18px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;" />
+            </div>
           </div>
 
           <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:22px; flex-wrap:wrap;">
@@ -5198,46 +5214,44 @@
       <div id="quickPartnerModal" onclick="if(event.target===this)closeQuickPartnerModal()"
         style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(8px); z-index:9999; align-items:center; justify-content:center; padding:20px; overflow-y:auto;">
         <div
-          style="background:var(--bg-panel); border:1px solid var(--border-strong); border-radius:var(--border-rad); padding:28px; width:100%; max-width:520px; max-height:90dvh; overflow-y:auto;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-            <h3 style="font-family:var(--font-display); font-size:1.2rem; font-weight:800; margin:0;">Create Verified
-              Driver / Owner Profile</h3>
+          style="background:var(--bg-panel); border:1px solid var(--border-strong); border-radius:var(--border-rad); padding:26px; width:100%; max-width:560px; max-height:90dvh; overflow-y:auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <div>
+              <h3 style="font-family:var(--font-display); font-size:1.18rem; font-weight:800; margin:0;">Guided Driver / Owner Onboarding</h3>
+              <div style="font-size:0.76rem; color:var(--text-tertiary); margin-top:2px;">Create Flash or Full KYC-verified partner + optional Car Profile in 3 quick steps.</div>
+            </div>
             <button type="button" class="btn-icon" aria-label="Close partner modal" style="border:none;"
               onclick="closeQuickPartnerModal()"><i class="ph ph-x"></i></button>
           </div>
-          <div style="display:flex; flex-direction:column; gap:12px;">
-            <div>
-              <label class="f-label" style="display:block; margin-bottom:6px;">Account Type *</label>
-              <select id="qp-mode" class="f-input" style="width:100%;">
-                <option value="owner_driver">Solo Owner-Driver (Chauffeur &amp; Car Owner)</option>
-                <option value="owner">Fleet Owner Only</option>
-                <option value="driver">Chauffeur Driver Only</option>
-              </select>
-            </div>
-            <div>
-              <label class="f-label" style="display:block; margin-bottom:6px;">Profile Verification Mode</label>
-              <select id="qp-flash-mode" class="f-input" style="width:100%;">
-                <option value="flash" selected>⚡ Flash Profile (Driver completes KYC before rides)</option>
-                <option value="full">✓ Full Verified Profile (Ready for customers now)</option>
-              </select>
-            </div>
-            <div>
-              <label class="f-label" style="display:block; margin-bottom:6px;">Profile Verification Mode</label>
-              <select id="qp-flash-mode" class="f-input" style="width:100%;">
-                <option value="flash" selected>⚡ Flash Profile (Driver completes KYC before rides)</option>
-                <option value="full">✓ Full Verified Profile (Ready for customers now)</option>
-              </select>
-              <select id="qp-mode-unused-removed" style="display:none">
-                <option value="owner_driver">Solo Owner-Driver (Chauffeur &amp; Car Owner)</option>
-                <option value="owner">Fleet Owner Only</option>
-                <option value="driver">Chauffeur Driver Only</option>
-              </select>
+
+          <div id="qp-stepper-bar" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-bottom:16px;">
+            <button type="button" class="btn btn-sm qp-step-pill active" data-qp-step="1" onclick="setQuickPartnerStep(1)" style="justify-content:center; font-size:0.75rem;">1. Role &amp; Mode</button>
+            <button type="button" class="btn btn-sm btn-outline qp-step-pill" data-qp-step="2" onclick="setQuickPartnerStep(2)" style="justify-content:center; font-size:0.75rem;">2. KYC Details</button>
+            <button type="button" class="btn btn-sm btn-outline qp-step-pill" data-qp-step="3" onclick="setQuickPartnerStep(3)" style="justify-content:center; font-size:0.75rem;">3. Car &amp; Category</button>
+          </div>
+
+          <div id="qp-step-1" class="qp-step-pane" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="modal-grid-2">
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Account Type *</label>
+                <select id="qp-mode" class="f-input" style="width:100%;">
+                  <option value="owner_driver">Solo Owner-Driver (Chauffeur &amp; Owner)</option>
+                  <option value="owner">Fleet Owner Only</option>
+                  <option value="driver">Chauffeur Driver Only</option>
+                </select>
+              </div>
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Profile Verification Mode</label>
+                <select id="qp-flash-mode" class="f-input" style="width:100%;">
+                  <option value="flash" selected>⚡ Flash Profile (KYC Pending)</option>
+                  <option value="full">✓ Full Verified (Ready Now)</option>
+                </select>
+              </div>
             </div>
             <div class="modal-grid-2">
               <div>
                 <label class="f-label" style="display:block; margin-bottom:6px;">Full Name *</label>
-                <input type="text" id="qp-name" class="f-input" style="width:100%;"
-                  placeholder="e.g. Md. Karim Uddin" />
+                <input type="text" id="qp-name" class="f-input" style="width:100%;" placeholder="e.g. Md. Karim Uddin" />
               </div>
               <div>
                 <label class="f-label" style="display:block; margin-bottom:6px;">Phone Number *</label>
@@ -5247,8 +5261,40 @@
             <div class="modal-grid-2">
               <div>
                 <label class="f-label" style="display:block; margin-bottom:6px;">Email (Optional)</label>
-                <input type="email" id="qp-email" class="f-input" style="width:100%;"
-                  placeholder="driver@example.com" />
+                <input type="email" id="qp-email" class="f-input" style="width:100%;" placeholder="driver@example.com" />
+              </div>
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Initial Password (Optional)</label>
+                <input type="password" id="qp-password" class="f-input" style="width:100%;" placeholder="Auto-generated if blank" />
+              </div>
+            </div>
+          </div>
+
+          <div id="qp-step-2" class="qp-step-pane" style="display:none; flex-direction:column; gap:12px;">
+            <div class="modal-grid-2">
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Driving License #</label>
+                <input type="text" id="qp-license" class="f-input" style="width:100%;" placeholder="DL-DH-..." />
+              </div>
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">License Expiry</label>
+                <input type="date" id="qp-license-expiry" class="f-input" style="width:100%;" />
+              </div>
+            </div>
+            <div class="modal-grid-2">
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">NID Number</label>
+                <input type="text" id="qp-nid" class="f-input" style="width:100%;" placeholder="10 or 17 digit NID" />
+              </div>
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Emergency Phone</label>
+                <input type="text" id="qp-emergency-phone" class="f-input" style="width:100%;" placeholder="018XXXXXXXX" />
+              </div>
+            </div>
+            <div class="modal-grid-2">
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Organization Name (Optional)</label>
+                <input type="text" id="qp-org" class="f-input" style="width:100%;" placeholder="e.g. Dhaka Prime Motors" />
               </div>
               <div>
                 <label class="f-label" style="display:block; margin-bottom:6px;">City / Hub Zone</label>
@@ -5257,165 +5303,71 @@
             </div>
             <div class="modal-grid-2">
               <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Driving License #</label>
-                <input type="text" id="qp-license" class="f-input" style="width:100%;" placeholder="DL-DH-..." />
+                <label class="f-label" style="display:block; margin-bottom:6px;">Payout Method</label>
+                <select id="qp-payout-method" class="f-input" style="width:100%;">
+                  <option value="">Set later</option>
+                  <option value="bKash">bKash</option>
+                  <option value="Nagad">Nagad</option>
+                  <option value="Bank">Bank Transfer</option>
+                </select>
               </div>
               <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">NID Number</label>
-                <input type="text" id="qp-nid" class="f-input" style="width:100%;" placeholder="10 or 17 digit NID" />
-              </div>
-            </div>
-            <div class="modal-grid-2">
-              <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Organization Name (Optional)</label>
-                <input type="text" id="qp-org" class="f-input" style="width:100%;"
-                  placeholder="e.g. Dhaka Prime Motors" />
-              </div>
-              <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Initial Password (Optional)</label>
-                <input type="password" id="qp-password" class="f-input" style="width:100%;"
-                  placeholder="Auto-generated if blank" />
+                <label class="f-label" style="display:block; margin-bottom:6px;">Payout Account #</label>
+                <input type="text" id="qp-payout-account" class="f-input" style="width:100%;" placeholder="017... or Bank Acct" />
               </div>
             </div>
           </div>
-          <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:20px;">
+
+          <div id="qp-step-3" class="qp-step-pane" style="display:none; flex-direction:column; gap:12px;">
+            <label style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:0.86rem; cursor:pointer; color:var(--accent);">
+              <input type="checkbox" id="qp-add-car-toggle" checked onchange="document.getElementById('qp-car-section').style.display = this.checked ? 'flex' : 'none';" />
+              <span>+ Create Car Profile &amp; Connect to Vehicle Category</span>
+            </label>
+            <div id="qp-car-section" style="display:flex; flex-direction:column; gap:10px; padding:12px; background:var(--bg-elevated); border:1px solid var(--border-subtle); border-radius:10px;">
+              <div class="modal-grid-2">
+                <div>
+                  <label class="f-label" style="display:block; margin-bottom:6px;">Connect Vehicle Category *</label>
+                  <select id="qp-car-category" class="f-input" style="width:100%;" onchange="window.onQuickPartnerCatChange && window.onQuickPartnerCatChange(this.value)"></select>
+                </div>
+                <div>
+                  <label class="f-label" style="display:block; margin-bottom:6px;">Car Make &amp; Model *</label>
+                  <input type="text" id="qp-car-name" class="f-input" style="width:100%;" placeholder="e.g. Toyota Premio 2022" />
+                </div>
+              </div>
               <div class="modal-grid-3">
-              <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Emergency Phone</label>
-                <input type="text" id="qp-emergency-phone" class="f-input" style="width:100%;" placeholder="018XXXXXXXX" />
-              </div>
-              <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">License Expiry</label>
-                <input type="date" id="qp-license-expiry" class="f-input" style="width:100%;" />
-              </div>
-              <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Payout Method</label>
-                <select id="qp-payout-method" class="f-input" style="width:100%;">
-                  <option value="">Set later</option>
-                  <option value="bKash">bKash</option>
-                  <option value="Nagad">Nagad</option>
-                  <option value="Bank">Bank Transfer</option>
-                </select>
-              </div>
-            </div>
-            <div>
-              <label class="f-label" style="display:block; margin-bottom:6px;">Payout Account # (Optional)</label>
-              <input type="text" id="qp-payout-account" class="f-input" style="width:100%;" placeholder="017... or Bank Acct" />
-            </div>
-            <div style="border-top:1px solid var(--border-subtle); padding-top:12px; margin-top:4px;">
-              <label style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:0.86rem; cursor:pointer; color:var(--accent);">
-                <input type="checkbox" id="qp-add-car-toggle" checked onchange="document.getElementById('qp-car-section').style.display = this.checked ? 'flex' : 'none';" />
-                <span>+ Create Car Profile &amp; Connect to Vehicle Category</span>
-              </label>
-              <div id="qp-car-section" style="display:flex; flex-direction:column; gap:10px; margin-top:10px; padding:12px; background:var(--bg-elevated); border:1px solid var(--border-subtle); border-radius:10px;">
-                <div class="modal-grid-2">
-                  <div>
-                    <label class="f-label" style="display:block; margin-bottom:6px;">Connect Vehicle Category *</label>
-                    <select id="qp-car-category" class="f-input" style="width:100%;" onchange="window.onQuickPartnerCatChange && window.onQuickPartnerCatChange(this.value)"></select>
-                  </div>
-                  <div>
-                    <label class="f-label" style="display:block; margin-bottom:6px;">Car Make &amp; Model *</label>
-                    <input type="text" id="qp-car-name" class="f-input" style="width:100%;" placeholder="e.g. Toyota Premio 2022" />
-                  </div>
+                <div>
+                  <label class="f-label" style="display:block; margin-bottom:6px;">Registration Plate</label>
+                  <input type="text" id="qp-car-reg" class="f-input" style="width:100%;" placeholder="Dhaka Metro-Ga 21-4455" />
                 </div>
-                <div class="modal-grid-3">
-                  <div>
-                    <label class="f-label" style="display:block; margin-bottom:6px;">Registration Plate</label>
-                    <input type="text" id="qp-car-reg" class="f-input" style="width:100%;" placeholder="Dhaka Metro-Ga 21-4455" />
-                  </div>
-                  <div>
-                    <label class="f-label" style="display:block; margin-bottom:6px;">Seats</label>
-                    <input type="number" id="qp-car-seats" class="f-input" style="width:100%;" value="4" min="1" max="50" />
-                  </div>
-                  <div>
-                    <label class="f-label" style="display:block; margin-bottom:6px;">Base Rate (৳)</label>
-                    <input type="number" id="qp-car-rate" class="f-input" style="width:100%;" value="2000" min="0" />
-                  </div>
+                <div>
+                  <label class="f-label" style="display:block; margin-bottom:6px;">Seats</label>
+                  <input type="number" id="qp-car-seats" class="f-input" style="width:100%;" value="4" min="1" max="50" />
                 </div>
-                <div class="modal-grid-2">
-                  <div>
-                    <label class="f-label" style="display:block; margin-bottom:6px;">Year</label>
-                    <input type="text" id="qp-car-year" class="f-input" style="width:100%;" placeholder="2021" />
-                  </div>
-                  <div>
-                    <label class="f-label" style="display:block; margin-bottom:6px;">Color</label>
-                    <input type="text" id="qp-car-color" class="f-input" style="width:100%;" placeholder="Pearl White" />
-                  </div>
+                <div>
+                  <label class="f-label" style="display:block; margin-bottom:6px;">Base Rate (৳)</label>
+                  <input type="number" id="qp-car-rate" class="f-input" style="width:100%;" value="2000" min="0" />
+                </div>
+              </div>
+              <div class="modal-grid-2">
+                <div>
+                  <label class="f-label" style="display:block; margin-bottom:6px;">Year</label>
+                  <input type="text" id="qp-car-year" class="f-input" style="width:100%;" placeholder="2021" />
+                </div>
+                <div>
+                  <label class="f-label" style="display:block; margin-bottom:6px;">Color</label>
+                  <input type="text" id="qp-car-color" class="f-input" style="width:100%;" placeholder="Pearl White" />
                 </div>
               </div>
             </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:20px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" id="qp-btn-prev" onclick="window.stepQuickPartner(-1)" style="display:none;"><i class="ph ph-arrow-left"></i> Back</button>
+            <div style="display:flex; gap:10px; margin-left:auto; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" onclick="closeQuickPartnerModal()">Cancel</button>
+              <button type="button" class="btn btn-primary" id="qp-btn-next" onclick="window.stepQuickPartner(1)">Next Step <i class="ph ph-arrow-right"></i></button>
+              <button type="button" class="btn btn-primary" id="qp-btn-save" onclick="saveQuickPartnerProfile(this)" style="display:none;"><i class="ph ph-check"></i> Create Profile &amp; Car</button>
             </div>
-          <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:20px;">
-              </div>
-            </div>
-            <div class="modal-grid-3">
-              <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Emergency Phone</label>
-                <input type="text" id="qp-emergency-phone" class="f-input" style="width:100%;" placeholder="018XXXXXXXX" />
-              </div>
-              <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">License Expiry</label>
-                <input type="date" id="qp-license-expiry" class="f-input" style="width:100%;" />
-              </div>
-              <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Payout Method</label>
-                <select id="qp-payout-method" class="f-input" style="width:100%;">
-                  <option value="">Set later</option>
-                  <option value="bKash">bKash</option>
-                  <option value="Nagad">Nagad</option>
-                  <option value="Bank">Bank Transfer</option>
-                </select>
-              </div>
-            </div>
-            <div>
-              <label class="f-label" style="display:block; margin-bottom:6px;">Payout Account # (Optional)</label>
-              <input type="text" id="qp-payout-account" class="f-input" style="width:100%;" placeholder="017... or Bank Acct" />
-            </div>
-            <div style="border-top:1px solid var(--border-subtle); padding-top:12px; margin-top:4px;">
-              <label style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:0.86rem; cursor:pointer; color:var(--accent);">
-                <input type="checkbox" id="qp-add-car-toggle" checked onchange="document.getElementById('qp-car-section').style.display = this.checked ? 'flex' : 'none';" />
-                <span>+ Create Car Profile &amp; Connect to Vehicle Category</span>
-              </label>
-              <div id="qp-car-section" style="display:flex; flex-direction:column; gap:10px; margin-top:10px; padding:12px; background:var(--bg-elevated); border:1px solid var(--border-subtle); border-radius:10px;">
-                <div class="modal-grid-2">
-                  <div>
-                    <label class="f-label" style="display:block; margin-bottom:6px;">Connect Vehicle Category *</label>
-                    <select id="qp-car-category" class="f-input" style="width:100%;" onchange="window.onQuickPartnerCatChange && window.onQuickPartnerCatChange(this.value)"></select>
-                  </div>
-                  <div>
-                    <label class="f-label" style="display:block; margin-bottom:6px;">Car Make &amp; Model *</label>
-                    <input type="text" id="qp-car-name" class="f-input" style="width:100%;" placeholder="e.g. Toyota Premio 2022" />
-                  </div>
-                </div>
-                <div class="modal-grid-3">
-                  <div>
-                    <label class="f-label" style="display:block; margin-bottom:6px;">Registration Plate</label>
-                    <input type="text" id="qp-car-reg" class="f-input" style="width:100%;" placeholder="Dhaka Metro-Ga 21-4455" />
-                  </div>
-                  <div>
-                    <label class="f-label" style="display:block; margin-bottom:6px;">Seats</label>
-                    <input type="number" id="qp-car-seats" class="f-input" style="width:100%;" value="4" min="1" max="50" />
-                  </div>
-                  <div>
-                    <label class="f-label" style="display:block; margin-bottom:6px;">Base Rate (৳)</label>
-                    <input type="number" id="qp-car-rate" class="f-input" style="width:100%;" value="2000" min="0" />
-                  </div>
-                </div>
-                <div class="modal-grid-2">
-                  <div>
-                    <label class="f-label" style="display:block; margin-bottom:6px;">Year</label>
-                    <input type="text" id="qp-car-year" class="f-input" style="width:100%;" placeholder="2021" />
-                  </div>
-                  <div>
-                    <label class="f-label" style="display:block; margin-bottom:6px;">Color</label>
-                    <input type="text" id="qp-car-color" class="f-input" style="width:100%;" placeholder="Pearl White" />
-                  </div>
-                </div>
-              </div>
-            </div>
-            <button type="button" class="btn btn-outline" onclick="closeQuickPartnerModal()">Cancel</button>
-            <button type="button" class="btn btn-primary" onclick="saveQuickPartnerProfile(this)">Create Verified
-              Profile</button>
           </div>
         </div>
       </div>
@@ -9632,12 +9584,12 @@
 
       if (actList) {
         if (activities.length === 0) {
-          actList.innerHTML = '<div style="color:var(--text-tertiary);font-size:0.85rem;padding:16px;background:var(--bg-elevated);border-radius:6px;border:1px dashed var(--border-strong);text-align:center">No activity events recorded yet.</div>';
+          actList.innerHTML = '<div style="color:var(--text-tertiary);font-size:0.85rem;padding:16px;background:var(--bg-elevated);border-radius:6px;border:1px dashed var(--border-strong);text-align:center">No activity events recorded for this customer yet.</div>';
         } else {
           actList.innerHTML = activities.map(a => {
-            const when = a.createdAt ? new Date(a.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+            const when = a.createdAt ? new Date(a.createdAt).toLocaleString() : 'Recent';
             return `
-              <div style="background:var(--bg-elevated);padding:10px 14px;border-radius:8px;border-left:3px solid var(--accent);font-size:0.82rem;">
+              <div style="background:var(--bg-elevated);padding:10px 12px;border-radius:8px;border:1px solid var(--border-subtle);font-size:0.8rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                   <strong style="color:var(--text-primary);">${escHtml(a.title || a.activityType)}</strong>
                   <span style="font-size:0.7rem;color:var(--text-tertiary);white-space:nowrap;">${escHtml(when)}</span>
@@ -9737,6 +9689,17 @@
         if (s.homepage) {
           const hl = document.getElementById('cms-headline');
           const st = document.getElementById('cms-subtext');
+          if (hl && s.homepage.headline) hl.value = s.homepage.headline;
+          if (st && s.homepage.subtext) st.value = s.homepage.subtext;
+        }
+      } catch (e) { console.warn('Could not load platform settings', e); }
+    }
+
+    window.togglePlatformService = async function (serviceKey, el) {
+      if (!el) return;
+      el.classList.toggle('on');
+      const isOn = el.classList.contains('on');
+      const sub = document.getElementById(`svc-sub-${serviceKey}`);
       if (sub) sub.textContent = isOn ? 'Enabled for homepage' : 'Currently disabled';
       if (window.location.protocol !== 'file:') {
         try {
@@ -11803,6 +11766,10 @@
         const plateText = car.registration || 'Plate N/A';
         const isDetailOpen = Boolean(expandedDetails[car.id]);
 
+        const isFlashCar = car.kycCompleted !== undefined && car.kycCompleted !== null && Number(car.kycCompleted) === 0;
+        const unlockBtn = (!isDeleted && isFlashCar)
+          ? `<button type="button" class="btn btn-primary btn-sm" data-car-id="${safeCid}" onclick="window.adminVerifyFlashEntity && window.adminVerifyFlashEntity({ vehicleId: this.dataset.carId }, this)" title="Admin Override: Verify KYC &amp; Unlock Rides"><i class="ph ph-check-circle"></i> Unlock KYC</button>`
+          : '';
         const actionBtn = isDeleted
           ? `<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                <button type="button" class="btn-view-more" data-car-id="${safeCid}" onclick="toggleInvRowDetail(this.dataset.carId, this)">${isDetailOpen ? 'Hide <i class="ph ph-caret-up"></i>' : 'View More <i class="ph ph-caret-down"></i>'}</button>
@@ -11810,6 +11777,7 @@
                <button class="btn-icon" data-car-id="${safeCid}" onclick="hardDeleteCar(this.dataset.carId)" title="Hard Delete"><i class="ph ph-trash" style="color:var(--danger)"></i></button>
              </div>`
           : `<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+               ${unlockBtn}
                <button type="button" class="btn-view-more" data-car-id="${safeCid}" onclick="toggleInvRowDetail(this.dataset.carId, this)">${isDetailOpen ? 'Hide <i class="ph ph-caret-up"></i>' : 'View More <i class="ph ph-caret-down"></i>'}</button>
                <button class="btn btn-outline btn-sm" data-car-id="${safeCid}" onclick="openVehicleProfileModal(this.dataset.carId)" title="Edit Vehicle Profile & Photo"><i class="ph ph-pencil-simple"></i> Edit</button>
                <button class="btn-icon" data-car-id="${safeCid}" onclick="deleteCar(this.dataset.carId)" title="Delete"><i class="ph ph-trash" style="color:var(--danger)"></i></button>

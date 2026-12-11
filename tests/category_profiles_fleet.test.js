@@ -233,4 +233,38 @@ describe('Category-First Fleet Inventory, Category Profiles & Admin Partner Crea
             await db.execute('DELETE FROM users WHERE id = ?', [fUserId]).catch(() => {});
         }
     });
+
+    test('admin can 1-click verify/unlock a Flash Profile via /api/inventory/admin/verify-flash', async () => {
+
+        const phone = `019${String(Date.now()).slice(-8)}`;
+        const flashRes = await request(app)
+            .post('/api/inventory/admin/partner-profile')
+            .set('Cookie', adminCookie)
+            .send({
+                mode: 'owner_driver',
+                isFlashProfile: true,
+                name: 'Admin Unlock Target',
+                phone,
+                vehicle: { name: 'Prado Admin Unlock', categoryId: 'luxury_prado' }
+            });
+        expect(flashRes.status).toBe(201);
+        const { user, driver, vehicle } = flashRes.body;
+
+        try {
+            const verifyRes = await request(app)
+                .post('/api/inventory/admin/verify-flash')
+                .set('Cookie', adminCookie)
+                .send({ vehicleId: vehicle.id, kycCompleted: true });
+            expect(verifyRes.status).toBe(200);
+            expect(verifyRes.body.kycCompleted).toBe(true);
+
+            const pubInv = await request(app).get('/api/inventory');
+            expect((pubInv.body.data || []).some(v => v.id === vehicle.id)).toBe(true);
+        } finally {
+            await db.execute('DELETE FROM notifications WHERE targetUserId = ?', [user.id]).catch(() => {});
+            await db.execute('DELETE FROM inventory WHERE id = ?', [vehicle.id]).catch(() => {});
+            await db.execute('DELETE FROM drivers WHERE id = ?', [driver.id]).catch(() => {});
+            await db.execute('DELETE FROM users WHERE id = ?', [user.id]).catch(() => {});
+        }
+    });
 });

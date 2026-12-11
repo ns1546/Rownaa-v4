@@ -224,6 +224,10 @@
         border: 1px solid rgba(255,255,255,0.2);
       }
       @media (max-width: 768px) {
+        table.mobile-card-table tr.m-app-list-tr td.rownaa-bulk-td,
+        table.mobile-card-table th.rownaa-bulk-th {
+          display: none !important;
+        }
         #rownaa-bulk-bar {
           bottom: 76px;
           border-radius: 14px;

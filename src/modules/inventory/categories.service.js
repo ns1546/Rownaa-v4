@@ -637,6 +637,87 @@ class CategoriesService {
             vehicle: vehicleObj
         };
     }
+
+    async adminVerifyFlashProfile({ userId = null, driverId = null, vehicleId = null, kycCompleted = true } = {}, adminUser = null) {
+        if (!userId && !driverId && !vehicleId) {
+            throw new AppError('Provide at least one of userId, driverId, or vehicleId.', 400);
+        }
+        const kycVal = kycCompleted ? 1 : 0;
+        const flashVal = kycCompleted ? 0 : 1;
+        let resolvedUserId = userId || null;
+
+        if (!resolvedUserId && vehicleId) {
+            const car = await db.queryOne('SELECT ownerId FROM inventory WHERE id = ?', [vehicleId]);
+            if (car?.ownerId) resolvedUserId = car.ownerId;
+        }
+        if (!resolvedUserId && driverId) {
+            const drv = await db.queryOne('SELECT userId, ownerId FROM drivers WHERE id = ?', [driverId]);
+            resolvedUserId = drv?.userId || drv?.ownerId || null;
+        }
+
+        await db.transaction(async (tx) => {
+            if (resolvedUserId) {
+                await tx.execute(
+                    `UPDATE users SET kycCompleted = ?, isFlashProfile = ?${kycCompleted ? ", status = 'approved'" : ''} WHERE id = ?`,
+                    [kycVal, flashVal, resolvedUserId]
+                );
+                await tx.execute(
+                    `UPDATE drivers SET kycCompleted = ?, isFlashProfile = ?${kycCompleted ? ", approvalStatus = 'approved'" : ''} WHERE userId = ? OR ownerId = ?`,
+                    [kycVal, flashVal, resolvedUserId, resolvedUserId]
+                );
+                await tx.execute(
+                    `UPDATE inventory SET kycCompleted = ?, isFlashProfile = ?${kycCompleted ? ", approvalStatus = 'approved'" : ''} WHERE ownerId = ?`,
+                    [kycVal, flashVal, resolvedUserId]
+                );
+            }
+            if (driverId) {
+                await tx.execute(
+                    `UPDATE drivers SET kycCompleted = ?, isFlashProfile = ?${kycCompleted ? ", approvalStatus = 'approved'" : ''} WHERE id = ?`,
+                    [kycVal, flashVal, driverId]
+                );
+            }
+            if (vehicleId) {
+                await tx.execute(
+                    `UPDATE inventory SET kycCompleted = ?, isFlashProfile = ?${kycCompleted ? ", approvalStatus = 'approved'" : ''} WHERE id = ?`,
+                    [kycVal, flashVal, vehicleId]
+                );
+            }
+        });
+
+        if (resolvedUserId && kycCompleted) {
+            try {
+                await db.execute(
+                    `INSERT INTO notifications (id, targetRole, targetUserId, title, message, type, createdAt)
+                     VALUES (?, 'driver', ?, ?, ?, 'success', ?)`,
+                    [
+                        `notif-${randomUUID().slice(0, 8)}`,
+                        resolvedUserId,
+                        'Account & Vehicle Verified by Admin',
+                        'Your KYC & vehicle profile has been verified by Admin. You are now unlocked for customer bookings.',
+                        new Date().toISOString()
+                    ]
+                );
+            } catch (_) { /* ignore non-critical notif error */ }
+        }
+
+        await cache.delPattern('*');
+        await auditLogger.log({
+            actorId: adminUser?.userId || 'admin',
+            actorRole: 'admin',
+            action: kycCompleted ? 'ADMIN_VERIFY_FLASH_PROFILE' : 'ADMIN_LOCK_FLASH_PROFILE',
+            entityType: 'inventory',
+            entityId: vehicleId || driverId || resolvedUserId,
+            summary: `Admin ${kycCompleted ? 'verified KYC & unlocked' : 'marked KYC pending'} (user=${resolvedUserId || '-'}, driver=${driverId || '-'}, vehicle=${vehicleId || '-'})`
+        });
+
+        return {
+            kycCompleted: Boolean(kycVal),
+            isFlashProfile: Boolean(flashVal),
+            userId: resolvedUserId,
+            driverId,
+            vehicleId
+        };
+    }
 }
 
 module.exports = new CategoriesService();

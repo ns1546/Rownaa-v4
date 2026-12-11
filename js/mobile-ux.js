@@ -497,15 +497,18 @@
   // Auto-Label Cells & 2-Line App List Conversion for Responsive Card Tables (.mobile-card-table)
   function syncTableDataLabels(table) {
     if (!table || table._mSheetSuspend) return;
-    const headers = Array.from(table.querySelectorAll('thead th')).map((th) =>
-      th.textContent.replace(/\s+/g, ' ').trim()
-    );
+    const headers = Array.from(table.querySelectorAll('thead th'))
+      .filter((th) => !th.classList.contains('rownaa-bulk-th'))
+      .map((th) => th.textContent.replace(/\s+/g, ' ').trim());
     if (!headers.length) return;
     const isPricingTbl = Boolean(table.closest('#pnl-pricing'));
     table.querySelectorAll('tbody tr').forEach((row) => {
       if (row.classList.contains('m-sheet-stub') || row.classList.contains('inv-detail-row')) return;
       const cells = Array.from(row.children).filter(
-        (el) => el.tagName === 'TD' && !el.classList.contains('m-row-toggle-cell') && !el.classList.contains('m-row-chevron-cell')
+        (el) => el.tagName === 'TD'
+          && !el.classList.contains('rownaa-bulk-td')
+          && !el.classList.contains('m-row-toggle-cell')
+          && !el.classList.contains('m-row-chevron-cell')
       );
       if (!cells.length) return;
       const isPlaceholder = cells.some((c) => c.hasAttribute('colspan'));
