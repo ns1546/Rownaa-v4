@@ -267,4 +267,76 @@ describe('Category-First Fleet Inventory, Category Profiles & Admin Partner Crea
             await db.execute('DELETE FROM users WHERE id = ?', [user.id]).catch(() => {});
         }
     });
+
+    test('admin official Case 2 onboarding creates Separate Owner + Driver + Car with official KYC & vehicle documents', async () => {
+        const TINY_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+        const ts = String(Date.now()).slice(-7);
+        const res = await request(app)
+            .post('/api/inventory/admin/partner-profile')
+            .set('Cookie', adminCookie)
+            .send({
+                registrationCase: 'case_2',
+                serviceDomain: 'car',
+                isFlashProfile: false,
+                name: 'Case2 Chauffeur',
+                phone: `0171${ts}`,
+                nidNumber: '1991234567890',
+                emergencyName: 'Karim Bhai',
+                emergencyPhone: '01811223344',
+                permanentAddress: 'Comilla Sadar',
+                presentAddress: 'Banani, Dhaka',
+                licenseNumber: 'DK-CASE2-99',
+                licenseType: 'Professional (PSV / Light)',
+                licenseExpiry: '2029-12-31',
+                owner: {
+                    name: 'Case2 Car Owner',
+                    phone: `0191${ts}`,
+                    nidNumber: '1980123456789'
+                },
+                documents: {
+                    photo: TINY_PNG,
+                    nidFront: TINY_PNG,
+                    nidBack: TINY_PNG,
+                    licensePhoto: TINY_PNG,
+                    ownerPhoto: TINY_PNG,
+                    ownerNidFront: TINY_PNG
+                },
+                vehicle: {
+                    name: 'Toyota Premio Case2',
+                    categoryId: 'sedan_standard',
+                    registration: 'Dhaka Metro-Ga 55-9900',
+                    year: '2022',
+                    color: 'Pearl White',
+                    photos: [TINY_PNG],
+                    documents: {
+                        blueBook: { photo: TINY_PNG, status: 'verified' },
+                        fitness: { photo: TINY_PNG, status: 'verified' },
+                        taxToken: { photo: TINY_PNG, status: 'verified' }
+                    }
+                }
+            });
+        expect(res.status).toBe(201);
+        expect(res.body.registrationCase).toBe('case_2');
+        expect(res.body.owner).toBeTruthy();
+        expect(res.body.driver).toBeTruthy();
+        expect(res.body.vehicle).toBeTruthy();
+
+        const drvRow = await db.queryOne('SELECT registrationCase, nidFront, licensePhoto, emergencyContact FROM drivers WHERE id = ?', [res.body.driver.id]);
+        const vehRow = await db.queryOne('SELECT registrationCase, documentsJson, photosJson, ownerId, primaryDriverId FROM inventory WHERE id = ?', [res.body.vehicle.id]);
+
+        try {
+            expect(drvRow.registrationCase).toBe('case_2');
+            expect(drvRow.nidFront).toBe(TINY_PNG);
+            expect(drvRow.licensePhoto).toBe(TINY_PNG);
+            expect(drvRow.emergencyContact).toBe('Karim Bhai');
+            expect(vehRow.registrationCase).toBe('case_2');
+            expect(vehRow.ownerId).toBe(res.body.owner.id);
+            expect(vehRow.primaryDriverId).toBe(res.body.driver.id);
+            expect(JSON.parse(vehRow.documentsJson).blueBook.photo).toBe(TINY_PNG);
+        } finally {
+            await db.execute('DELETE FROM inventory WHERE id = ?', [res.body.vehicle.id]).catch(() => {});
+            await db.execute('DELETE FROM drivers WHERE id = ?', [res.body.driver.id]).catch(() => {});
+            await db.execute('DELETE FROM users WHERE phone IN (?, ?)', [`0171${ts}`, `0191${ts}`]).catch(() => {});
+        }
+    });
 });

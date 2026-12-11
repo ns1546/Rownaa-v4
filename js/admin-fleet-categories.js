@@ -11,7 +11,12 @@
     editingCategoryId: null,
     selectedCategoryFilterId: null,
     qpCurrentStep: 1,
-    pendingCategoryImageDataUrl: ''
+    pendingCategoryImageDataUrl: '',
+    qpDocs: {},
+    qpCarFront: '',
+    qpCarDocs: {},
+    vehDocs: {},
+    vehExtraPhotos: []
   };
 
   function esc(str) {
@@ -256,20 +261,38 @@
     if (!state.categories.length) {
       try { await fetchCategories(true); } catch (_) {}
     }
+    state.qpDocs = {};
+    state.qpCarFront = '';
+    state.qpCarDocs = {};
+    const defaultCase = defaultMode === 'owner' ? 'case_3' : (defaultMode === 'driver' ? 'case_2' : 'case_1');
+    const caseSel = document.getElementById('qp-case');
+    if (caseSel) caseSel.value = defaultCase;
     document.getElementById('qp-mode').value = defaultMode;
+    if (document.getElementById('qp-domain')) document.getElementById('qp-domain').value = 'car';
     document.getElementById('qp-flash-mode').value = 'flash';
     document.getElementById('qp-name').value = '';
     document.getElementById('qp-phone').value = '';
     document.getElementById('qp-email').value = '';
+    if (document.getElementById('qp-emergency-name')) document.getElementById('qp-emergency-name').value = '';
     document.getElementById('qp-emergency-phone').value = '';
     document.getElementById('qp-license').value = '';
     document.getElementById('qp-license-expiry').value = '';
     document.getElementById('qp-nid').value = '';
+    if (document.getElementById('qp-tin')) document.getElementById('qp-tin').value = '';
+    if (document.getElementById('qp-perm-addr')) document.getElementById('qp-perm-addr').value = '';
+    if (document.getElementById('qp-pres-addr')) document.getElementById('qp-pres-addr').value = '';
     document.getElementById('qp-org').value = '';
+    if (document.getElementById('qp-trade-license')) document.getElementById('qp-trade-license').value = '';
+    if (document.getElementById('qp-trade-expiry')) document.getElementById('qp-trade-expiry').value = '';
+    if (document.getElementById('qp-office-addr')) document.getElementById('qp-office-addr').value = '';
+    if (document.getElementById('qp-owner-name')) document.getElementById('qp-owner-name').value = '';
+    if (document.getElementById('qp-owner-phone')) document.getElementById('qp-owner-phone').value = '';
+    if (document.getElementById('qp-owner-nid')) document.getElementById('qp-owner-nid').value = '';
     document.getElementById('qp-zone').value = 'Dhaka';
     document.getElementById('qp-password').value = '';
     document.getElementById('qp-payout-method').value = '';
     document.getElementById('qp-payout-account').value = '';
+    document.querySelectorAll('[id^="qpdoc-lbl-"]').forEach(el => { el.textContent = ''; });
 
     const addCarCb = document.getElementById('qp-add-car-toggle');
     const carSec = document.getElementById('qp-car-section');
@@ -286,15 +309,65 @@
     document.getElementById('qp-car-reg').value = '';
     document.getElementById('qp-car-year').value = '';
     document.getElementById('qp-car-color').value = '';
+    window.onQuickPartnerCaseChange(defaultCase);
     window.setQuickPartnerStep(1);
 
     modal.style.display = 'flex';
   };
 
+  window.onQuickPartnerCaseChange = function (regCase) {
+    const c2Box = document.getElementById('qp-case2-owner-box');
+    const c3Box = document.getElementById('qp-case3-org-box');
+    const ownDocs = document.getElementById('qp-owner-docs-box');
+    const modeInput = document.getElementById('qp-mode');
+    if (c2Box) c2Box.style.display = regCase === 'case_2' ? 'block' : 'none';
+    if (c3Box) c3Box.style.display = regCase === 'case_3' ? 'block' : 'none';
+    if (ownDocs) ownDocs.style.display = (regCase === 'case_2' || regCase === 'case_3') ? 'block' : 'none';
+    if (modeInput) modeInput.value = regCase === 'case_1' ? 'owner_driver' : (regCase === 'case_3' ? 'owner' : 'driver');
+  };
+
+  window.handleAdminDocUpload = function (input, scope, key, labelId) {
+    const file = input?.files?.[0];
+    if (!file) return;
+    if (file.size > 6 * 1024 * 1024) {
+      alert('Document file must be under 6 MB.');
+      input.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      if (scope === 'qp') state.qpDocs[key] = dataUrl;
+      else if (scope === 'qpCar') state.qpCarFront = dataUrl;
+      else if (scope === 'qpCarDoc') state.qpCarDocs[key] = { photo: dataUrl, status: 'verified', renewedAt: new Date().toISOString() };
+      else if (scope === 'veh') state.vehDocs[key] = { ...(state.vehDocs[key] || {}), photo: dataUrl, status: 'verified', renewedAt: new Date().toISOString() };
+      const lbl = labelId ? document.getElementById(labelId) : null;
+      if (lbl) lbl.textContent = '✓ Uploaded';
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.handleAdminExtraPhotosUpload = function (input, scope, labelId) {
+    const files = Array.from(input?.files || []).slice(0, 4);
+    if (!files.length) return;
+    Promise.all(files.map(f => new Promise((resolve) => {
+      if (f.size > 5 * 1024 * 1024) return resolve(null);
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result || ''));
+      r.onerror = () => resolve(null);
+      r.readAsDataURL(f);
+    }))).then(urls => {
+      const valid = urls.filter(Boolean);
+      if (scope === 'veh') state.vehExtraPhotos = valid;
+      const lbl = labelId ? document.getElementById(labelId) : null;
+      if (lbl && valid.length) lbl.textContent = `✓ ${valid.length} photo(s)`;
+    });
+  };
+
   window.setQuickPartnerStep = function (step = 1) {
-    const n = Math.max(1, Math.min(3, parseInt(step, 10) || 1));
+    const n = Math.max(1, Math.min(4, parseInt(step, 10) || 1));
     state.qpCurrentStep = n;
-    [1, 2, 3].forEach(idx => {
+    [1, 2, 3, 4].forEach(idx => {
       const pane = document.getElementById(`qp-step-${idx}`);
       if (pane) pane.style.display = idx === n ? 'flex' : 'none';
       const pill = document.querySelector(`.qp-step-pill[data-qp-step="${idx}"]`);
@@ -307,8 +380,8 @@
     const nextBtn = document.getElementById('qp-btn-next');
     const saveBtn = document.getElementById('qp-btn-save');
     if (prevBtn) prevBtn.style.display = n > 1 ? 'inline-flex' : 'none';
-    if (nextBtn) nextBtn.style.display = n < 3 ? 'inline-flex' : 'none';
-    if (saveBtn) saveBtn.style.display = n === 3 ? 'inline-flex' : 'none';
+    if (nextBtn) nextBtn.style.display = n < 4 ? 'inline-flex' : 'none';
+    if (saveBtn) saveBtn.style.display = n === 4 ? 'inline-flex' : 'none';
   };
 
   window.stepQuickPartner = function (delta) {
@@ -364,6 +437,7 @@
       return alert('Full name and a valid phone number are required.');
     }
 
+    const regCase = document.getElementById('qp-case')?.value || 'case_1';
     const isFlash = (document.getElementById('qp-flash-mode')?.value || 'flash') === 'flash';
     const addCar = Boolean(document.getElementById('qp-add-car-toggle')?.checked);
     let vehicle = null;
@@ -378,25 +452,47 @@
         seats: parseInt(document.getElementById('qp-car-seats')?.value || '4', 10) || 4,
         baseRate: Number(document.getElementById('qp-car-rate')?.value || 2000),
         year: (document.getElementById('qp-car-year')?.value || '').trim() || undefined,
-        color: (document.getElementById('qp-car-color')?.value || '').trim() || undefined
+        color: (document.getElementById('qp-car-color')?.value || '').trim() || undefined,
+        image: state.qpCarFront || undefined,
+        photos: state.qpCarFront ? [state.qpCarFront] : undefined,
+        documents: Object.keys(state.qpCarDocs || {}).length ? state.qpCarDocs : undefined
       };
     }
 
+    const ownerName = (document.getElementById('qp-owner-name')?.value || '').trim();
+    const ownerPhone = (document.getElementById('qp-owner-phone')?.value || '').trim();
+    const ownerObj = (regCase === 'case_2' && ownerName && ownerPhone)
+      ? { name: ownerName, phone: ownerPhone, nidNumber: (document.getElementById('qp-owner-nid')?.value || '').trim() || undefined }
+      : undefined;
+
     const payload = {
       mode: document.getElementById('qp-mode')?.value || 'owner_driver',
+      registrationCase: regCase,
+      serviceDomain: document.getElementById('qp-domain')?.value || 'car',
       isFlashProfile: isFlash,
       name,
       phone,
       email: (document.getElementById('qp-email')?.value || '').trim() || undefined,
+      emergencyName: (document.getElementById('qp-emergency-name')?.value || '').trim() || undefined,
       emergencyPhone: (document.getElementById('qp-emergency-phone')?.value || '').trim() || undefined,
+      permanentAddress: (document.getElementById('qp-perm-addr')?.value || '').trim() || undefined,
+      presentAddress: (document.getElementById('qp-pres-addr')?.value || '').trim() || undefined,
       licenseNumber: (document.getElementById('qp-license')?.value || '').trim() || undefined,
+      licenseType: document.getElementById('qp-license-type')?.value || undefined,
       licenseExpiry: (document.getElementById('qp-license-expiry')?.value || '').trim() || undefined,
+      experienceYears: document.getElementById('qp-exp-years')?.value || undefined,
       nidNumber: (document.getElementById('qp-nid')?.value || '').trim() || undefined,
+      tinNumber: (document.getElementById('qp-tin')?.value || '').trim() || undefined,
       organizationName: (document.getElementById('qp-org')?.value || '').trim() || undefined,
+      tradeLicenseNumber: (document.getElementById('qp-trade-license')?.value || '').trim() || undefined,
+      tradeLicenseExpiry: (document.getElementById('qp-trade-expiry')?.value || '').trim() || undefined,
+      officeAddress: (document.getElementById('qp-office-addr')?.value || '').trim() || undefined,
       zones: (document.getElementById('qp-zone')?.value || 'Dhaka').trim(),
       password: (document.getElementById('qp-password')?.value || '').trim() || undefined,
       payoutMethod: (document.getElementById('qp-payout-method')?.value || '').trim() || undefined,
       payoutAccount: (document.getElementById('qp-payout-account')?.value || '').trim() || undefined,
+      owner: ownerObj,
+      documents: Object.keys(state.qpDocs || {}).length ? state.qpDocs : undefined,
       status: 'approved',
       vehicle
     };
@@ -507,6 +603,17 @@
     if (kycCb) {
       kycCb.checked = car ? (car.kycCompleted === undefined || car.kycCompleted === null || Boolean(Number(car.kycCompleted))) : true;
     }
+    state.vehDocs = (car?.documents && typeof car.documents === 'object') ? { ...car.documents } : {};
+    state.vehExtraPhotos = Array.isArray(car?.photos) ? car.photos.slice(1) : [];
+    if (document.getElementById('veh-prof-case')) document.getElementById('veh-prof-case').value = car?.registrationCase || 'case_1';
+    if (document.getElementById('veh-prof-year')) document.getElementById('veh-prof-year').value = car?.year || '';
+    if (document.getElementById('veh-prof-color')) document.getElementById('veh-prof-color').value = car?.color || '';
+    ['blueBook', 'fitness', 'taxToken', 'insurance', 'routePermit'].forEach(k => {
+      const lbl = document.getElementById(`vdoc-lbl-${k}`);
+      if (lbl) lbl.textContent = state.vehDocs[k]?.photo ? '✓ On File' : '';
+    });
+    const exLbl = document.getElementById('vdoc-lbl-extraPhotos');
+    if (exLbl) exLbl.textContent = state.vehExtraPhotos.length ? `✓ ${state.vehExtraPhotos.length} photo(s)` : '';
 
     modal.style.display = 'flex';
   };
@@ -548,16 +655,23 @@
     const tagsRaw = (document.getElementById('veh-prof-tags')?.value || 'hourly, airport, intercity, tour');
     const serviceTags = tagsRaw.split(',').map(s => s.trim()).filter(Boolean);
 
+    const mainImg = (document.getElementById('veh-prof-image')?.value || '').trim() || matchedCat?.image || 'assets/real/toyota-premio.jpg';
+    const allPhotos = [mainImg, ...(state.vehExtraPhotos || [])].filter(Boolean);
     const payload = {
       name,
       category: matchedCat ? matchedCat.name : catKey,
       categoryId: matchedCat ? matchedCat.id : undefined,
       vehicleType: matchedCat?.domain === 'ambulance' ? 'ambulance' : 'car',
+      registrationCase: document.getElementById('veh-prof-case')?.value || 'case_1',
+      year: (document.getElementById('veh-prof-year')?.value || '').trim() || undefined,
+      color: (document.getElementById('veh-prof-color')?.value || '').trim() || undefined,
       baseRate: Number(document.getElementById('veh-prof-rate')?.value || 2000),
       seats: parseInt(document.getElementById('veh-prof-seats')?.value || '4', 10) || 4,
       bags: parseInt(document.getElementById('veh-prof-bags')?.value || '2', 10) || 2,
       registration: (document.getElementById('veh-prof-reg')?.value || '').trim() || 'DHAKA METRO',
-      image: (document.getElementById('veh-prof-image')?.value || '').trim() || matchedCat?.image || 'assets/real/toyota-premio.jpg',
+      image: mainImg,
+      photos: allPhotos,
+      documents: Object.keys(state.vehDocs || {}).length ? state.vehDocs : undefined,
       serviceTags,
       ownerId,
       primaryDriverId,

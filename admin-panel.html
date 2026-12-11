@@ -18,7 +18,36 @@
       visibility: hidden !important;
       opacity: 0 !important;
     }
-  </style>
+  
+    html[data-theme="light"] #admin-book-sort {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-color: rgba(15, 23, 42, 0.16) !important;
+      color-scheme: light;
+    }
+    html[data-theme="light"] #pnl-books table.mobile-card-table tr.m-app-list-tr {
+      background: #ffffff !important;
+      border: 1px solid rgba(15, 23, 42, 0.12) !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #pnl-books table.mobile-card-table tr.m-app-list-tr td.m-primary-cell,
+    html[data-theme="light"] #pnl-books table.mobile-card-table tr.m-app-list-tr td.m-primary-cell .um-name,
+    html[data-theme="light"] #pnl-books table.mobile-card-table tr.m-app-list-tr td.m-primary-cell .um-sub,
+    html[data-theme="light"] #pnl-books table.mobile-card-table tr.m-app-list-tr td.m-sub-cell,
+    html[data-theme="light"] #pnl-books table.mobile-card-table tr.m-app-list-tr td.m-sub-cell .um-name,
+    html[data-theme="light"] #pnl-books table.mobile-card-table tr.m-app-list-tr td.m-sub-cell .um-sub,
+    html[data-theme="light"] #pnl-books table.mobile-card-table tr.m-app-list-tr td.m-detail-cell,
+    html[data-theme="light"] #pnl-books table.mobile-card-table tr.m-app-list-tr td.m-detail-cell .um-sub,
+    html[data-theme="light"] #pnl-books table.mobile-card-table tr.m-app-list-tr td.m-detail-cell div,
+    html[data-theme="light"] #pnl-books table.mobile-card-table tr.m-app-list-tr td a[href^="tel:"] {
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #pnl-books table.mobile-card-table tr.m-app-list-tr td.m-sub-cell button.btn-outline {
+      color: #0f172a !important;
+      border-color: rgba(15, 23, 42, 0.2) !important;
+      background: #f8fafc !important;
+    }
+</style>
   <script>
     if (typeof window !== 'undefined' && window.location && window.location.protocol !== 'file:' && !window._IS_TEST_ENV) {
       document.documentElement.classList.add('auth-checking');
@@ -106,7 +135,7 @@
   <script src="js/admin-email-engine.js?v=2" defer></script>
   <script src="js/admin-ads-engine.js?v=2" defer></script>
   <script src="js/admin-export-vault.js?v=1" defer></script>
-  <script src="js/admin-universe-dispatch.js?v=1" defer></script>
+  <script src="js/admin-universe-dispatch.js?v=1"></script>
   <script src="js/admin-trash-vault.js?v=1" defer></script>
   <script src="js/admin-fleet-categories.js?v=1" defer></script>
   <script type="module" src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -1423,16 +1452,56 @@
       }
 
       .top-header {
-        padding: 0 14px;
+        padding: 0 12px;
+        gap: 8px;
       }
 
-      .header-title {
-        font-size: 0.92rem;
-        max-width: 44vw;
+      .top-header .btn-header-action {
+        display: none !important;
+      }
+
+      .top-header .header-title {
+        min-width: 0;
+        flex: 1 1 auto;
+        max-width: none;
+        font-size: 0.9rem !important;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
         gap: 6px;
+      }
+
+      #pnl-books table.mobile-card-table tr.m-app-list-tr {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+        position: relative !important;
+        padding: 12px 14px !important;
+      }
+
+      #pnl-books table.mobile-card-table tr.m-app-list-tr td {
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+      }
+
+      #pnl-books table.mobile-card-table tr.m-app-list-tr td .user-meta {
+        gap: 2px !important;
+      }
+
+      #pnl-books table.mobile-card-table tr.m-app-list-tr td.m-detail-cell[data-label="Schedule & Driver"] {
+        display: block !important;
+        font-size: 0.78rem !important;
+        padding-top: 4px !important;
+        border-top: 1px dashed var(--border-subtle) !important;
+      }
+
+      #pnl-books table.mobile-card-table tr.m-app-list-tr td.m-row-chevron-cell {
+        position: absolute !important;
+        top: 10px !important;
+        right: 10px !important;
+        width: auto !important;
       }
 
       #pnl-dash .page-heading {
@@ -5103,12 +5172,45 @@
                 </select>
               </div>
             </div>
-            <div style="margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-elevated);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div class="modal-grid-3" style="margin-top:10px;">
               <div>
-                <div style="font-size:0.82rem;font-weight:700;color:var(--text-primary);">Admin Override: KYC Verified &amp; Customer Dispatch Ready</div>
-                <div style="font-size:0.72rem;color:var(--text-tertiary);">Uncheck to lock a Flash car until driver submits KYC documents.</div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Registration Case</label>
+                <select id="veh-prof-case" class="f-input" style="width:100%;">
+                  <option value="case_1">Case 1: Owner-Driver</option>
+                  <option value="case_2">Case 2: Separate Owner + Driver</option>
+                  <option value="case_3">Case 3: Fleet Organization</option>
+                </select>
               </div>
-              <input type="checkbox" id="veh-prof-kyc" checked style="width:18px;height:18px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;" />
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Model Year</label>
+                <input type="text" id="veh-prof-year" class="f-input" style="width:100%;" placeholder="2022" />
+              </div>
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:6px;">Color</label>
+                <input type="text" id="veh-prof-color" class="f-input" style="width:100%;" placeholder="Pearl White" />
+              </div>
+            </div>
+            <div style="margin-top:12px;padding:12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-elevated);">
+              <div style="font-size:0.8rem;font-weight:700;color:var(--accent);margin-bottom:8px;">Official Vehicle Legal Documents (Matches Owner/Driver Form)</div>
+              <div class="modal-grid-2" style="gap:8px;">
+                <div><label class="f-label" style="font-size:0.72rem;">Blue Book / Reg Paper <span id="vdoc-lbl-blueBook" style="color:var(--text-tertiary);"></span></label><input type="file" accept="image/*,.pdf" class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminDocUpload(this, 'veh', 'blueBook', 'vdoc-lbl-blueBook')" /></div>
+                <div><label class="f-label" style="font-size:0.72rem;">Fitness Certificate <span id="vdoc-lbl-fitness" style="color:var(--text-tertiary);"></span></label><input type="file" accept="image/*,.pdf" class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminDocUpload(this, 'veh', 'fitness', 'vdoc-lbl-fitness')" /></div>
+                <div><label class="f-label" style="font-size:0.72rem;">Tax Token <span id="vdoc-lbl-taxToken" style="color:var(--text-tertiary);"></span></label><input type="file" accept="image/*,.pdf" class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminDocUpload(this, 'veh', 'taxToken', 'vdoc-lbl-taxToken')" /></div>
+                <div><label class="f-label" style="font-size:0.72rem;">Commercial Insurance <span id="vdoc-lbl-insurance" style="color:var(--text-tertiary);"></span></label><input type="file" accept="image/*,.pdf" class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminDocUpload(this, 'veh', 'insurance', 'vdoc-lbl-insurance')" /></div>
+                <div><label class="f-label" style="font-size:0.72rem;">Route Permit <span id="vdoc-lbl-routePermit" style="color:var(--text-tertiary);"></span></label><input type="file" accept="image/*,.pdf" class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminDocUpload(this, 'veh', 'routePermit', 'vdoc-lbl-routePermit')" /></div>
+                <div><label class="f-label" style="font-size:0.72rem;">Side / Inside Photos <span id="vdoc-lbl-extraPhotos" style="color:var(--text-tertiary);"></span></label><input type="file" accept="image/*" multiple class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminExtraPhotosUpload(this, 'veh', 'vdoc-lbl-extraPhotos')" /></div>
+              </div>
+            </div>
+            <div
+              style="margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-elevated);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <div style="font-size:0.82rem;font-weight:700;color:var(--text-primary);">Admin Override: KYC Verified
+                  &amp; Customer Dispatch Ready</div>
+                <div style="font-size:0.72rem;color:var(--text-tertiary);">Uncheck to lock a Flash car until driver
+                  submits KYC documents.</div>
+              </div>
+              <input type="checkbox" id="veh-prof-kyc" checked
+                style="width:18px;height:18px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;" />
             </div>
           </div>
 
@@ -5214,96 +5316,121 @@
       <div id="quickPartnerModal" onclick="if(event.target===this)closeQuickPartnerModal()"
         style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(8px); z-index:9999; align-items:center; justify-content:center; padding:20px; overflow-y:auto;">
         <div
-          style="background:var(--bg-panel); border:1px solid var(--border-strong); border-radius:var(--border-rad); padding:26px; width:100%; max-width:560px; max-height:90dvh; overflow-y:auto;">
+          style="background:var(--bg-panel); border:1px solid var(--border-strong); border-radius:var(--border-rad); padding:26px; width:100%; max-width:640px; max-height:92dvh; overflow-y:auto;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <div>
-              <h3 style="font-family:var(--font-display); font-size:1.18rem; font-weight:800; margin:0;">Guided Driver / Owner Onboarding</h3>
-              <div style="font-size:0.76rem; color:var(--text-tertiary); margin-top:2px;">Create Flash or Full KYC-verified partner + optional Car Profile in 3 quick steps.</div>
+              <h3 style="font-family:var(--font-display); font-size:1.18rem; font-weight:800; margin:0;">Official 3-Case Driver / Owner Onboarding</h3>
+              <div style="font-size:0.76rem; color:var(--text-tertiary); margin-top:2px;">Follows the exact Case 1 / Case 2 / Case 3 registration &amp; KYC document flow.</div>
             </div>
             <button type="button" class="btn-icon" aria-label="Close partner modal" style="border:none;"
               onclick="closeQuickPartnerModal()"><i class="ph ph-x"></i></button>
           </div>
 
-          <div id="qp-stepper-bar" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-bottom:16px;">
-            <button type="button" class="btn btn-sm qp-step-pill active" data-qp-step="1" onclick="setQuickPartnerStep(1)" style="justify-content:center; font-size:0.75rem;">1. Role &amp; Mode</button>
-            <button type="button" class="btn btn-sm btn-outline qp-step-pill" data-qp-step="2" onclick="setQuickPartnerStep(2)" style="justify-content:center; font-size:0.75rem;">2. KYC Details</button>
-            <button type="button" class="btn btn-sm btn-outline qp-step-pill" data-qp-step="3" onclick="setQuickPartnerStep(3)" style="justify-content:center; font-size:0.75rem;">3. Car &amp; Category</button>
+          <div id="qp-stepper-bar" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; margin-bottom:16px;">
+            <button type="button" class="btn btn-sm qp-step-pill active" data-qp-step="1" onclick="setQuickPartnerStep(1)" style="justify-content:center; font-size:0.72rem;">1. Case &amp; Identity</button>
+            <button type="button" class="btn btn-sm btn-outline qp-step-pill" data-qp-step="2" onclick="setQuickPartnerStep(2)" style="justify-content:center; font-size:0.72rem;">2. License &amp; Payout</button>
+            <button type="button" class="btn btn-sm btn-outline qp-step-pill" data-qp-step="3" onclick="setQuickPartnerStep(3)" style="justify-content:center; font-size:0.72rem;">3. KYC Docs</button>
+            <button type="button" class="btn btn-sm btn-outline qp-step-pill" data-qp-step="4" onclick="setQuickPartnerStep(4)" style="justify-content:center; font-size:0.72rem;">4. Car &amp; Legal</button>
           </div>
 
-          <div id="qp-step-1" class="qp-step-pane" style="display:flex; flex-direction:column; gap:12px;">
-            <div class="modal-grid-2">
+          <div id="qp-step-1" class="qp-step-pane" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="modal-grid-3">
               <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Account Type *</label>
-                <select id="qp-mode" class="f-input" style="width:100%;">
-                  <option value="owner_driver">Solo Owner-Driver (Chauffeur &amp; Owner)</option>
-                  <option value="owner">Fleet Owner Only</option>
-                  <option value="driver">Chauffeur Driver Only</option>
+                <label class="f-label" style="display:block; margin-bottom:4px;">Registration Case *</label>
+                <select id="qp-case" class="f-input" style="width:100%;" onchange="window.onQuickPartnerCaseChange && window.onQuickPartnerCaseChange(this.value)">
+                  <option value="case_1">Case 1: Solo Owner-Driver</option>
+                  <option value="case_2">Case 2: Separate Owner + Driver</option>
+                  <option value="case_3">Case 3: Fleet Organization</option>
+                </select>
+                <input type="hidden" id="qp-mode" value="owner_driver" />
+              </div>
+              <div>
+                <label class="f-label" style="display:block; margin-bottom:4px;">Service Domain</label>
+                <select id="qp-domain" class="f-input" style="width:100%;">
+                  <option value="car">Car Rental</option>
+                  <option value="ambulance">Ambulance</option>
+                  <option value="both">Both</option>
                 </select>
               </div>
               <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Profile Verification Mode</label>
+                <label class="f-label" style="display:block; margin-bottom:4px;">Verification Mode</label>
                 <select id="qp-flash-mode" class="f-input" style="width:100%;">
                   <option value="flash" selected>⚡ Flash Profile (KYC Pending)</option>
                   <option value="full">✓ Full Verified (Ready Now)</option>
                 </select>
               </div>
             </div>
-            <div class="modal-grid-2">
-              <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Full Name *</label>
-                <input type="text" id="qp-name" class="f-input" style="width:100%;" placeholder="e.g. Md. Karim Uddin" />
-              </div>
-              <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Phone Number *</label>
-                <input type="text" id="qp-phone" class="f-input" style="width:100%;" placeholder="017XXXXXXXX" />
+
+            <div id="qp-case2-owner-box" style="display:none; padding:10px; border-radius:10px; border:1px solid rgba(56,189,248,0.3); background:rgba(56,189,248,0.06);">
+              <div style="font-size:0.76rem; font-weight:800; color:#38bdf8; margin-bottom:6px;">Car Owner Details (Case 2)</div>
+              <div class="modal-grid-3">
+                <div><label class="f-label" style="font-size:0.72rem;">Owner Name *</label><input type="text" id="qp-owner-name" class="f-input" style="width:100%;" placeholder="Owner full name" /></div>
+                <div><label class="f-label" style="font-size:0.72rem;">Owner Phone *</label><input type="text" id="qp-owner-phone" class="f-input" style="width:100%;" placeholder="017XXXXXXXX" /></div>
+                <div><label class="f-label" style="font-size:0.72rem;">Owner NID</label><input type="text" id="qp-owner-nid" class="f-input" style="width:100%;" placeholder="Owner NID" /></div>
               </div>
             </div>
+
+            <div id="qp-case3-org-box" style="display:none; padding:10px; border-radius:10px; border:1px solid rgba(212,255,0,0.3); background:rgba(212,255,0,0.05);">
+              <div style="font-size:0.76rem; font-weight:800; color:var(--accent); margin-bottom:6px;">Rental Organization / Company Details (Case 3)</div>
+              <div class="modal-grid-2">
+                <div><label class="f-label" style="font-size:0.72rem;">Organization Name *</label><input type="text" id="qp-org" class="f-input" style="width:100%;" placeholder="e.g. Dhaka Prime Motors" /></div>
+                <div><label class="f-label" style="font-size:0.72rem;">Trade License #</label><input type="text" id="qp-trade-license" class="f-input" style="width:100%;" placeholder="TRAD/DSCC/..." /></div>
+                <div><label class="f-label" style="font-size:0.72rem;">Trade License Expiry</label><input type="date" id="qp-trade-expiry" class="f-input" style="width:100%;" /></div>
+                <div><label class="f-label" style="font-size:0.72rem;">Office Address</label><input type="text" id="qp-office-addr" class="f-input" style="width:100%;" placeholder="Company office address" /></div>
+              </div>
+            </div>
+
+            <div style="font-size:0.76rem; font-weight:700; color:var(--text-secondary); margin-top:2px;">Driver / Primary Legal Identity (Matches Registration Step 1)</div>
             <div class="modal-grid-2">
-              <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Email (Optional)</label>
-                <input type="email" id="qp-email" class="f-input" style="width:100%;" placeholder="driver@example.com" />
-              </div>
-              <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Initial Password (Optional)</label>
-                <input type="password" id="qp-password" class="f-input" style="width:100%;" placeholder="Auto-generated if blank" />
-              </div>
+              <div><label class="f-label" style="font-size:0.74rem;">Full Legal Name *</label><input type="text" id="qp-name" class="f-input" style="width:100%;" placeholder="As on NID / Smart Card" /></div>
+              <div><label class="f-label" style="font-size:0.74rem;">Mobile Number (WhatsApp) *</label><input type="text" id="qp-phone" class="f-input" style="width:100%;" placeholder="017XXXXXXXX" /></div>
+            </div>
+            <div class="modal-grid-3">
+              <div><label class="f-label" style="font-size:0.74rem;">NID / Smart Card #</label><input type="text" id="qp-nid" class="f-input" style="width:100%;" placeholder="10/13/17 digit NID" /></div>
+              <div><label class="f-label" style="font-size:0.74rem;">TIN Number (Optional)</label><input type="text" id="qp-tin" class="f-input" style="width:100%;" placeholder="12-digit e-TIN" /></div>
+              <div><label class="f-label" style="font-size:0.74rem;">City / Hub Zone</label><input type="text" id="qp-zone" class="f-input" style="width:100%;" value="Dhaka" /></div>
+            </div>
+            <div class="modal-grid-2">
+              <div><label class="f-label" style="font-size:0.74rem;">Permanent Address</label><input type="text" id="qp-perm-addr" class="f-input" style="width:100%;" placeholder="Village/Post, Thana, District" /></div>
+              <div><label class="f-label" style="font-size:0.74rem;">Present Address</label><input type="text" id="qp-pres-addr" class="f-input" style="width:100%;" placeholder="House, Road, Area" /></div>
+            </div>
+            <div class="modal-grid-2">
+              <div><label class="f-label" style="font-size:0.74rem;">Email (Optional)</label><input type="email" id="qp-email" class="f-input" style="width:100%;" placeholder="driver@example.com" /></div>
+              <div><label class="f-label" style="font-size:0.74rem;">Initial Password (Optional)</label><input type="password" id="qp-password" class="f-input" style="width:100%;" placeholder="Auto-generated if blank" /></div>
             </div>
           </div>
 
-          <div id="qp-step-2" class="qp-step-pane" style="display:none; flex-direction:column; gap:12px;">
+          <div id="qp-step-2" class="qp-step-pane" style="display:none; flex-direction:column; gap:10px;">
             <div class="modal-grid-2">
+              <div><label class="f-label" style="font-size:0.74rem;">BRTA Driving License #</label><input type="text" id="qp-license" class="f-input" style="width:100%;" placeholder="e.g. DK0129..." /></div>
               <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Driving License #</label>
-                <input type="text" id="qp-license" class="f-input" style="width:100%;" placeholder="DL-DH-..." />
-              </div>
-              <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">License Expiry</label>
-                <input type="date" id="qp-license-expiry" class="f-input" style="width:100%;" />
+                <label class="f-label" style="font-size:0.74rem;">License Classification</label>
+                <select id="qp-license-type" class="f-input" style="width:100%;">
+                  <option value="Professional (PSV / Light)">Professional (PSV / Light)</option>
+                  <option value="Professional (Medium / Heavy)">Professional (Medium / Heavy)</option>
+                  <option value="Non-Professional">Non-Professional</option>
+                </select>
               </div>
             </div>
             <div class="modal-grid-2">
+              <div><label class="f-label" style="font-size:0.74rem;">License Expiration Date</label><input type="date" id="qp-license-expiry" class="f-input" style="width:100%;" /></div>
               <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">NID Number</label>
-                <input type="text" id="qp-nid" class="f-input" style="width:100%;" placeholder="10 or 17 digit NID" />
-              </div>
-              <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Emergency Phone</label>
-                <input type="text" id="qp-emergency-phone" class="f-input" style="width:100%;" placeholder="018XXXXXXXX" />
-              </div>
-            </div>
-            <div class="modal-grid-2">
-              <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Organization Name (Optional)</label>
-                <input type="text" id="qp-org" class="f-input" style="width:100%;" placeholder="e.g. Dhaka Prime Motors" />
-              </div>
-              <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">City / Hub Zone</label>
-                <input type="text" id="qp-zone" class="f-input" style="width:100%;" value="Dhaka" />
+                <label class="f-label" style="font-size:0.74rem;">Commercial Experience</label>
+                <select id="qp-exp-years" class="f-input" style="width:100%;">
+                  <option value="3-5 Years">3-5 Years</option>
+                  <option value="1-2 Years">1-2 Years</option>
+                  <option value="5-10 Years">5-10 Years</option>
+                  <option value="10+ Years">10+ Years</option>
+                </select>
               </div>
             </div>
             <div class="modal-grid-2">
+              <div><label class="f-label" style="font-size:0.74rem;">Emergency Contact Name</label><input type="text" id="qp-emergency-name" class="f-input" style="width:100%;" placeholder="Guardian / Relative name" /></div>
+              <div><label class="f-label" style="font-size:0.74rem;">Emergency Contact Phone</label><input type="text" id="qp-emergency-phone" class="f-input" style="width:100%;" placeholder="018XXXXXXXX" /></div>
+            </div>
+            <div class="modal-grid-2">
               <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Payout Method</label>
+                <label class="f-label" style="font-size:0.74rem;">Payout Method</label>
                 <select id="qp-payout-method" class="f-input" style="width:100%;">
                   <option value="">Set later</option>
                   <option value="bKash">bKash</option>
@@ -5311,51 +5438,55 @@
                   <option value="Bank">Bank Transfer</option>
                 </select>
               </div>
-              <div>
-                <label class="f-label" style="display:block; margin-bottom:6px;">Payout Account #</label>
-                <input type="text" id="qp-payout-account" class="f-input" style="width:100%;" placeholder="017... or Bank Acct" />
+              <div><label class="f-label" style="font-size:0.74rem;">Payout Account #</label><input type="text" id="qp-payout-account" class="f-input" style="width:100%;" placeholder="017... or Bank Acct" /></div>
+            </div>
+          </div>
+
+          <div id="qp-step-3" class="qp-step-pane" style="display:none; flex-direction:column; gap:10px;">
+            <div style="font-size:0.78rem; color:var(--text-secondary);">Upload official KYC files (optional in ⚡ Flash mode; required in ✓ Full Verified mode):</div>
+            <div class="modal-grid-2" style="gap:10px;">
+              <div><label class="f-label" style="font-size:0.74rem;">Driver Profile Photo <span id="qpdoc-lbl-photo" style="color:var(--accent);"></span></label><input type="file" accept="image/*" class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminDocUpload(this, 'qp', 'photo', 'qpdoc-lbl-photo')" /></div>
+              <div><label class="f-label" style="font-size:0.74rem;">BRTA License Photo <span id="qpdoc-lbl-licensePhoto" style="color:var(--accent);"></span></label><input type="file" accept="image/*,.pdf" class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminDocUpload(this, 'qp', 'licensePhoto', 'qpdoc-lbl-licensePhoto')" /></div>
+              <div><label class="f-label" style="font-size:0.74rem;">NID Front <span id="qpdoc-lbl-nidFront" style="color:var(--accent);"></span></label><input type="file" accept="image/*,.pdf" class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminDocUpload(this, 'qp', 'nidFront', 'qpdoc-lbl-nidFront')" /></div>
+              <div><label class="f-label" style="font-size:0.74rem;">NID Back <span id="qpdoc-lbl-nidBack" style="color:var(--accent);"></span></label><input type="file" accept="image/*,.pdf" class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminDocUpload(this, 'qp', 'nidBack', 'qpdoc-lbl-nidBack')" /></div>
+            </div>
+            <div id="qp-owner-docs-box" style="display:none; padding:10px; border-radius:10px; border:1px solid var(--border-subtle); background:var(--bg-elevated);">
+              <div style="font-size:0.75rem; font-weight:700; color:#38bdf8; margin-bottom:8px;">Owner / Organization KYC Documents (Case 2 &amp; Case 3)</div>
+              <div class="modal-grid-2" style="gap:8px;">
+                <div><label class="f-label" style="font-size:0.72rem;">Owner Photo <span id="qpdoc-lbl-ownerPhoto" style="color:var(--accent);"></span></label><input type="file" accept="image/*" class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminDocUpload(this, 'qp', 'ownerPhoto', 'qpdoc-lbl-ownerPhoto')" /></div>
+                <div><label class="f-label" style="font-size:0.72rem;">Trade License (Case 3) <span id="qpdoc-lbl-tradeLicensePhoto" style="color:var(--accent);"></span></label><input type="file" accept="image/*,.pdf" class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminDocUpload(this, 'qp', 'tradeLicensePhoto', 'qpdoc-lbl-tradeLicensePhoto')" /></div>
+                <div><label class="f-label" style="font-size:0.72rem;">Owner NID Front <span id="qpdoc-lbl-ownerNidFront" style="color:var(--accent);"></span></label><input type="file" accept="image/*,.pdf" class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminDocUpload(this, 'qp', 'ownerNidFront', 'qpdoc-lbl-ownerNidFront')" /></div>
+                <div><label class="f-label" style="font-size:0.72rem;">Owner NID Back <span id="qpdoc-lbl-ownerNidBack" style="color:var(--accent);"></span></label><input type="file" accept="image/*,.pdf" class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminDocUpload(this, 'qp', 'ownerNidBack', 'qpdoc-lbl-ownerNidBack')" /></div>
               </div>
             </div>
           </div>
 
-          <div id="qp-step-3" class="qp-step-pane" style="display:none; flex-direction:column; gap:12px;">
+          <div id="qp-step-4" class="qp-step-pane" style="display:none; flex-direction:column; gap:10px;">
             <label style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:0.86rem; cursor:pointer; color:var(--accent);">
               <input type="checkbox" id="qp-add-car-toggle" checked onchange="document.getElementById('qp-car-section').style.display = this.checked ? 'flex' : 'none';" />
               <span>+ Create Car Profile &amp; Connect to Vehicle Category</span>
             </label>
             <div id="qp-car-section" style="display:flex; flex-direction:column; gap:10px; padding:12px; background:var(--bg-elevated); border:1px solid var(--border-subtle); border-radius:10px;">
               <div class="modal-grid-2">
-                <div>
-                  <label class="f-label" style="display:block; margin-bottom:6px;">Connect Vehicle Category *</label>
-                  <select id="qp-car-category" class="f-input" style="width:100%;" onchange="window.onQuickPartnerCatChange && window.onQuickPartnerCatChange(this.value)"></select>
-                </div>
-                <div>
-                  <label class="f-label" style="display:block; margin-bottom:6px;">Car Make &amp; Model *</label>
-                  <input type="text" id="qp-car-name" class="f-input" style="width:100%;" placeholder="e.g. Toyota Premio 2022" />
-                </div>
+                <div><label class="f-label" style="font-size:0.74rem;">Connect Vehicle Category *</label><select id="qp-car-category" class="f-input" style="width:100%;" onchange="window.onQuickPartnerCatChange && window.onQuickPartnerCatChange(this.value)"></select></div>
+                <div><label class="f-label" style="font-size:0.74rem;">Car Make &amp; Model *</label><input type="text" id="qp-car-name" class="f-input" style="width:100%;" placeholder="e.g. Toyota Premio 2022" /></div>
               </div>
               <div class="modal-grid-3">
-                <div>
-                  <label class="f-label" style="display:block; margin-bottom:6px;">Registration Plate</label>
-                  <input type="text" id="qp-car-reg" class="f-input" style="width:100%;" placeholder="Dhaka Metro-Ga 21-4455" />
-                </div>
-                <div>
-                  <label class="f-label" style="display:block; margin-bottom:6px;">Seats</label>
-                  <input type="number" id="qp-car-seats" class="f-input" style="width:100%;" value="4" min="1" max="50" />
-                </div>
-                <div>
-                  <label class="f-label" style="display:block; margin-bottom:6px;">Base Rate (৳)</label>
-                  <input type="number" id="qp-car-rate" class="f-input" style="width:100%;" value="2000" min="0" />
-                </div>
+                <div><label class="f-label" style="font-size:0.74rem;">Registration Plate</label><input type="text" id="qp-car-reg" class="f-input" style="width:100%;" placeholder="Dhaka Metro-Ga 21-4455" /></div>
+                <div><label class="f-label" style="font-size:0.74rem;">Seats</label><input type="number" id="qp-car-seats" class="f-input" style="width:100%;" value="4" min="1" max="50" /></div>
+                <div><label class="f-label" style="font-size:0.74rem;">Base Rate (৳)</label><input type="number" id="qp-car-rate" class="f-input" style="width:100%;" value="2000" min="0" /></div>
               </div>
               <div class="modal-grid-2">
-                <div>
-                  <label class="f-label" style="display:block; margin-bottom:6px;">Year</label>
-                  <input type="text" id="qp-car-year" class="f-input" style="width:100%;" placeholder="2021" />
-                </div>
-                <div>
-                  <label class="f-label" style="display:block; margin-bottom:6px;">Color</label>
-                  <input type="text" id="qp-car-color" class="f-input" style="width:100%;" placeholder="Pearl White" />
+                <div><label class="f-label" style="font-size:0.74rem;">Model Year</label><input type="text" id="qp-car-year" class="f-input" style="width:100%;" placeholder="2021" /></div>
+                <div><label class="f-label" style="font-size:0.74rem;">Color</label><input type="text" id="qp-car-color" class="f-input" style="width:100%;" placeholder="Pearl White" /></div>
+              </div>
+              <div style="border-top:1px solid var(--border-subtle); padding-top:8px; margin-top:2px;">
+                <div style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">Car Photos &amp; Legal Papers (Matches Driver/Owner Step 5)</div>
+                <div class="modal-grid-2" style="gap:8px;">
+                  <div><label class="f-label" style="font-size:0.72rem;">Car Front Photo <span id="qpdoc-lbl-carFront" style="color:var(--accent);"></span></label><input type="file" accept="image/*" class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminDocUpload(this, 'qpCar', 'front', 'qpdoc-lbl-carFront')" /></div>
+                  <div><label class="f-label" style="font-size:0.72rem;">Blue Book / Reg Paper <span id="qpdoc-lbl-blueBook" style="color:var(--accent);"></span></label><input type="file" accept="image/*,.pdf" class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminDocUpload(this, 'qpCarDoc', 'blueBook', 'qpdoc-lbl-blueBook')" /></div>
+                  <div><label class="f-label" style="font-size:0.72rem;">Fitness Certificate <span id="qpdoc-lbl-fitness" style="color:var(--accent);"></span></label><input type="file" accept="image/*,.pdf" class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminDocUpload(this, 'qpCarDoc', 'fitness', 'qpdoc-lbl-fitness')" /></div>
+                  <div><label class="f-label" style="font-size:0.72rem;">Tax Token &amp; Insurance <span id="qpdoc-lbl-taxToken" style="color:var(--accent);"></span></label><input type="file" accept="image/*,.pdf" class="f-input" style="font-size:0.74rem;padding:6px;" onchange="window.handleAdminDocUpload(this, 'qpCarDoc', 'taxToken', 'qpdoc-lbl-taxToken')" /></div>
                 </div>
               </div>
             </div>
@@ -5366,7 +5497,7 @@
             <div style="display:flex; gap:10px; margin-left:auto; flex-wrap:wrap;">
               <button type="button" class="btn btn-outline" onclick="closeQuickPartnerModal()">Cancel</button>
               <button type="button" class="btn btn-primary" id="qp-btn-next" onclick="window.stepQuickPartner(1)">Next Step <i class="ph ph-arrow-right"></i></button>
-              <button type="button" class="btn btn-primary" id="qp-btn-save" onclick="saveQuickPartnerProfile(this)" style="display:none;"><i class="ph ph-check"></i> Create Profile &amp; Car</button>
+              <button type="button" class="btn btn-primary" id="qp-btn-save" onclick="saveQuickPartnerProfile(this)" style="display:none;"><i class="ph ph-check"></i> Create Official Profile</button>
             </div>
           </div>
         </div>

@@ -442,7 +442,34 @@ class CategoriesService {
         return { deletedCategoryId: id };
     }
 
+    async _ensureOfficialPartnerCols() {
+        if (this._officialColsReady) return;
+        const drvCols = [
+            'emergencyContact TEXT',
+            'emergencyPhone TEXT',
+            'licenseType TEXT',
+            'licenseExpiry TEXT',
+            'experience TEXT',
+            'tinNumber TEXT',
+            'photo TEXT',
+            'nidFront TEXT',
+            'nidBack TEXT',
+            'licensePhoto TEXT',
+            'permanentAddress TEXT',
+            'presentAddress TEXT'
+        ];
+        const invCols = ['photosJson TEXT', 'documentsJson TEXT'];
+        for (const colDef of drvCols) {
+            await db.execute(`ALTER TABLE drivers ADD COLUMN ${colDef}`).catch(() => {});
+        }
+        for (const colDef of invCols) {
+            await db.execute(`ALTER TABLE inventory ADD COLUMN ${colDef}`).catch(() => {});
+        }
+        this._officialColsReady = true;
+    }
+
     async adminCreatePartnerProfile(payload, adminUser) {
+        await this._ensureOfficialPartnerCols();
         const now = new Date().toISOString();
         const phoneVariants = buildPhoneVariants(payload.phone);
         if (phoneVariants.length) {
@@ -460,7 +487,13 @@ class CategoriesService {
             }
         }
 
-        const role = payload.mode === 'driver' ? 'driver' : 'owner';
+        const regCase = payload.registrationCase
+            || (payload.mode === 'owner_driver' ? 'case_1' : (payload.organizationName ? 'case_3' : 'case_2'));
+        const serviceDomain = payload.serviceDomain || 'car';
+        const docsIn = payload.documents || {};
+        const role = (regCase === 'case_1' || regCase === 'case_3')
+            ? 'owner'
+            : (payload.mode === 'driver' && !payload.owner ? 'driver' : 'owner');
         const tail = normalizePhoneTail(payload.phone) || randomUUID().slice(0, 6);
         const baseUsername = cleanEmail || `partner_${tail}`;
         const existingUname = await db.queryOne('SELECT id FROM users WHERE LOWER(username) = LOWER(?) LIMIT 1', [baseUsername]);
@@ -482,6 +515,8 @@ class CategoriesService {
         let driverObj = null;
         let orgObj = null;
         let vehicleObj = null;
+        let ownerObj = null;
+        let effectiveOwnerName = payload.name.trim();
 
         let resolvedVehicleCat = null;
         if (payload.vehicle && payload.vehicle.name) {
@@ -492,67 +527,124 @@ class CategoriesService {
 
         await db.transaction(async (tx) => {
             let orgId = null;
-            if (payload.organizationName && payload.organizationName.trim()) {
+            let effectiveOwnerId = userId;
+            effectiveOwnerName = payload.name.trim();
+            let effectiveOwnerPhone = payload.phone.trim();
+
+            if (regCase === 'case_3' || (payload.organizationName && payload.organizationName.trim())) {
                 orgId = `org-${randomUUID().slice(0, 8)}`;
+                const orgDisplayName = (payload.organizationName && payload.organizationName.trim()) || `${payload.name.trim()} Fleet`;
                 await tx.execute(
                     `INSERT INTO organizations (
-                        id, name, ownerName, phone, ownerNidNumber, ownerPermanentAddress, ownerPresentAddress,
+                        id, name, ownerName, phone, officeAddress, tradeLicenseNumber, tradeLicensePhoto, tradeLicenseExpiry,
+                        ownerNidNumber, ownerNidFront, ownerNidBack, ownerTin, ownerPhoto,
+                        ownerPermanentAddress, ownerPresentAddress,
                         payoutMethod, registrationCase, serviceDomain, approvalStatus, otpVerified, createdAt
-                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'case_3', 'car', ?, 1, ?)`,
+                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
                     [
                         orgId,
-                        payload.organizationName.trim(),
+                        orgDisplayName,
                         payload.name.trim(),
                         payload.phone.trim(),
+                        payload.officeAddress || payload.presentAddress || null,
+                        payload.tradeLicenseNumber || null,
+                        docsIn.tradeLicensePhoto || null,
+                        payload.tradeLicenseExpiry || null,
                         payload.nidNumber ? cryptoVault.encryptField(payload.nidNumber.trim()) : null,
+                        docsIn.ownerNidFront || docsIn.nidFront || null,
+                        docsIn.ownerNidBack || docsIn.nidBack || null,
+                        payload.tinNumber || null,
+                        docsIn.ownerPhoto || docsIn.photo || null,
                         payload.permanentAddress || null,
                         payload.presentAddress || null,
                         payload.payoutMethod || null,
+                        regCase,
+                        serviceDomain,
                         approvalStatus,
                         now
                     ]
                 );
-                orgObj = { id: orgId, name: payload.organizationName.trim(), approvalStatus };
+                orgObj = { id: orgId, name: orgDisplayName, approvalStatus };
             }
 
+            // Create primary account user
             await tx.execute(
                 `INSERT INTO users (id, name, username, email, emailVerified, password, role, status, phone, zones, organizationId, payoutMethodsJson, kycCompleted, isFlashProfile, createdAt)
                  VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [
-                    userId, payload.name.trim(), username, cleanEmail, passHash,
-                    role, approvalStatus, payload.phone.trim(), payload.zones || 'Dhaka', orgId,
-                    payoutMethodsJson, kycCompletedVal, isFlashVal, now
+                    userId,
+                    (regCase === 'case_2' && payload.owner?.name) ? payload.owner.name.trim() : payload.name.trim(),
+                    username,
+                    cleanEmail,
+                    passHash,
+                    role,
+                    approvalStatus,
+                    (regCase === 'case_2' && payload.owner?.phone) ? payload.owner.phone.trim() : payload.phone.trim(),
+                    payload.zones || 'Dhaka',
+                    orgId,
+                    payoutMethodsJson,
+                    kycCompletedVal,
+                    isFlashVal,
+                    now
                 ]
             );
 
-            if (payload.mode === 'owner_driver' || payload.mode === 'driver') {
+            // In Case 2 with separate owner object, payload.name/phone is the Chauffeur Driver & payload.owner is the Owner user
+            let driverUserId = userId;
+            if (regCase === 'case_2' && payload.owner) {
+                effectiveOwnerId = userId;
+                effectiveOwnerName = payload.owner.name.trim();
+                effectiveOwnerPhone = payload.owner.phone.trim();
+                ownerObj = { id: effectiveOwnerId, name: effectiveOwnerName, phone: effectiveOwnerPhone };
+
+                const drvTail = normalizePhoneTail(payload.phone) || randomUUID().slice(0, 6);
+                driverUserId = `usr-${randomUUID().slice(0, 8)}`;
+                const drvUname = `drv_${drvTail}_${randomUUID().slice(0, 4)}`;
+                const drvPassHash = await bcrypt.hash(`Rwn@${drvTail.slice(-4) || '2026'}`, 10);
+                await tx.execute(
+                    `INSERT INTO users (id, name, username, email, emailVerified, password, role, status, phone, zones, organizationId, kycCompleted, isFlashProfile, createdAt)
+                     VALUES (?, ?, ?, NULL, 1, ?, 'driver', ?, ?, ?, ?, ?, ?, ?)`,
+                    [driverUserId, payload.name.trim(), drvUname, drvPassHash, approvalStatus, payload.phone.trim(), payload.zones || 'Dhaka', orgId, kycCompletedVal, isFlashVal, now]
+                );
+            }
+
+            if (regCase === 'case_1' || regCase === 'case_2' || payload.mode === 'driver' || payload.licenseNumber) {
                 const drvId = `drv-${randomUUID().slice(0, 8)}`;
                 await tx.execute(
                     `INSERT INTO drivers (
-                        id, name, phone, emergencyPhone, licenseNumber, licenseExpiry, nidNumber,
+                        id, name, phone, emergencyContact, emergencyPhone, licenseNumber, licenseType, licenseExpiry, experience,
+                        nidNumber, tinNumber, photo, nidFront, nidBack, licensePhoto,
                         permanentAddress, presentAddress, payoutMethod, vehicleAssigned,
                         status, rating, totalTrips, createdAt, ownerId, organizationId, userId,
                         registrationCase, approvalStatus, isOwnerDriver, kycCompleted, isFlashProfile
-                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'available', 5.0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'available', 5.0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                     [
                         drvId,
                         payload.name.trim(),
                         payload.phone.trim(),
+                        payload.emergencyName || null,
                         payload.emergencyPhone || null,
                         payload.licenseNumber || null,
+                        payload.licenseType || null,
                         payload.licenseExpiry || null,
+                        payload.experienceYears || null,
                         payload.nidNumber ? cryptoVault.encryptField(payload.nidNumber.trim()) : null,
+                        payload.tinNumber || null,
+                        docsIn.photo || null,
+                        docsIn.nidFront || null,
+                        docsIn.nidBack || null,
+                        docsIn.licensePhoto || null,
                         payload.permanentAddress || null,
                         payload.presentAddress || null,
                         payload.payoutMethod || null,
                         payload.vehicle?.name || null,
                         now,
-                        userId,
+                        effectiveOwnerId,
                         orgId,
-                        userId,
-                        payload.mode === 'owner_driver' ? 'case_1' : 'case_2',
+                        driverUserId,
+                        regCase,
                         approvalStatus,
-                        payload.mode === 'owner_driver' ? 1 : 0,
+                        regCase === 'case_1' ? 1 : 0,
                         kycCompletedVal,
                         isFlashVal
                     ]
@@ -564,41 +656,46 @@ class CategoriesService {
                 const vehId = `veh-${randomUUID().slice(0, 8)}`;
                 const vIn = payload.vehicle;
                 const catRow = await tx.queryOne('SELECT id, name, domain, image, seats, bags, baseRate FROM vehicle_categories WHERE id = ?', [resolvedVehicleCat.categoryId]).catch(() => null);
-                const vImg = vIn.image || catRow?.image || DEFAULT_CATEGORY_IMAGES[resolvedVehicleCat.categoryId] || 'assets/real/toyota-premio.jpg';
+                const photosArr = Array.isArray(vIn.photos) ? vIn.photos.filter(Boolean) : [];
+                const vImg = vIn.image || photosArr[0] || catRow?.image || DEFAULT_CATEGORY_IMAGES[resolvedVehicleCat.categoryId] || 'assets/real/toyota-premio.jpg';
                 const vSeats = Number(vIn.seats || catRow?.seats || 4);
                 const vRate = Number(vIn.baseRate || catRow?.baseRate || 2000);
+                const vehDocsJson = vIn.documents && Object.keys(vIn.documents).length > 0 ? JSON.stringify(vIn.documents) : null;
+                const vehPhotosJson = photosArr.length > 0 ? JSON.stringify(photosArr) : null;
 
                 await tx.execute(
                     `INSERT INTO inventory (
-                        id, name, category, categoryId, image, seats, bags, hasAc, serviceTags,
+                        id, name, category, categoryId, image, photosJson, documentsJson, seats, bags, hasAc, serviceTags,
                         baseRate, isActive, ownerId, registration, createdAt, organizationId,
                         vehicleType, registrationCase, primaryDriverId, approvalStatus,
                         model, year, color, ownerName, ownerPhone, registeredByAdminId,
                         kycCompleted, isFlashProfile
-                     ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                     [
                         vehId,
                         vIn.name.trim(),
                         resolvedVehicleCat.categoryName,
                         resolvedVehicleCat.categoryId,
                         vImg,
+                        vehPhotosJson,
+                        vehDocsJson,
                         vSeats,
                         Number(catRow?.bags ?? 2),
                         JSON.stringify(['hourly', 'airport', 'intercity', 'tour']),
                         vRate,
-                        userId,
+                        effectiveOwnerId,
                         vIn.registration || 'DHAKA METRO',
                         now,
                         orgId,
-                        catRow?.domain || 'car',
-                        payload.mode === 'owner_driver' ? 'case_1' : (orgId ? 'case_3' : 'case_2'),
+                        vIn.vehicleType || catRow?.domain || (serviceDomain === 'ambulance' ? 'ambulance' : 'car'),
+                        regCase,
                         driverObj?.id || null,
                         approvalStatus,
                         vIn.model || vIn.name.trim(),
                         vIn.year || null,
                         vIn.color || null,
-                        payload.name.trim(),
-                        payload.phone.trim(),
+                        effectiveOwnerName,
+                        effectiveOwnerPhone,
                         adminUser?.userId || 'admin',
                         kycCompletedVal,
                         isFlashVal
@@ -612,6 +709,7 @@ class CategoriesService {
                     name: vIn.name.trim(),
                     categoryId: resolvedVehicleCat.categoryId,
                     category: resolvedVehicleCat.categoryName,
+                    registrationCase: regCase,
                     kycCompleted: Boolean(kycCompletedVal),
                     isFlashProfile: Boolean(isFlashVal)
                 };
@@ -625,13 +723,15 @@ class CategoriesService {
             action: isFlash ? 'ADMIN_FLASH_PROFILE_CREATED' : 'ADMIN_PARTNER_PROFILE_CREATED',
             entityType: 'user',
             entityId: userId,
-            summary: `Admin created ${isFlash ? 'Flash' : 'Full'} ${payload.mode} profile for ${payload.name} (${payload.phone})${vehicleObj ? ' + Car ' + vehicleObj.name : ''}`
+            summary: `Admin created ${isFlash ? 'Flash' : 'Full'} ${regCase} profile for ${payload.name} (${payload.phone})${vehicleObj ? ' + Car ' + vehicleObj.name : ''}`
         });
 
         return {
             isFlashProfile: isFlash,
             kycCompleted: !isFlash,
-            user: { id: userId, name: payload.name.trim(), username, email: cleanEmail, role, status: approvalStatus, phone: payload.phone.trim(), kycCompleted: !isFlash, isFlashProfile: isFlash },
+            registrationCase: regCase,
+            user: { id: userId, name: effectiveOwnerName || payload.name.trim(), username, email: cleanEmail, role, status: approvalStatus, phone: payload.phone.trim(), kycCompleted: !isFlash, isFlashProfile: isFlash },
+            owner: ownerObj,
             driver: driverObj,
             organization: orgObj,
             vehicle: vehicleObj
